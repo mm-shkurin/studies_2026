@@ -11,7 +11,7 @@ public class BeginGameQuantumTests
     [Fact]
     public void Quantum_ExecutesQueuedCommands_AndFinishesEachExecute()
     {
-        using var game = new GameInstance();
+        using var game = new GameInstance("g");
         var state = new SchedulerState { Quantum = 10 };
         var cmd1 = new Mock<ICommand>();
         var cmd2 = new Mock<ICommand>();
@@ -29,7 +29,7 @@ public class BeginGameQuantumTests
     [Fact]
     public void Quantum_Exhausted_DoesNotStartRemainingCommands()
     {
-        using var game = new GameInstance();
+        using var game = new GameInstance("g");
         var state = new SchedulerState { Quantum = 1 };
         var cmd1 = new Mock<ICommand>();
         var cmd2 = new Mock<ICommand>();
@@ -46,7 +46,7 @@ public class BeginGameQuantumTests
     [Fact]
     public void Quantum_LongExecute_IsNotInterrupted_ThenStopsStartingNew()
     {
-        using var game = new GameInstance();
+        using var game = new GameInstance("g");
         var state = new SchedulerState { Quantum = 1 };
         var started = 0;
         var finished = 0;
@@ -65,7 +65,7 @@ public class BeginGameQuantumTests
     [Fact]
     public void GreenFlag_RedNext_LeavesCommandInQueue_DoesNotStart()
     {
-        using var game = new GameInstance();
+        using var game = new GameInstance("g");
         var state = new SchedulerState { Quantum = 10 };
         var allowed = new Mock<ICommand>();
         var blocked = new Mock<ICommand>();
@@ -84,7 +84,7 @@ public class BeginGameQuantumTests
     [Fact]
     public void Quantum_WhenCommandThrows_InvokesHandler_AndContinues()
     {
-        using var game = new GameInstance();
+        using var game = new GameInstance("g");
         var state = new SchedulerState { Quantum = 10 };
         var handler = new Mock<IExceptionHandler>();
         var failing = new Mock<ICommand>();

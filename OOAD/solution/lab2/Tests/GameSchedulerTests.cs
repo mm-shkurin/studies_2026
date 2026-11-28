@@ -10,8 +10,8 @@ public class GameSchedulerTests
     [Fact]
     public void PreferNext_RoundRobin_AmongGamesWithWork()
     {
-        using var a = new GameInstance();
-        using var b = new GameInstance();
+        using var a = new GameInstance("a");
+        using var b = new GameInstance("b");
         a.Receive(new Mock<ICommand>().Object);
         b.Receive(new Mock<ICommand>().Object);
         b.Receive(new Mock<ICommand>().Object);
@@ -30,8 +30,8 @@ public class GameSchedulerTests
     [Fact]
     public void PreferNext_SkipsEmptyGames()
     {
-        using var empty = new GameInstance();
-        using var busy = new GameInstance();
+        using var empty = new GameInstance("empty");
+        using var busy = new GameInstance("busy");
         busy.Receive(new Mock<ICommand>().Object);
 
         var scheduler = new GameScheduler();
@@ -44,7 +44,7 @@ public class GameSchedulerTests
     [Fact]
     public void PreferNext_NoWork_ReturnsNull()
     {
-        using var empty = new GameInstance();
+        using var empty = new GameInstance("empty");
         var scheduler = new GameScheduler();
         scheduler.Add(empty);
 
@@ -54,7 +54,7 @@ public class GameSchedulerTests
     [Fact]
     public void CreateQuantumForPreferred_RunsPreferredGame()
     {
-        using var game = new GameInstance();
+        using var game = new GameInstance("g1");
         var cmd = new Mock<ICommand>();
         game.Receive(cmd.Object);
 

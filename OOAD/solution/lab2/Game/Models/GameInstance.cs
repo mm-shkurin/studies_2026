@@ -14,6 +14,14 @@ public sealed class GameInstance : ICommandReceiver, IDisposable
     private readonly GameScope _scope = new();
     private bool _disposed;
 
+    public GameInstance(string gameId)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(gameId);
+        GameId = gameId;
+    }
+
+    public string GameId { get; }
+
     public GameScope Scope => _scope;
 
     public int PendingCount => _queue.Count;
@@ -43,6 +51,22 @@ public sealed class GameInstance : ICommandReceiver, IDisposable
         command = has ? _queue.Dequeue() : null;
         return has;
     }
+
+    /// <summary>Слить очередь (для MigrateGame); после drain игра пуста.</summary>
+    public ICommand[] Drain()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var drained = _queue.ToArray();
+        _queue.Clear();
+        return drained;
+    }
+
+    public GameSnapshot ToSnapshot(SchedulerState scheduler) => new()
+    {
+        GameId = GameId,
+        Quantum = scheduler.Quantum,
+        PendingCount = PendingCount
+    };
 
     public void Dispose()
     {

@@ -18,7 +18,7 @@ public class GameQuantumIoCTests
     [Fact]
     public void Register_ThenResolve_CommandsGame_RunsQuantum()
     {
-        using var game = new GameInstance();
+        using var game = new GameInstance("g");
         var state = new SchedulerState { Quantum = 10 };
         var cmd = new Mock<ICommand>();
         game.Receive(cmd.Object);

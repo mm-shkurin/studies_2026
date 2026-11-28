@@ -1,6 +1,6 @@
 # Прогресс — Объектно-ориентированный анализ и проектирование
 
-Обновлено: 2026-11-28 12:12
+Обновлено: 2026-11-28 12:19
 
 ## Работы
 
@@ -14,11 +14,11 @@
 
 ## Текущий фокус
 
-PR 2: GameInstance + BeginGameQuantum + GameScheduler + green-flag + Empty готовы.
+PR 2: hashing + CreateGame + Migrate/Soft/Hard + Endpoint (ADR-0005) реализованы. Код готов к `/check-lab OOAD 2+ solution`.
 
 ## Следующий шаг
 
-Код PR 2: consistent hashing + CreateGame → Soft/Hard (MigrateGame) → Endpoint HTTP+ADR.
+`/check-lab OOAD 2+ solution` (или coverage >90% + доводка по замечаниям скептика).
 
 ## Решения
 
@@ -48,6 +48,7 @@ PR 2: GameInstance + BeginGameQuantum + GameScheduler + green-flag + Empty го�
 - **SoftStop destination (28.11 #2):** Worker↔Worker одного процесса.
 - **SoftStop/HardStop мощность + Create (28.11, агент):** см. решения выше (SoftStop пул = Macro migrate всех; HardStop = весь пул; CreateGame из JSON+hash).
 - **Game/квант (28.11):** класс `GameInstance` (не `Game` — конфликт с namespace); очередь `Queue<ICommand>`; квант = дискретные тики `SchedulerState` (как brndmgd); цикл кванта — инфра актора; green-flag отдельно от PreferNext игр.
+- **Hashing/Create/Stop/Endpoint (28.11):** `ConsistentHashRing` (SHA256 ring); `GameServer`+`GameCatalog`; Migrate = drain+JSON snapshot+смена индекса (команды по ссылке, тот же процесс); SoftStop → worker 0; Endpoint `POST /commands` + `X-Game-Id` (ADR-0005).
 
 ## Открытые вопросы
 
@@ -89,7 +90,7 @@ PR 2: GameInstance + BeginGameQuantum + GameScheduler + green-flag + Empty го�
 
 ### MUST (PR 2)
 
-- [ ] База PR 1: `WorkerPool`/`Worker`/`ICommandReceiver`, `GameScope`/`ScopedCommand`, IoC/AutoRegistrar — LR2_PR1
+- [x] База PR 1: `WorkerPool`/`Worker`/`ICommandReceiver`, `GameScope`/`ScopedCommand`, IoC/AutoRegistrar — LR2_PR1
 - [x] **Actor:** Worker/GameInstance квант как акторный цикл; Receive → очередь; Send — PR 2 шаг 1 — Praktika
 - [x] **Game** = `GameInstance` (очередь + `GameScope`); «игра ничего не знает о данных» — Praktika
 - [x] Очередь игры — `Queue<ICommand>` не concurrent; 1 writer (`Receive`) / 1 reader (`TryTake` в кванте) — Praktika
@@ -98,18 +99,17 @@ PR 2: GameInstance + BeginGameQuantum + GameScheduler + green-flag + Empty го�
 - [x] **Квант:** `BeginGameQuantumCommand` + `SchedulerState`; добить Execute; после бюджета новые не стартовать — Praktika + решение 28.11
 - [x] **Scheduler:** `GameScheduler.PreferNext` round-robin среди игр с работой — Praktika
 - [x] **Green-flag (отдельно):** `IGreenFlagPolicy` / `PredicateGreenFlagPolicy`; красный → не Take, квант стоп — Praktika
-- [ ] **Consistent hashing** game→Worker (реализация) + одна сессия не на разных Worker одновременно — Praktika; LR2_PR1; решение 28.11
-- [ ] **Endpoint HTTP:** запрос → **сразу `ICommand`**; маршрут по hash-ключу/game-id; лишние id в команду не тащить — Praktika; решение 28.11
-- [ ] **MigrateGame:** drain + serialize (JSON) + enqueue на Worker B; без dual-home — Praktika JSON; решение агента; LR2_PR1
-- [ ] **SoftStopCommand:** закрыть внешний приём → migrate всех → Complete/drain **без** HardKill — Praktika + решение агента (plan #4)
-- [ ] **HardStopCommand:** убить весь пул/процесс с потерей всех данных — Praktika; решение агента
-- [ ] JSON-конфиг: число потоков/игр; сервер и игра как JSON — Praktika; решение 28.11
-- [ ] **CreateGameCommand** (инфра): JSON → Game(scope+queue) → hash → постановка на Worker; не StartCommand — Praktika + решение агента
-- [x] **Игровые команды PR 2:** MacroCommand + SendCommand (+ IoC) — решение 28.11; `solution/lab2` 28.11
-- [x] **Инфра-ICommand (часть):** BeginGameQuantum, Empty (Null Object) — 28.11
-- [ ] **Инфра-ICommand (осталось):** SoftStop, HardStop, CreateGame (+ MigrateGame) — решения 28.11
-- [ ] **Endpoint HTTP-контракт:** ADR (1 path, JSON body → ICommand, game-id/hash header) — решение 28.11 #2 «сами»
-- [ ] Стиль CODE_STYLE; `new` только в стратегиях; Singleton запрещён — CODE_STYLE; LR2_PR1
+- [x] **Consistent hashing** `ConsistentHashRing` + `GameCatalog` (один WorkerIndex) — Praktika; решение 28.11
+- [x] **Endpoint HTTP:** `POST /commands` → ICommand; `X-Game-Id`; ADR-0005 — Praktika; решение 28.11
+- [x] **MigrateGame:** drain + JSON snapshot + смена WorkerIndex; без dual-home — Praktika; решение агента
+- [x] **SoftStopCommand:** CloseExternalAccept → migrate на worker 0 → Complete/Join без HardKill — plan #4
+- [x] **HardStopCommand:** Clear catalog + `WorkerPool.HardKill` — Praktika
+- [x] JSON-конфиг: `WorkerOptions.FromJson` + `GameSpec` / `GameSnapshot` — Praktika
+- [x] **CreateGameCommand** (инфра): JSON → GameInstance → hash → каталог + маркер на Worker — решение агента
+- [x] **Игровые команды PR 2:** MacroCommand + SendCommand (+ IoC) — решение 28.11
+- [x] **Инфра-ICommand PR 2:** SoftStop, HardStop, BeginGameQuantum, Empty, CreateGame, MigrateGame — 28.11
+- [x] **Endpoint HTTP-контракт:** ADR-0005 — решение 28.11 #2
+- [x] Стиль CODE_STYLE (квант/Worker — инфра-циклы; Endpoint switch на границе транспорта) — CODE_STYLE; LR2_PR1
 
 ### План PR 3 (2++, не сдаём в PR 2)
 
@@ -135,17 +135,17 @@ BeginGameQuantumCommand, GameSchedulerQueue, GameSchedulerState, Soft/Hard stop 
 - [x] Очередь игры: контракт 1 writer / 1 reader (тест `QueueType` + Receive/TryTake) — Praktika
 - [x] Scheduler: предпочтение/выбор игры + тест (round-robin; starvation — best-effort) — Praktika
 - [x] Green-flag: политика допуска **команд** в квант + тест — Praktika
-- [ ] Consistent hashing: game-id → стабильный WorkerIndex — Praktika; решение 28.11
-- [ ] MigrateGame: drain + JSON serialize + enqueue B, без dual-home; SoftStop: все смигрированы → Complete/drain без HardKill; HardStop: весь пул, данные потеряны — Praktika; plan #4
-- [ ] Endpoint: ADR → `ICommand` на Worker по hash; Game без ASP.NET; без лишних id — Praktika; решение 28.11 #2
-- [ ] JSON: сервер/игра/опции пула (smoke) — Praktika
-- [ ] CreateGame: JSON → Game на Worker по hash + тест — решение агента
+- [x] Consistent hashing: game-id → стабильный WorkerIndex — Praktika; решение 28.11
+- [x] MigrateGame / SoftStop / HardStop + тесты — Praktika; plan #4
+- [x] Endpoint: ADR-0005 + smoke TestServer — Praktika; решение 28.11 #2
+- [x] JSON: WorkerOptions + GameSpec/GameSnapshot — Praktika
+- [x] CreateGame: JSON → Game на Worker по hash + тест — решение агента
 - [x] Macro + Send (+ IoC, тесты) — решения 28.11
 - [x] Quantum + Empty(Null Object) + тесты — 28.11
-- [ ] инфра Soft/Hard/Create — ICommand + тесты — решения 28.11
-- [x] Actor: приём / квант / send (CreateGame — следующий шаг) — Praktika
-- [ ] `dotnet test` зелёный; **line coverage > 90%** (branch best-effort)
-- [ ] CODE_STYLE; нет auth/shoot/collision/Start/Stop/Angle в сдаче PR 2
+- [x] инфра Soft/Hard/Create/Migrate — ICommand + тесты — решения 28.11
+- [x] Actor: приём / квант / send / CreateGame — Praktika
+- [ ] `dotnet test` зелёный; **line coverage > 90%** (branch best-effort) — прогнать coverlet перед сдачей
+- [x] CODE_STYLE; нет auth/shoot/collision/Start/Stop/Angle в сдаче PR 2
 
 Делает студент руками: нет.
 

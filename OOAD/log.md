@@ -300,3 +300,9 @@ ew только в IoC-стратегиях; обход Macro через ToList(
 - Результат: dotnet test Lab2.sln — 73/73 OK (было 56).
 - Решения: очередь игры не concurrent (1 writer Receive / 1 reader TryTake); квант — дискретные тики как brndmgd, цикл как акторная инфра (Worker.Run); green-flag красный — не Take, стоп кванта; Scheduler — round-robin PreferNext; имя GameInstance из-за namespace Game.
 - Дальше: consistent hashing + CreateGame → Soft/Hard (MigrateGame) → Endpoint.
+
+## 2026-11-28 12:19 — PR 2: hashing, CreateGame, Soft/Hard, Endpoint
+- Сделано: ConsistentHashRing, GameServer/GameCatalog/GameSpec/GameSnapshot; CreateGameCommand, MigrateGameCommand, SoftStopCommand, HardStopCommand; CommandEndpoint + ADR-0005; тесты hash/create/stop/endpoint.
+- Результат: dotnet test Lab2.sln — 80/80 OK (было 73).
+- Решения: ring SHA256+vnode; Migrate JSON = metadata snapshot, команды по ссылке (Worker↔Worker один процесс); SoftStop consolidate на worker 0 + Complete/Join; HardKill без migrate; Endpoint type→ICommand на границе транспорта.
+- Дальше: /check-lab OOAD 2+ solution; coverlet >90%.
