@@ -56,3 +56,25 @@ BEGIN
     END IF;
     RAISE NOTICE 'OK may';
 END $$;
+
+BEGIN;
+SELECT team_driver_points(NULL);
+FETCH ALL FROM team_driver_points_cur;
+CLOSE team_driver_points_cur;
+SELECT team_driver_points(1);
+FETCH ALL FROM team_driver_points_cur;
+CLOSE team_driver_points_cur;
+COMMIT;
+
+DO $$
+DECLARE
+    n_all integer;
+    n_ferrari integer;
+BEGIN
+    SELECT count(*) INTO n_all FROM drivers;
+    SELECT count(*) INTO n_ferrari FROM drivers WHERE team_ID = 1;
+    IF n_all <> 2 OR n_ferrari <> 1 THEN
+        RAISE EXCEPTION 'drivers all=% ferrari=%', n_all, n_ferrari;
+    END IF;
+    RAISE NOTICE 'OK standings';
+END $$;

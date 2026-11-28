@@ -10,7 +10,7 @@ FREQ = {
     "х": 0.009, "ж": 0.007, "ю": 0.006, "ш": 0.006, "ц": 0.004, "щ": 0.003, "э": 0.003, "ф": 0.002,
 }
 
-
+#нод,коэффициенты Безу
 def ext_gcd(a, b):
     sign_a = -1 if a < 0 else 1
     sign_b = -1 if b < 0 else 1
@@ -23,14 +23,14 @@ def ext_gcd(a, b):
         y2, y1 = y1, y2 - q * y1
     return a, sign_a * x2, sign_b * y2
 
-
+#обратный элемент
 def inverse(a, m):
     d, x, _ = ext_gcd(a, m)
     if d != 1:
         return None
     return x % m
 
-
+#решение сравнения
 def solve_congruence(a, b, m):
     a, b = a % m, b % m
     d = ext_gcd(a, m)[0]
@@ -38,11 +38,12 @@ def solve_congruence(a, b, m):
         return []
     m1 = m // d
     x0 = inverse(a // d, m1) * (b // d) % m1
-    return [x0 + i * m1 for i in range(d)]
+    return [x0 + i * m1 for i in range(d)]  #все d решений: x0, x0+m1, ...
 
 
+#система ax+y≡b, cx+y≡d -> список пар (x, y); [] если нет решений
 def solve_system(a, b, c, d, m):
-    return [(x, (b - a * x) % m) for x in solve_congruence(a - c, b - d, m)]
+    return [(x, (b - a * x) % m) for x in solve_congruence(a - c, b - d, m)]  #пары (x, y)
 
 
 def affine(text, a, b, mode):
@@ -57,28 +58,28 @@ def affine(text, a, b, mode):
             result += ch
     return result
 
-
-
-
-
+#взлом варианта: частоты -> гипотезы -> ключи -> выбор осмысленного
 def crack():
+    #ввод, только русские буквы
     raw = input("Введите шифр-текст варианта: ")
     cipher = "".join(ch for ch in raw.lower().replace("ё", "е") if ch in ALPHABET)
     if not cipher:
         print("Ошибка: в тексте нет русских букв.")
         return
 
+    #частотный анализ ШТ
     counts = {ch: cipher.count(ch) for ch in ALPHABET}
     lines = [f"ШИФР-ТЕКСТ (ШТ): {cipher}", f"Длина: {len(cipher)}", "Результаты частотного анализа ШТ:"]
     for i in range(0, M, 8):
         row = ALPHABET[i:i + 8]
         lines.append("буква   " + " ".join(f"{ch:>5}" for ch in row))
         lines.append("частота " + " ".join(f"{counts[ch] / len(cipher):5.3f}" for ch in row))
-    top_cipher = sorted(ALPHABET, key=lambda ch: -counts[ch])[:6]
-    top_plain = "оеаитн"
+    top_cipher = sorted(ALPHABET, key=lambda ch: -counts[ch])[:6]  #топ букв шифра
+    top_plain = "оеаитн"  #топ букв русского (табл. 3)
     lines.append("Наиболее часто встречающиеся символы: " + ", ".join(f"{ch} ({counts[ch]})" for ch in top_cipher))
     print("\n".join(lines))
 
+    #гипотезы E(p)=c -> системы -> кандидаты ключа (a,b)
     keys = {}
     for i in range(len(top_plain)):
         for j in range(i + 1, len(top_plain)):
@@ -95,8 +96,12 @@ def crack():
                                 f"(({x1}a + b) mod {M} ≡ {y1}, ({x2}a + b) mod {M} ≡ {y2})"
                             )
 
+    #сначала ключи, у которых расшифровка «похожа на русский»
     order = sorted(keys, key=lambda key: -sum(FREQ[ch] for ch in affine(cipher, key[0], key[1], 1)))
+    print(f"Найдено {len(order)} кандидатов ключа")
+    print(order)
     lines.append("Варианты ключа и расшифровки:")
+    #показываем по одному, 1 = верный, 0 = следующий
     for number, (a, b) in enumerate(order, 1):
         plain = affine(cipher, a, b, 1)
         lines += [f"{number}. Система: {keys[(a, b)]}", f"   Ключ: a = {a}, b = {b}", f"   Текст: {plain}"]

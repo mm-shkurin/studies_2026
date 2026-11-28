@@ -27,9 +27,9 @@ const loadLaureats = async () => {
   try {
     const data = await laureatsService.getLaureates()
     laureatsData.value = data.laureates.map(laureate => [
-      laureate.knownName ? laureate.knownName.en : laureate.orgName ? laureate.orgName.en : 'N/A',
-      laureate.birth ? laureate.birth.date : laureate.founded ? laureate.founded.date : 'N/A',
-      laureate.nobelPrizes ? laureate.nobelPrizes.length : 0
+      laureate.firstname && laureate.surname ? `${laureate.firstname} ${laureate.surname}` : laureate.firstname || laureate.surname || 'N/A',
+      laureate.born || 'N/A',
+      laureate.prizes ? laureate.prizes.length : 0
     ])
     filteredLaureats.value = laureatsData.value
   } catch (err) {
@@ -102,78 +102,134 @@ onMounted(() => {
 </template>
 
 <style scoped>
+* {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
 header {
-  background-color: #524FE5;
-  color: white;
-  padding: 20px;
+  background-color: #f8f9fa;
+  color: #333;
+  padding: 30px 20px;
   text-align: center;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
 }
 
 nav {
-  background-color: #0400fc;
-  padding: 10px;
+  background-color: #ffffff;
+  padding: 15px 20px;
+  border-bottom: 1px solid #e0e0e0;
 }
 
 nav a {
-  color: white;
-  margin-right: 20px;
+  color: #333;
+  margin-right: 30px;
   text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+nav a:hover {
+  color: #007bff;
 }
 
 nav a.router-link-active {
-  font-weight: bold;
-  text-decoration: underline;
+  color: #007bff;
+  font-weight: 600;
+  border-bottom: 2px solid #007bff;
+  padding-bottom: 5px;
 }
 
 main {
-  padding: 20px;
+  padding: 30px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .filter {
-  margin-bottom: 20px;
-  padding: 10px;
-  background-color: #f5f5f5;
-  border-radius: 4px;
+  margin-bottom: 25px;
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
 }
 
 .filter label {
-  font-weight: bold;
+  font-weight: 600;
+  color: #333;
+  font-size: 0.95rem;
 }
 
 .filter input {
-  margin-left: 10px;
-  padding: 5px;
+  margin-left: 12px;
+  padding: 8px 16px;
   border-radius: 4px;
-  border: 1px solid #ccc;
+  border: 1px solid #d0d0d0;
+  background-color: #fff;
+  font-size: 0.9rem;
   width: 300px;
+  transition: border-color 0.3s ease;
+}
+
+.filter input:hover {
+  border-color: #007bff;
+}
+
+.filter input:focus {
+  outline: none;
+  border-color: #007bff;
 }
 
 .pagination {
-  margin-top: 20px;
+  margin-top: 30px;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 15px;
 }
 
 .pagination button {
-  padding: 5px 15px;
-  border: 1px solid #ccc;
+  padding: 10px 24px;
+  border: 1px solid #007bff;
   border-radius: 4px;
-  background-color: white;
+  background-color: #007bff;
+  color: white;
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.pagination button:hover:not(:disabled) {
+  background-color: #0056b3;
 }
 
 .pagination button:disabled {
-  background-color: #f0f0f0;
+  background-color: #e0e0e0;
+  border-color: #e0e0e0;
   cursor: not-allowed;
 }
 
+.pagination span {
+  color: #666;
+  font-weight: 500;
+}
+
 footer {
-  background-color: #524FE5;
-  color: white;
+  background-color: #f8f9fa;
+  color: #333;
   text-align: center;
-  padding: 10px;
-  margin-top: 20px;
+  padding: 20px;
+  margin-top: 40px;
+  border-top: 1px solid #e0e0e0;
+}
+
+footer p {
+  margin: 0;
+  font-weight: 500;
 }
 </style>

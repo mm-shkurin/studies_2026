@@ -322,3 +322,25 @@
 - РР·РјРµРЅРµРЅРѕ: PrizesView.vue вЂ” background-color РєРЅРѕРїРєРё РёР·РјРµРЅС‘РЅ СЃ #fff РЅР° #c2c2c2
 - Р РµР·СѓР»СЊС‚Р°С‚: РєРЅРѕРїРєР° РІРёР·СѓР°Р»СЊРЅРѕ РѕС‚Р»РёС‡Р°РµС‚СЃСЏ РѕС‚ Р°РєС‚РёРІРЅРѕР№ РєРЅРѕРїРєРё
 - Р”Р°Р»СЊС€Рµ: РєРѕРјРјРёС‚
+
+## 2026-11-20 10:12 — ЛР 5: исправление PWA и кодеков
+- Сделано: доведена ЛР 5 до рабочего PWA после замечаний скептика
+- Изменено: `solution/lab5/public/icon-192.png`, `icon-512.png` — PNG-иконки для manifest
+- Изменено: `solution/lab5/public/manifest.json` — иконки PNG 192/512 вместо SVG
+- Изменено: кодеки, сервисы, views, baseApiService скопированы из рабочей ЛР 4 (API v1: year/category/firstname/…); раньше в lab5 оставались поля v2 (awardYear/knownName) при baseURL v1 — decode падал
+- Изменено: `solution/lab5/public/sw.js` — Network First для API и same-origin shell; skipWaiting/clients.claim; кеш только response.ok; fallback 503 / index.html для navigate; CACHE_NAME nobel-prize-v2
+- Изменено: `solution/lab5/src/main.js` — online > location.reload() для обновления данных
+- Изменено: `solution/lab5/README.md` — описание PWA и проверка офлайн через npm run preview
+- Изменено: убран неиспользуемый vite-plugin-static-copy (файлы из public/ Vite копирует в dist сам)
+- Решения: кешировать shell + API (без shell hard reload offline невозможен); PNG обязательны для installability; проверка на localhost без HTTPS
+- Проверка: npm ci && npm run build — OK; dist содержит sw.js, manifest.json, icon-*.png; preview: таблицы премий (69 стр.) и лауреатов (103 стр.) загружаются; SW active
+- Дальше: проверка скептиком (solution)
+
+## 2026-11-20 10:12 — ЛР 5: проверка скептиком (solution)
+- Сделано: повторная проверка решения ЛР 5 после исправлений
+- Вердиект: сдавать
+- HIGH: нет (закрыты иконки, dist/public, кодеки v1, офлайн-reload с данными)
+- MED: пункт Карты «только API» противоречил sw.js (shell) — исправлено в Карте; первый визит без reload может быть не controlled — знать на защите
+- LOW: 2 (HelloWorld.vue; устаревший учёт)
+- Обновлено: статус ЛР 5 > готова; текущий фокус; следующий шаг = сдать; Панель README
+- Дальше: сдать ЛР 5

@@ -139,3 +139,34 @@ otice_ddl_end /
 otice_sql_drop в pg_event_trigger; сообщения OK transaction, OK audit, OK forbid, OK event triggers. Вывод — check_output.txt.
 - Решения: третьим DML взят STATEMENT-триггер на 	eams (теория стр. 152–155); событийные — ddl_command_end и sql_drop (теория стр. 156); для sql_drop использован pg_event_trigger_dropped_objects() (в пособии листинг пуст, источник — документация PostgreSQL 15).
 - Дальше: студент — скриншоты в solution/lab8/img/ и оформление отчёта; затем /check-lab DBMS 8 solution.
+
+## 2026-11-25 12:24 — ЛР 9: сверка с текстом EduCab
+- Сделано: получен текст ЛР 9 из EduCab; записан в 	ask.md; обновлены «Карта ЛР 9», фокус и открытые вопросы в progress.md; строка DBMS в «Панели» README.md.
+- Результат: условие EduCab требует **три** задачи с курсором в процедуре/функции + отчёт (формулировки, SQL, скриншоты). В solution/lab9/ сейчас только две (
+esult_select, ill_may), прогон на PostgreSQL 15 OK (check_output.txt), 
+eport.docx на две задачи, папки img/ нет. Статус остаётся «в работе» — по условию не закрыто.
+- Решения: пособие даёт образец из двух задач; EduCab явно пишет «три» — приоритет у EduCab (как было с ЛР 8). Тема третьей задачи в пособии нет — выбрать по «Формуле-1».
+- Дальше: написать третью процедуру/функцию с курсором, скриншоты, обновить отчёт; /check-lab DBMS 9 solution.
+
+## 2026-11-25 12:29 — ЛР 9: три задачи с курсорами по EduCab
+- Сделано: в solution/lab9/cursors.sql добавлена третья задача — функция 	eam_driver_points(p_team_id) RETURNS refcursor (зачёт очков пилотов, именованный портал 	eam_driver_points_cur). Обновлены check_cursors.sql (CLOSE между вызовами), README.md, uild_report.py, пересобран 
+eport.docx. Прогон на PostgreSQL 15 (dbms-pg), вывод в check_output.txt. Обновлены 	ask.md, карта ЛР 9 и панель в README.md.
+- Результат: OK may, OK standings; 	eam_driver_points(NULL) — 2 пилота по 43.0 очка; 	eam_driver_points(1) — Leclerc/Ferrari. Скриншотов в img/ нет.
+- Решения: третья задача взята из теории пособия (стр. 141, 146, возврат refcursor), а не из образца практической работы (там только две процедуры) — так закрывается требование EduCab «три задачи» и «процедура или функция».
+- Дальше: студент — скриншоты по README.md, ФИО в uild_report.py, пересборка отчёта; /check-lab DBMS 9 solution.
+
+## 2026-11-25 12:47 — ЛР 9: краткие комментарии к задаче 3
+- Сделано: в solution/lab9/cursors.sql у функции 	eam_driver_points добавлены короткие поясняющие комментарии (refcursor, портал, OPEN FOR, NULL, RETURN).
+- Результат: код той же логики, комментарии для опоры на защите.
+- Дальше: скриншоты в img/, ФИО в отчёте; /check-lab DBMS 9 solution.
+
+## 2026-11-25 12:49 — ЛР 9: краткие комментарии к задаче 2
+- Сделано: в solution/lab9/cursors.sql у процедуры ill_may добавлены короткие комментарии (связанный курсор, майский отбор, OPEN/FETCH/INSERT/CLOSE).
+- Результат: логика без изменений.
+- Дальше: скриншоты в img/, ФИО в отчёте; /check-lab DBMS 9 solution.
+
+## 2026-11-25 12:51 — ЛР 9: краткие комментарии к задаче 1
+- Сделано: в solution/lab9/cursors.sql у 
+esult_select и таблицы may_results добавлены короткие комментарии.
+- Результат: логика без изменений.
+- Дальше: скриншоты в img/, ФИО в отчёте; /check-lab DBMS 9 solution.

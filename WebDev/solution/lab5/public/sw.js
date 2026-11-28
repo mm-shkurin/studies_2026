@@ -1,55 +1,60 @@
-// Service Worker для кеширования API-запросов
-// Источник: https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API
 
-const CACHE_NAME = 'nobel-prize-api-v1'
+
+const CACHE_NAME = 'nobel-prize-v2'
 const API_URL = 'https://api.nobelprize.org/v1'
 
-// Установка service worker
 self.addEventListener('install', (event) => {
-  console.log('Service Worker: installing...')
+  self.skipWaiting()
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('Service Worker: cache opened')
-      return cache.addAll([])
-    })
-  )
-})
-
-// Активация service worker
-self.addEventListener('activate', (event) => {
-  console.log('Service Worker: activating...')
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            console.log('Service Worker: deleting old cache', cacheName)
-            return caches.delete(cacheName)
-          }
-        })
-      )
-    })
-  )
-})
-
-// Перехват запросов (стратегия Network First для API)
-self.addEventListener('fetch', (event) => {
-  // Кешируем только API-запросы
-  if (event.request.url.startsWith(API_URL)) {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          // Клонирование ответа для кеширования
-          const responseToCache = response.clone()
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache)
-          })
-          return response
-        })
-        .catch(() => {
-          // При ошибке сети берем из кеша
-          return caches.match(event.request)
-        })
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'])
     )
+  )
+})
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) =>
+      Promise.all(
+        cacheNames
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      )
+    ).then(() => self.clients.claim())
+  )
+})
+
+async function networkFirst(request, { fallbackToIndex = false } = {}) {
+  try {
+    const response = await fetch(request)
+    if (response && response.ok) {
+      const cache = await caches.open(CACHE_NAME)
+      cache.put(request, response.clone())
+    }
+    return response
+  } catch {
+    const cached = await caches.match(request)
+    if (cached) return cached
+    if (fallbackToIndex) {
+      return caches.match('/index.html')
+    }
+    return new Response('Offline and not cached', {
+      status: 503,
+      statusText: 'Service Unavailable'
+    })
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url)
+
+  if (event.request.url.startsWith(API_URL)) {
+    event.respondWith(networkFirst(event.request))
+    return
+  }
+
+  if (url.origin === self.location.origin) {
+    const isNavigate = event.request.mode === 'navigate'
+    event.respondWith(networkFirst(event.request, { fallbackToIndex: isNavigate }))
   }
 })

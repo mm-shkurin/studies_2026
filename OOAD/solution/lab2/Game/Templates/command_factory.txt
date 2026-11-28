@@ -1,0 +1,13 @@
+{{Usings}}
+
+namespace Game.Generated
+{
+public static class {{FactoryClassName}}
+{
+    public static object Create(object[] args)
+    {
+        var adapter = App.Ioc.Resolve<global::{{InterfaceFullName}}>("{{AdapterKey}}", args[0]);
+        return new global::{{CommandFullName}}(adapter);
+    }
+}
+}

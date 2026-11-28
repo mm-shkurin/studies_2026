@@ -43,12 +43,15 @@ COMMENT
 COMMENT
 COMMENT
 COMMENT
+DROP FUNCTION
 DROP PROCEDURE
 DROP PROCEDURE
 DROP TABLE
 CREATE PROCEDURE
 CREATE TABLE
 CREATE PROCEDURE
+CREATE FUNCTION
+NOTICE:  function team_driver_points(pg_catalog.int4) does not exist, skipping
 NOTICE:  procedure result_select(pg_catalog.int4,pg_catalog.int4,pg_catalog.int4) does not exist, skipping
 NOTICE:  procedure fill_may() does not exist, skipping
 NOTICE:  table "may_results" does not exist, skipping
@@ -73,6 +76,32 @@ CALL
 (2 rows)
 
 DO
+BEGIN
+   team_driver_points   
+------------------------
+ team_driver_points_cur
+(1 row)
+
+ driver_id |   driver_name   | team_id | team_name | total_points 
+-----------+-----------------+---------+-----------+--------------
+         1 | Charles Leclerc |       1 | Ferrari   |         43.0
+         2 | Lewis Hamilton  |       2 | Mercedes  |         43.0
+(2 rows)
+
+CLOSE CURSOR
+   team_driver_points   
+------------------------
+ team_driver_points_cur
+(1 row)
+
+ driver_id |   driver_name   | team_id | team_name | total_points 
+-----------+-----------------+---------+-----------+--------------
+         1 | Charles Leclerc |       1 | Ferrari   |         43.0
+(1 row)
+
+CLOSE CURSOR
+COMMIT
+DO
 NOTICE:  Результат: 1, Monaco Grand Prix, 1, Charles Leclerc, 1, SF-24, 1, 25.0
 NOTICE:  Результат: 1, Monaco Grand Prix, 2, Lewis Hamilton, 2, W15, 2, 18.0
 NOTICE:  Результат: 2, British Grand Prix, 2, Lewis Hamilton, 2, W15, 1, 25.0
@@ -84,3 +113,4 @@ NOTICE:  Результат: 2, British Grand Prix, 1, Charles Leclerc, 3, SF-24
 NOTICE:  Результат: 1, Monaco Grand Prix, 1, Charles Leclerc, 1, SF-24, 1, 25.0
 NOTICE:  Результат: 1, Monaco Grand Prix, 1, Charles Leclerc, 1, SF-24, 1, 25.0
 NOTICE:  OK may
+NOTICE:  OK standings

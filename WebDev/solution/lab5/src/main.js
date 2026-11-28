@@ -17,6 +17,11 @@ if ('serviceWorker' in navigator) {
   })
 }
 
+// При восстановлении сети — перезагрузка, чтобы обновить данные из API
+window.addEventListener('online', () => {
+  window.location.reload()
+})
+
 const app = createApp(App)
 app.use(router)
 app.mount('#app')

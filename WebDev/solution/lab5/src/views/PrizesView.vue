@@ -3,21 +3,21 @@ import { ref, onMounted, computed } from 'vue'
 import TableComponent from '../components/TableComponent.vue'
 import prizesService from '../services/prizesService'
 
-const prizesHeaders = ['Категория', 'Дата вручения', 'Стоимость гранта']
+const prizesHeaders = ['Категория', 'Дата вручения', 'Число лауреатов']
 const prizesData = ref([])
 const filteredPrizes = ref([])
 const loading = ref(false)
 const error = ref(null)
 
 const selectedCategory = ref('')
-const categories = ref(['phy', 'che', 'med', 'lit', 'pea', 'eco'])
+const categories = ref(['physics', 'chemistry', 'medicine', 'literature', 'peace', 'economics'])
 const categoryLabels = {
-  phy: 'Физика',
-  che: 'Химия',
-  med: 'Медицина',
-  lit: 'Литература',
-  pea: 'Мир',
-  eco: 'Экономика'
+  physics: 'Физика',
+  chemistry: 'Химия',
+  medicine: 'Медицина',
+  literature: 'Литература',
+  peace: 'Мир',
+  economics: 'Экономика'
 }
 
 const currentPage = ref(1)
@@ -37,8 +37,8 @@ const loadPrizes = async () => {
     const data = await prizesService.getPrizes()
     prizesData.value = data.prizes.map(prize => [
       categoryLabels[prize.category] || prize.category,
-      prize.awardYear,
-      prize.prizeAmountAdjusted || 'N/A'
+      prize.year,
+      prize.laureates ? prize.laureates.length : 0
     ])
     filteredPrizes.value = prizesData.value
   } catch (err) {
@@ -111,77 +111,134 @@ onMounted(() => {
 </template>
 
 <style scoped>
+* {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
 header {
-  background-color: #524FE5;
-  color: white;
-  padding: 20px;
+  background-color: #f8f9fa;
+  color: #333;
+  padding: 30px 20px;
   text-align: center;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
 }
 
 nav {
-  background-color: #0400fc;
-  padding: 10px;
+  background-color: #ffffff;
+  padding: 15px 20px;
+  border-bottom: 1px solid #e0e0e0;
 }
 
 nav a {
-  color: white;
-  margin-right: 20px;
+  color: #333;
+  margin-right: 30px;
   text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+nav a:hover {
+  color: #007bff;
 }
 
 nav a.router-link-active {
-  font-weight: bold;
-  text-decoration: underline;
+  color: #007bff;
+  font-weight: 600;
+  border-bottom: 2px solid #007bff;
+  padding-bottom: 5px;
 }
 
 main {
-  padding: 20px;
+  padding: 30px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .filter {
-  margin-bottom: 20px;
-  padding: 10px;
-  background-color: #f5f5f5;
-  border-radius: 4px;
+  margin-bottom: 25px;
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
 }
 
 .filter label {
-  font-weight: bold;
+  font-weight: 600;
+  color: #333;
+  font-size: 0.95rem;
 }
 
 .filter select {
-  margin-left: 10px;
-  padding: 5px;
+  margin-left: 12px;
+  padding: 8px 16px;
   border-radius: 4px;
-  border: 1px solid #ccc;
+  border: 1px solid #d0d0d0;
+  background-color: #c2c2c2;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+}
+
+.filter select:hover {
+  border-color: #007bff;
+}
+
+.filter select:focus {
+  outline: none;
+  border-color: #007bff;
 }
 
 .pagination {
-  margin-top: 20px;
+  margin-top: 30px;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 15px;
 }
 
 .pagination button {
-  padding: 5px 15px;
-  border: 1px solid #ccc;
+  padding: 10px 24px;
+  border: 1px solid #007bff;
   border-radius: 4px;
-  background-color: white;
+  background-color: #007bff;
+  color: white;
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.pagination button:hover:not(:disabled) {
+  background-color: #0056b3;
 }
 
 .pagination button:disabled {
-  background-color: #f0f0f0;
+  background-color: #e0e0e0;
+  border-color: #e0e0e0;
   cursor: not-allowed;
 }
 
+.pagination span {
+  color: #666;
+  font-weight: 500;
+}
+
 footer {
-  background-color: #524FE5;
-  color: white;
+  background-color: #f8f9fa;
+  color: #333;
   text-align: center;
-  padding: 10px;
-  margin-top: 20px;
+  padding: 20px;
+  margin-top: 40px;
+  border-top: 1px solid #e0e0e0;
+}
+
+footer p {
+  margin: 0;
+  font-weight: 500;
 }
 </style>

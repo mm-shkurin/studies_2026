@@ -1,0 +1,4 @@
+    public global::{{PropertyType}} {{PropertyName}}
+    {
+        get => App.Ioc.Resolve<global::{{PropertyType}}>("Properties.{{PropertyName}}", _item);
+    }
