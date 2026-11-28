@@ -1,6 +1,6 @@
 # Прогресс — Объектно-ориентированный анализ и проектирование
 
-Обновлено: 2026-11-28 11:59
+Обновлено: 2026-11-28 12:04
 
 ## Работы
 
@@ -14,11 +14,11 @@
 
 ## Текущий фокус
 
-`/start-lab OOAD 3` остановлен: канонического текста ЛР 3 нет. Параллельно PR 2 готов к коду (plan #4 **начинать**).
+PR 2: MacroCommand + SendCommand (+ IoC) готовы. Дальше — Game / квант / Scheduler.
 
 ## Следующий шаг
 
-Студент: текст / скрин / issue ЛР 3 (или явное решение «карта по веткам brndmgd»). До этого — код PR 2.
+Код PR 2: Game (queue+scope) + BeginGameQuantum + Scheduler + green-flag → hashing+CreateGame → Soft/Hard → Endpoint.
 
 ## Решения
 
@@ -104,7 +104,7 @@
 - [ ] **HardStopCommand:** убить весь пул/процесс с потерей всех данных — Praktika; решение агента
 - [ ] JSON-конфиг: число потоков/игр; сервер и игра как JSON — Praktika; решение 28.11
 - [ ] **CreateGameCommand** (инфра): JSON → Game(scope+queue) → hash → постановка на Worker; не StartCommand — Praktika + решение агента
-- [ ] **Игровые команды PR 2:** MacroCommand + SendCommand (+ IoC) — решение 28.11
+- [x] **Игровые команды PR 2:** MacroCommand + SendCommand (+ IoC) — решение 28.11; `solution/lab2` 28.11
 - [ ] **Инфра-ICommand PR 2:** SoftStop, HardStop, BeginGameQuantum, Empty (Null Object), CreateGame (+ MigrateGame как шаг SoftStop) — решения 28.11; Empty не раздувать
 - [ ] **Endpoint HTTP-контракт:** ADR (1 path, JSON body → ICommand, game-id/hash header) — решение 28.11 #2 «сами»
 - [ ] Стиль CODE_STYLE; `new` только в стратегиях; Singleton запрещён — CODE_STYLE; LR2_PR1
@@ -138,7 +138,8 @@ BeginGameQuantumCommand, GameSchedulerQueue, GameSchedulerState, Soft/Hard stop 
 - [ ] Endpoint: ADR → `ICommand` на Worker по hash; Game без ASP.NET; без лишних id — Praktika; решение 28.11 #2
 - [ ] JSON: сервер/игра/опции пула (smoke) — Praktika
 - [ ] CreateGame: JSON → Game на Worker по hash + тест — решение агента
-- [ ] Macro + Send; инфра Soft/Hard/Quantum/Empty(Null Object)/Create — ICommand + тесты — решения 28.11
+- [x] Macro + Send (+ IoC, тесты) — решения 28.11; 28.11
+- [ ] инфра Soft/Hard/Quantum/Empty(Null Object)/Create — ICommand + тесты — решения 28.11
 - [ ] Actor: приём / смена состояния / send / создание связанных акторов (CreateGame / Worker) — Praktika
 - [ ] `dotnet test` зелёный; **line coverage > 90%** (branch best-effort)
 - [ ] CODE_STYLE; нет auth/shoot/collision/Start/Stop/Angle в сдаче PR 2
