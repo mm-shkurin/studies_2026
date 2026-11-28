@@ -294,3 +294,9 @@ otes/event_storming_preview.jpg и колонки event_storming_col1..6.jpg; с
 - Решения: эталон brndmgd lab2/10–15; sealed; 
 ew только в IoC-стратегиях; обход Macro через ToList().ForEach (как в репо курса).
 - Дальше: Game (queue+scope) + BeginGameQuantum + Scheduler + green-flag.
+
+## 2026-11-28 12:12 — PR 2: Game, квант, Scheduler, green-flag, Empty
+- Сделано: GameInstance (scope+Queue), BeginGameQuantumCommand, SchedulerState, GameScheduler, IGreenFlagPolicy/PredicateGreenFlagPolicy/AllowAll, EmptyCommand, Advance/SetStartDate, IoC RegisterIoCDependencyGameQuantum/Empty; тесты GameInstance/Quantum/Scheduler/IoC/Empty.
+- Результат: dotnet test Lab2.sln — 73/73 OK (было 56).
+- Решения: очередь игры не concurrent (1 writer Receive / 1 reader TryTake); квант — дискретные тики как brndmgd, цикл как акторная инфра (Worker.Run); green-flag красный — не Take, стоп кванта; Scheduler — round-robin PreferNext; имя GameInstance из-за namespace Game.
+- Дальше: consistent hashing + CreateGame → Soft/Hard (MigrateGame) → Endpoint.
