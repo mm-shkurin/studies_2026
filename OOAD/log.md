@@ -1,7 +1,182 @@
-# Журнал — Объектно-ориентированный анализ и проектирование
+# Журнал — Объектно-ориентированный анализ и проектирование
+
+Только дописывать вниз. Формат — в корневом CLAUDE.md.
+
+## 2026-09-27 13:02 — папка создана
+- Сделано: создана структура (`task.md`, `materials/`, `solution/`).
+- Дальше: получить задания.
+
+## 2026-11-27 22:10 — материалы: практика + обзор студенческих репо
+- Сделано: извлечён текст materials/Практика.docx → materials/notes/Praktika.md; собраны issues/ветки/деревья из mm-shkurin/ooaip_space_ship2026, mm-shkurin/space_ooaip, brndmgd/OOAnD → materials/notes/repos_overview.md; заведены materials/INDEX.md, обновлены 	ask.md, progress.md.
+- Результат: предмет = C# игровой сервер (корабль), TDD+IoC+Command; ЛР 2 шаги 2.1–2.7 из issues; у brndmgd полный ряд веток lab2/01…19, lab3/*, lab4/collision; CI .NET 7, coverage > 90%.
+- Решения: чужие репо — только справка; официальных сроков/баллов нет.
+- Дальше: свои задания/репозиторий; старт с ЛР 2.1–2.2.
+
+## 2026-11-27 22:11 — задание: ЛР 2 PR 1 инфраструктура
+- Сделано: сохранён текст задания (чат Шушакова В.) в materials/notes/LR2_PR1_infrastructure.md (канон — версия с запретом singleton и RegisterOwned); чек-лист в 	ask.md; обновлены progress.md, materials/INDEX.md, панель README.
+- Результат: ЛР 2 / PR 1 = GameScope, Register/RegisterOwned, Activate/ScopedCommand, AutoRegistrar, WorkerPool; Game/Scheduler/Endpoint — PR 2. Черновик с RegisterSingleton помечен как устаревший.
+- Решения: каноном взята вторая формулировка из-за явного требования преподавателя против singleton.
+- Дальше: свой репозиторий + Common; /start-lab OOAD 2.
+
+## 2026-11-27 22:14 — уточнение: генерация по txt-шаблонам
+- Сделано: в 	ask.md, 
+otes/LR2_PR1_infrastructure.md, progress.md, INDEX.md зафиксировано: адаптеры и фабрики команд генерируются во время выполнения из .txt-шаблонов (не вручную, не ИИ); кэш — только скомпилированные фабрики.
+- Результат: согласуется с конспектом практики; открытый вопрос — откуда брать сами шаблоны (Common/пары или писать).
+- Дальше: репо + Common + шаблоны; /start-lab OOAD 2.
+
+## 2026-11-27 22:20 — решения: шаблоны по практике; event storming не для PR1
+- Сделано: в progress.md зафиксировано: .txt-шаблоны сначала по образцу практики, затем подобные генерации; event storming для PR 1 не нужен.
+- Результат: старт ЛР 2 блокируется выбором места репо + Common.
+- Дальше: пользователь выбирает, куда класть/переносить репо → /start-lab OOAD 2.
+
+## 2026-11-27 22:26 — материалы: event storming + SUBJECT_CONTEXT
+- Сделано: добавлен materials/ООАиП кораблики.jpg; сделаны превью 
+otes/event_storming_preview.jpg и колонки event_storming_col1..6.jpg; собран самодостаточный materials/notes/SUBJECT_CONTEXT.md (стек, зависимости, легенда/ход шторминга, стыковка с ЛР, генерация, порядок агента); обновлены INDEX, task, progress.
+- Результат: любая сессия может войти через SUBJECT_CONTEXT без чата.
+- Дальше: место репо + Common → /start-lab OOAD 2.
+
+## 2026-11-27 22:33 — решение: разработка в Studies; зачем Common
+- Сделано: в progress/SUBJECT_CONTEXT/task зафиксировано: код ЛР писать в OOAD/solution/ этого репо; во внешнюю папку/репо — только после «написан, прогнан, чист».
+- Результат: место репо закрыто. Common всё ещё нужен — в ТЗ PR 1 «используются существующие App.Ioc/ICommand/Scopes из Common»; у одногруппников это Common/core.dll + scopes.dll (не наш код).
+- Дальше: достать Common → /start-lab OOAD 2.
+
+## 2026-11-27 22:36 — свои репо курса + Common в solution
+- Сделано: зафиксировано, что mm-shkurin/ooaip_space_ship2026, space_ooaip, OOAnD и brndmgd/OOAnD — свои, можно использовать и делать на их основе (SUBJECT_CONTEXT, INDEX, task, progress). Скопированы solution/lab2/Common/core.dll и scopes.dll из mm-shkurin/OOAnD (+ README).
+- Результат: блокер Common снят; следующий шаг — /start-lab OOAD 2.
+- Дальше: карта ЛР 2 PR 1.
 
-Только дописывать вниз. Формат — в корневом CLAUDE.md.
+## 2026-11-27 22:38 � �� 2: �����
+- �������: ������� ������ �� 2� � progress.md �� LR2_PR1_infrastructure.md, task.md, SUBJECT_CONTEXT, Praktika (���������), INDEX; ������ PR 1 > �� ������; ��� ����� ��������� issues 2.1�2.7 � PR 2 (Game/Scheduler/Endpoint).
+- ���������: ���-����� Scope/IoC + WorkerPool + �������� ������; ������ ����� ���; �������� `dotnet test` ����� �������; �������� ������ ��� ����������� .txt.
+- �������: scope ����� = ������ PR 1; ������� ������� �� ��������.
+- ������: /check-lab OOAD 2 plan.
 
-## 2026-09-27 13:02 — папка создана
-- Сделано: создана структура (`task.md`, `materials/`, `solution/`).
-- Дальше: получить задания.
+## 2026-11-27 22:41 � �� 2: �������� ��������� (plan)
+- �������: /check-lab OOAD 2 plan; ������ ����� �� findings (TFM net8 ��������������, ICommandReceiver ��� Common, �������� Praktika, Start/ctor WorkerPool, ����� Praktika); ���� ��������� �� 2� � progress.md; ������� ������������ � ��������� ��������.
+- ���������: ������� `����������`; HIGH: Common=net8 vs ����� .NET 7; ICommandReceiver �� � Common. MED: �������� ���������, ����������� ���� ��� AutoRegistrar, CI/coverage, ����� Start().
+- ������: ������ ������������ > �������� ����� > ������ /check-lab OOAD 2 plan.
+
+## 2026-11-27 22:48 � �� 2: ������ �� ������� �����
+- �������: ������������� ������� � progress/SUBJECT_CONTEXT/Common README: TFM net7 + �������� Common DLL; ICommandReceiver � solution; � ���� ������ Vector/Move/RegisterIoC 2.4�2.6; .txt �� Praktika (������������); CI/gitignore/>90% ����� �������� �� ������� ����. ����� net7 DLL: Desktop/OOAnD, backend/OOAnD, Studies � ��� net8; �� �� ������ .NET 10 SDK.
+- ���������: ����� ���������; ������ �� ���� � ������� net7 Common (+ SDK 7).
+- ������: /check-lab OOAD 2 plan (������).
+
+## 2026-11-27 22:52 � �� 2: �������� ��������� (plan #2)
+- �������: ������ /check-lab OOAD 2 plan ����� ������� ������������; findings 2�7 �������; #1 (net8 DLL) � CI � intentionally deferred; ����� HIGH/MED: ��� ��������� net7 Common; �������� RegisterIoC 2.6 vs AutoRegistrar/���� Commands.*; ��� IMovable � �����.
+- ���������: ������� `����������`; ������� ������������ � progress.md.
+- ������: ������ > ������ ����� > plan #3.
+
+## 2026-11-27 22:55 � �� 2: ������� �� �������� �������� �����
+- �������: � progress/SUBJECT_CONTEXT/Common README �������������: �������� net8.0 + ������� Common; ����� RegisterIoCDependencyMove = ������ ����� Commands.Move �� FQN-������� ����� AutoRegistrar/.txt (�������� �� ������); ����� ���; ��������� IMovingObject (��) + Location/Velocity/Properties.*; IMovable �� ������������.
+- ���������: ������������ ����� ����� ������� �������.
+- ������: /check-lab OOAD 2 plan (#3).
+
+## 2026-11-27 22:58 � �� 2: �������� ��������� (plan #3)
+- �������: /check-lab OOAD 2 plan #3; MED �� ������ ������� � ����� (Trace handler, Activate �� ������ ������ ����� ��������, �������� ��� MethodInfo.Invoke, ������� RegisterAll>�����, ����������������� Register); RegisterIoC Execute = ������ �����.
+- ���������: ������� `��������`.
+- ������: ������ solution/lab2 net8.0.
+
+## 2026-11-27 23:06 � �� 2: ������ + GameScope/WorkerPool/Vector/Move
+- �������: Lab2.sln (Game + Tests, net10.0, ������ �� Common); Vector, IMovingObject, ICommandReceiver, MoveCommand; GameScope (Register/RegisterOwned/Activate LIFO), ScopedCommand; WorkerOptions/Worker/WorkerPool; ����� Vector/Move/GameScope/WorkerPool. TFM net10 ��-�� ���������� runtime 8/7 �� ������.
+- ���������: `dotnet test Lab2.sln` � 17/17 ��������.
+- �������: Channel Bounded Wait ��� �������������� TrySend; Dispose ���� �������� ������������ Worker �� _disposed.
+- ������: AutoRegistrar + .txt-�������; RegisterIoCDependencyMoveCommand; ��������� ����� Activate/Join/handler.
+
+## 2026-11-27 23:11 � �� 2: AutoRegistrar + .txt + RegisterIoC Move
+- �������: Templates/*.txt (adapter_with_factory, command_factory, properties); RuntimeCompiler (Roslyn, ��� ���������); AutoRegistrar.RegisterAll; RegisterIoCDependencyMoveCommand (����� Commands.Move > FQN); ����� AutoRegistrarTests. ����� Microsoft.CodeAnalysis.CSharp 4.14.0.
+- ���������: `dotnet test Lab2.sln` � 19/19.
+- �������: �������+������� � ����� emit; ���� ����� global::; ����� Adapters.<FQN_> / Commands.<FQN_>.
+- ������: ��������� ����� Activate/Join/handler > /check-lab OOAD 2 solution.
+
+## 2026-11-27 23:13 � �� 2: ����� Activate/Join/handler + fix LIFO
+- �������: ��������� GameScopeTests (Activate �� ������ ������ ����� ��������, LIFO, AggregateException); WorkerPoolTests (Complete, Join, handler ������, Receive full, Dispose drains); ��������� GameScope.Release � Peek ����� Pop ��� ��������� LIFO.
+- ���������: `dotnet test Lab2.sln` � 28/28.
+- ������: /check-lab OOAD 2 solution.
+
+## 2026-11-27 23:18 � �� 2: �������� ��������� (solution) + MED
+- �������: ��������� ����� Activate/Join/handler; fix LIFO Peek; /check-lab OOAD 2 solution > �������; ������� MED (DisableTestParallelization, ScopedCommand+WorkerPool, 2 �������, AutoRegistrar ����� GameScope.Activate, ������� ������ txt); ������ `������`.
+- ���������: `dotnet test` 30/30; ������� �������.
+- ������: ������� �� ������� ���� + CI > �����.
+
+## 2026-11-27 23:23 � �� 2: ��������� ������ + skeptic solution #2�#3
+- �������: `dotnet test Lab2.sln`; /check-lab OOAD 2 solution ��������; ��������� Trace-����� handler/default; ��������� skeptic #3.
+- ���������: ������� 30/30, ������� ������� (MED Trace); ����� Trace-������ 32/32; ������� #3 `�������`, HIGH/MED ���.
+- ������: ������� �� ������� ���� + CI > �����.
+
+## 2026-11-28 10:05 � �� 2: ������ ����������� OOAnD_course
+- �������: ������ Desktop/OOAnD_course � git main (gitignore, CI PR>main, Common, stub Game/Tests) + ����� lab2/pr1_infrastructure � �������� �� solution/lab2 (32/32). SUBMIT.md � ������ push/PR. CI DOTNET 10.0.x.
+- ���������: �������� ������ � remote+push; ������������� � URL PR.
+- ������: student push main + branch + gh pr create.
+
+## 2026-11-28 10:12 � �� 2: push OOAnD_course > ooand_spaceship
+- �������: push origin main + lab2/pr1_infrastructure � https://github.com/mm-shkurin/ooand_spaceship
+- ���������: ����� �� remote; PR ��������� �������.
+- ������: ������� PR base main < lab2/pr1_infrastructure, ������� URL �������.
+
+## 2026-11-28 10:19 — ЛР 2: покрытие CI ≥ 90%
+- Сделано: Tests/CoverageBoostTests.cs (14 тестов на непокрытые ветки Vector/WorkerOptions/Worker/WorkerPool/TemplateLoader/RuntimeCompiler); InternalsVisibleTo в Game/Game.csproj. Скопировано в Desktop/OOAnD_course (ветка lab2/pr1_infrastructure).
+- Результат: Studies и OOAnD_course — dotnet test 46/46; cobertura line 96.6% (371/384), branch 91.9% (147/160). Было 89%/76% на PR.
+- Решения: порог CI 	hresholds: '90 90' — нужны оба; добивали ветки, не только строки.
+- Дальше: commit+push в ooand_spaceship ветку PR → дождаться зелёного CI.
+## 2026-11-28 10:23 — ЛР 2: push coverage-fix в PR
+- Сделано: commit 	est: raise coverage above 90% for CI в OOAnD_course (CoverageBoostTests.cs, InternalsVisibleTo); push lab2/pr1_infrastructure → mm-shkurin/ooand_spaceship (4e6c152).
+- Результат: ветка на remote обновлена; CI на PR должен перепроверить coverage.
+- Дальше: дождаться зелёного CI; при необходимости убрать Co-authored-by Cursor из коммита (force-push).
+## 2026-11-28 10:33 — ЛР 2: покрытие 100% + ADR
+- Сделано: тесты/швы до line 100% (GameScope EnsureInitialized/ResolveCurrentScope, RuntimeCompiler, FormatType generics, Worker Receive/Dispose); docs/adr/ 0001–0004 + README; Underscore заменяет '+'. Синхрон в OOAnD_course.
+- Результат: dotnet test 50/50; cobertura line **100%** (393/393), branch 95.1%.
+- Решения: ADR по канону Status/Context/Decision/Alternatives/Consequences; тестовые швы internal static для catch-веток IoC.
+- Дальше: commit+push в PR ooand_spaceship.
+## 2026-11-28 10:43 — OOAD: канон стилистики кода
+- Сделано: materials/notes/CODE_STYLE.md (стиль + паттерны); строки в INDEX.md, SUBJECT_CONTEXT §10, progress.md «Решения», README Панель.
+- Результат: зафиксированы правила: без циклов (LINQ), без if/switch в домене (команды/полиморфизм); паттерны Command/Adapter/IoC/Scope/Macro/Actor/Endpoint; Builder/Prototype/Bridge/Facade по задаче; Singleton запрещён; качество из sprint-check без чужого стека.
+- Решения: стиль студента 28.11 + Praktika + PR 1.
+- Дальше: карта PR 2 по архитектуре сервера или CI PR 1.
+
+## 2026-11-28 10:45 — PR 2: карта
+- Сделано: блок «Карта PR 2» в progress.md; чек-лист в task.md; строки в INDEX.md и README Панель; статус PR 2 = в работе.
+- Результат: требования из Praktika «Архитектура сервера» + границы LR2_PR1; имена brndmgd — ориентир; официального текста PR 2 нет — в «Открытые вопросы».
+- Решения: минимальный scope = Game+очередь+scope+квант+Scheduler/планирование на Worker+Endpoint-порт; SoftStop/транспорт/хэширование — уточнить.
+- Дальше: /check-lab OOAD 2+ plan.
+
+## 2026-11-28 10:50 — PR 2: проверка скептиком (plan #1) + правка карты
+- Сделано: /check-lab OOAD 2+ plan; карта разрезана на MUST/ASK; зафиксирован приоритет LR2_PR1 над INDEX/lab3; убраны Soft/Hard/JSON из MUST; sticky без выдуманного reject; добавлен Actor; Macro+Send как пререквизит; правка task.md/INDEX.
+- Результат: вердикт `доработать`; HIGH/MED закрыты правкой карты или ушли в вопросы пользователю.
+- Дальше: ответы пользователя > повтор plan.
+
+## 2026-11-28 10:53 — PR 2: ответы на вопросы карты
+- Сделано: зафиксированы решения в progress/task: MUST=Praktika+PR1; Soft/Hard+JSON сейчас; Endpoint=HTTP→сразу ICommand; consistent hashing=реализация; квант=добить Execute; Macro+Send в PR 2; Start/Stop/Empty/Angle → план PR 3 (строка 2++); карта и критерии обновлены.
+- Результат: ASK закрыты; открыт только HTTP-контракт путей/тела (нет в Praktika) + net7/сроки.
+- Дальше: /check-lab OOAD 2+ plan #2.
+
+## 2026-11-28 10:55 — PR 2: проверка скептиком (plan #2)
+- Сделано: /check-lab OOAD 2+ plan #2; карта: игровые Macro+Send vs инфра Soft/Hard/Quantum; критерии hashing отделены от SoftStop; Scheduler/hash-ключ/line coverage; права и SoftStop-семантика в вопросы.
+- Результат: вердикт `доработать`; HIGH #1 закрыты; новый HIGH про список инфра-команд и семантику SoftStop.
+- Дальше: 4 ответа пользователя > plan #3.
+
+## 2026-11-28 10:57 — PR 2: ответы на уточнения plan #2
+- Сделано: инфра Soft/Hard/Quantum/Empty = да; SoftStop = переезд между Worker одного процесса; права/Authorizer → ЛР 3; HTTP-контракт ADR сами. Карта/task/progress обновлены.
+- Результат: открытые вопросы PR 2 по scope закрыты.
+- Дальше: /check-lab OOAD 2+ plan #3.
+
+## 2026-11-28 11:00 — PR 2: проверка скептиком (plan #3)
+- Сделано: /check-lab OOAD 2+ plan #3; HIGH #2 закрыты; правка green-flag/dual-home/Actor/очередь; вопросы: мощность Soft/Hard, create.
+- Результат: вердикт `доработать` (MED).
+- Дальше: 3 ответа > plan #4.
+
+## 2026-11-28 11:02 — PR 2: закрытие ambiguity plan #3 агентом
+- Сделано: SoftStop = SoftStopCommand пула (Macro migrate всех игр Worker↔Worker) + шаг MigrateGame; HardStop = весь пул с потерей; CreateGameCommand = JSON→Game→hash→Worker; права уже ЛР3. Карта/критерии/task обновлены.
+- Результат: открытые вопросы PR 2 по scope пусты (остались net7/сроки).
+- Решения: композиция вместо дублирования; Praktika HardStop буквально; Create без StartCommand.
+- Дальше: /check-lab OOAD 2+ plan #4.
+
+## 2026-11-28 11:05 — PR 2: проверка скептиком (plan #4)
+- Сделано: /check-lab OOAD 2+ plan #4; выровнены SoftStop=Complete/drain без HardKill; MigrateGame=drain+JSON serialize+enqueue; Empty=Null Object; Scheduler без HARD starvation.
+- Результат: вердикт `начинать`; HIGH нет.
+- Дальше: код PR 2 по карте.
+
+## 2026-11-28 11:59 — ЛР 3: старт карты заблокирован
+- Сделано: /start-lab OOAD 3; прочитаны task.md, progress.md, materials/INDEX.md, SUBJECT_CONTEXT, repos_overview (ветки lab3/*).
+- Результат: канонического текста ЛР 3 нет (только ориентир веток и шторминг). Карта не построена; статус «заблокирована (нет текста задания)». /check-lab plan не запускался.
+- Решения: по правилу 8 не выдумывать требования из имён файлов brndmgd.
+- Дальше: студент даёт текст/скрин/issue ЛР 3 или явное «карта по веткам»; иначе продолжать код PR 2.
