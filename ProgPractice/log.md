@@ -221,3 +221,9 @@ otes/Лекция N….md.
 - Вердикт: начинать
 - HIGH/MED: 0; все 8 прошлых замечаний закрыты.
 - Дальше: создать `solution/lab4/lab4.ipynb` (кумулятивный пайплайн + §2 + DummyRegressor).
+
+## 2026-12-02 10:54 — ЛР 4: ноутбук генерация признаков и baseline
+- Сделано: создан `solution/lab4/lab4.ipynb` (56 ячеек: пайплайн ЛР 3 + §2 генерация/corr/multi/StandardScaler + DummyRegressor + production); исправлен вывод `constant_` Dummy; прогон nbconvert успешен, outputs сохранены в ноутбуке.
+- Решения: 9 новых признаков (volume, ratios, density, log1p); порог |corr|≥0.9 → удалены log1p_* и volume_proxy; один StandardScaler на continuous; DummyRegressor(mean) по Age.
+- Результат: train=(2952, 11), test=(669, 11); Dummy mean Age=9.9919; Test MAE=2.2821, RMSE=3.1091; признаки после multi: Length, Diameter, Height, Whole_weight, ratios, density_proxy + OHE Type.
+- Дальше: `/check-lab ProgPractice 4 solution`.
