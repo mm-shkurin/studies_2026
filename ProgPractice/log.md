@@ -227,3 +227,9 @@ otes/Лекция N….md.
 - Решения: 9 новых признаков (volume, ratios, density, log1p); порог |corr|≥0.9 → удалены log1p_* и volume_proxy; один StandardScaler на continuous; DummyRegressor(mean) по Age.
 - Результат: train=(2952, 11), test=(669, 11); Dummy mean Age=9.9919; Test MAE=2.2821, RMSE=3.1091; признаки после multi: Length, Diameter, Height, Whole_weight, ratios, density_proxy + OHE Type.
 - Дальше: `/check-lab ProgPractice 4 solution`.
+
+## 2026-12-02 10:58 — ЛР 4: проверка скептиком (solution) и правка MED
+- Сделано: `/check-lab ProgPractice 4 solution`; закрыты MED в markdown (§2.2 Diameter/corr, кандидаты→отсев log1p/volume, Standard vs Robust); статус ЛР 4 → `готова`.
+- Вердикт: сдавать
+- Результат: train/test (2952, 11)/(669, 11); Dummy mean=9.9919; Test MAE=2.2821, RMSE=3.1091; drop multi: log1p_* + volume_proxy.
+- Дальше: сдать ЛР 1–4; при необходимости `/defense ProgPractice 4`.
