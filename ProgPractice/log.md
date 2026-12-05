@@ -274,3 +274,9 @@ otes/Лекция N….md.
 ## 2026-12-05 11:07 — ЛР 5: ответы по двухэтапной (plan)
 - Сделано: ответы студента в карту — ступень 2: признаки+ŵ; HPO ступени 2 на true Whole_weight; цепочка на test с ŵ.
 - Дальше: повтор `/check-lab ProgPractice 5 plan`.
+
+## 2026-12-05 11:09 — ЛР 5: проверка скептиком (plan, 3-й)
+- Сделано: 3-й `/check-lab ProgPractice 5 plan`. В карту сразу: запрет утечки Whole_weight/density_proxy на stage1/e2e; replace-then-transform ŵ; cv=5.
+- Вердикт: доработать карту
+- Результат: открыты MED — independent-best vs grid пар; same-scale vs разные scale на ступенях.
+- Дальше: ответы студента → повтор plan.
