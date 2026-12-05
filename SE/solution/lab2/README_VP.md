@@ -1,300 +1,92 @@
 # Инструкция: ЛР 2 в Visual Paradigm (вариант 10 — Таксопарк)
 
 ## Цель
-Перенести PlantUML-диаграммы из `diagrams/*.puml` в Visual Paradigm для UML-анализа системы заказа такси.
+Перенести согласованные PlantUML-диаграммы из `diagrams/*.puml` в Visual Paradigm. Все девять диаграмм используют одну модель классов (см. VOPC).
 
 ## Что нужно построить
-По методологии главы 3 UML (2).pdf (стр. 53–105):
 
-1. **Диаграмма вариантов использования** — актёры и прецеденты
-2. **Диаграмма трассировки прецедентов** — связь Use Case → Use-Case Realization → классы
-3. **Диаграмма классов анализа VOPC** — граничные, управляющие, сущностные классы
-4. **Диаграммы последовательности** — 4 фазы основного сценария Purchase Ride
-5. **Диаграмма кооперации** — коммуникационная диаграмма для того же сценария
-6. **Диаграмма ключевых абстракций** — предметные классы таксопарка
+1. Диаграмма вариантов использования
+2. Диаграмма трассировки прецедентов
+3. Диаграмма классов анализа VOPC
+4. Диаграммы последовательности — 4 фазы сценария Order Ride
+5. Диаграмма кооперации (communication) того же сценария
+6. Диаграмма ключевых абстракций
 
-## Пошаговая инструкция
+Источник правды: `diagrams/*.puml` и PNG в `img/`.
 
-### 1. Создание проекта
-1. Откройте Visual Paradigm
-2. File → New Project → UML Project
-3. Название проекта: `TaxiPark` (или `TaxiService`)
-4. Создайте пустой проект
+## Пакеты в Project Browser
 
-### 2. Организация пакетов
-В Project Browser создайте структуру:
 ```
 Design Model
 └── Use-Case Realizations
-    ├── Purchase Ride Realization
-    ├── Cancel Ride Realization
-    └── Rate Ride Realization
+    ├── OrderRideRealization
+    └── ExecuteRideRealization
 ```
 
-### 3. Диаграмма вариантов использования
-1. Щёлкните правой кнопкой на `Design Model` → New Diagram → Use Case Diagram
-2. Название: `Use Case Diagram`
-3. Добавьте элементы:
-   - **Система** (System Boundary): `Система заказа такси`
-   - **Актёры** (Actor):
-     - `Пассажир`
-     - `Водитель`
-     - `Диспетчер`
-   - **Прецеденты** (Use Case):
-     - `Заказать такси` (основной)
-     - `Выполнить поездку` (основной)
-     - `Проверить наличие свободных машин` (include для Заказать такси)
-     - `Назначить водителя` (include для Выполнить поездку)
-     - `Рассчитать стоимость` (include для Заказать такси)
-     - `Оплатить поездку` (include для Заказать такси)
-     - `Отменить заказ` (extend для Заказать такси)
-     - `Оценить поездку` (extend для Выполнить поездку)
-4. Установите связи:
-   - Association: Пассажир → Заказать такси, Выполнить поездку, Оценить поездку
-   - Association: Водитель → Выполнить поездку
-   - Association: Диспетчер → Выполнить поездку
-   - Include: Заказать такси include Проверить наличие свободных машин, Рассчитать стоимость, Оплатить поездку
-   - Include: Выполнить поездку include Назначить водителя
-   - Extend: Отменить заказ extend Заказать такси
-   - Extend: Оценить поездку extend Выполнить поездку
-5. Установите кратность (Multiplicity) на связях:
-   - Пассажир → Заказать такси: `1..*` (один пассажир делает много заказов)
-   - Водитель → Выполнить поездку: `1..*` (один водитель выполняет много поездок)
+## 1. Диаграмма вариантов использования
 
-**Справка:** см. PlantUML-исходник `diagrams/01_use_case_diagram.puml`
+Элементы:
+- Граница: `Система заказа такси`
+- Актёры: Пассажир, Водитель, Диспетчер, Платёжная система
+- Прецеденты: Заказать такси, Поиск свободных машин, Назначить водителя, Рассчитать стоимость, Оплатить поездку, Выполнить поездку, Отменить заказ, Оценить поездку
 
-### 4. Диаграмма трассировки прецедентов
-1. Щёлкните правой кнопкой на `Use-Case Realizations` → New Diagram → Class Diagram
-2. Название: `Traceability Diagram`
-3. Добавьте элементы:
-   - **Прецеденты** (Use Case): Заказать такси, Выполнить поездку, Отменить заказ, Оценить поездку
-   - **Реализации** (Use-Case Realization): Purchase Ride Realization, Cancel Ride Realization, Rate Ride Realization
-   - **Классы** (Class): RideController, Ride, Driver, Vehicle, Payment, Rating
-4. Установите связи (Dependency):
-   - Закать такси → Purchase Ride Realization
-   - Выполнить поездку → Purchase Ride Realization
-   - Отменить заказ → Cancel Ride Realization
-   - Оценить поездку → Rate Ride Realization
-   - Purchase Ride Realization → RideController, Ride, Driver, Vehicle, Payment
-   - Cancel Ride Realization → Ride, Driver
-   - Rate Ride Realization → Rating, Ride
+Связи:
+- Пассажир → Заказать такси, Выполнить поездку, Оценить поездку
+- Водитель → Выполнить поездку
+- Диспетчер → Заказать такси
+- Платёжная система → Оплатить поездку
+- Заказать такси «include» → Поиск / Назначить / Рассчитать / Оплатить
+- Отменить заказ «extend» → Заказать такси
+- Оценить поездку «extend» → Выполнить поездку
 
-**Справка:** см. PlantUML-исходник `diagrams/02_traceabilities_diagram.puml`
+Справка: `diagrams/01_use_case_diagram.puml`
 
-### 5. Диаграмма классов анализа VOPC
-1. Щёлкните правой кнопкой на `Purchase Ride Realization` → New Diagram → Class Diagram
-2. Название: `VOPC Analysis Diagram`
-3. Добавьте классы со стереотипами:
-   - **Граничные** (<<Boundary>>):
-     - `RideUI` — интерфейс пассажира
-     - `PaymentGateway` — внешний платёжный шлюз
-     - `LocationService` — внешний сервис геолокации
-   - **Управляющие** (<<Control>>):
-     - `RideController` — контроллер заказа
-   - **Сущностные** (<<Entity>>):
-     - `Ride` — заказ на поездку
-     - `Driver` — водитель
-     - `Vehicle` — автомобиль
-     - `Location` — местоположение
-     - `Payment` — платёж
-     - `Rating` — оценка
-4. Установите связи (Association):
-   - RideUI → RideController (создаёт заказ)
-   - RideController → Ride (создаёт/изменяет)
-   - RideController → Driver (запрашивает доступность)
-   - RideController → Vehicle (проверяет)
-   - RideController → PaymentGateway (оправляет платёж)
-   - RideController → LocationService (запрашивает геолокацию)
-   - Ride → Driver (назначение)
-   - Ride → Vehicle (через водителя)
-   - Ride → Location (адрес подачи/назначения)
-   - Ride → Payment (оплатный статус)
-   - Ride → Rating (оценка после завершения)
-5. Установите кратность:
-   - Ride → Driver: `1..1` (один водитель на заказ)
-   - Ride → Location: `2..2` (адрес подачи и назначения)
+## 2. Трассировка
 
-**Справка:** см. PlantUML-исходник `diagrams/03_vopc_analysis_diagram.puml`
+- Use Cases: Заказать такси, Выполнить поездку
+- Realizations: OrderRideRealization, ExecuteRideRealization
+- Design Model: RideController, Ride, Driver, Vehicle, Payment, Rating
 
-### 6. Диаграммы последовательности (4 фазы)
+Связи «trace»: realization → use case.  
+OrderRideRealization → RideController, Ride, Driver, Vehicle, Payment  
+ExecuteRideRealization → RideController, Ride, Rating
 
-#### Фаза 1: Поиск машин
-1. Щёлкните правой кнопкой на `Purchase Ride Realization` → New Diagram → Sequence Diagram
-2. Название: `Sequence Part 1 - Search Available Vehicles`
-3. Добавьте объекты (Lifeline):
-   - `:Passenger` (пассажир)
-   - `:RideUI` (интерфейс)
-   - `:RideController` (контроллер)
-   - `:Driver` (водитель)
-   - `:Vehicle` (автомобиль)
-4. Добавьте сообщения:
-   - Passenger → RideUI: `searchAvailableVehicles(location)`
-   - RideUI → RideController: `searchAvailableVehicles(location)`
-   - RideController → Driver: `checkAvailability()`
-   - Driver → Vehicle: `isAvailable()`
-   - Vehicle → Driver: `true`
-   - Driver → RideController: `available`
-   - RideController → RideUI: `listOfAvailableDrivers`
-   - RideUI → Passenger: `displayResults()`
+Справка: `diagrams/02_traceabilities_diagram.puml`
 
-**Справка:** см. PlantUML-исходник `diagrams/04_sequence_basic_flow_part1.puml`
+## 3. VOPC (внутри OrderRideRealization)
 
-#### Фаза 2: Назначение водителя
-1. New Diagram → Sequence Diagram
-2. Название: `Sequence Part 2 - Assign Driver`
-3. Объекты:
-   - `:Passenger`
-   - `:RideUI`
-   - `:RideController`
-   - `:Ride` (заказ)
-   - `:Driver`
-4. Сообщения:
-   - Passenger → RideUI: `selectDriver(driverId)`
-   - RideUI → RideController: `assignDriver(driverId, location)`
-   - RideController → Ride: `create(passenger, driver, location)`
-   - Ride → RideController: `rideId`
-   - RideController → Driver: `confirmAssignment(rideId)`
-   - Driver → RideController: `confirmed`
-   - RideController → RideUI: `assignmentConfirmed(rideId)`
-   - RideUI → Passenger: `showConfirmation()`
+Классы:
+- «Boundary» RideUI
+- «Control» RideController
+- «Entity» Ride, Driver, Vehicle, Location, Payment, Rating, Passenger
 
-**Справка:** см. PlantUML-исходник `diagrams/05_sequence_basic_flow_part2.puml`
+Связи как в `diagrams/03_vopc_analysis_diagram.puml` (у Ride две ассоциации к Location: pickup и dropoff).  
+Не добавлять PaymentGateway / LocationService / DriverRepository — их нет в этой модели.
 
-#### Фаза 3: Оплата
-1. New Diagram → Sequence Diagram
-2. Название: `Sequence Part 3 - Payment`
-3. Объекты:
-   - `:Passenger`
-   - `:RideUI`
-   - `:RideController`
-   - `:PaymentGateway`
-   - `:Payment`
-4. Сообщения:
-   - Passenger → RideUI: `confirmPayment(rideId, paymentMethod)`
-   - RideUI → RideController: `processPayment(rideId, paymentMethod)`
-   - RideController → Payment: `create(rideId, amount)`
-   - Payment → RideController: `paymentId`
-   - RideController → PaymentGateway: `charge(paymentId, amount)`
-   - PaymentGateway → RideController: `success`
-   - RideController → Ride: `markAsPaid()`
-   - Ride → RideController: `updated`
-   - RideController → RideUI: `paymentSuccessful()`
+## 4. Последовательности
 
-**Справка:** см. PlantUML-исходник `diagrams/06_sequence_basic_flow_part3.puml`
+| Фаза | Название | Участники | Суть |
+|---|---|---|---|
+| 1 | Search | Пассажир, RideUI, RideController, Driver, Location | поиск водителей |
+| 2 | Create & cost | Пассажир, RideUI, RideController, Ride, Driver | createRide + calculateCost |
+| 3 | Pay & assign | Пассажир, RideUI, RideController, Ride, Payment, Driver | оплата, затем assign |
+| 4 | Execute & rate | Водитель, Пассажир, RideUI, RideController, Ride, Rating | старт, завершение, оценка |
 
-#### Фаза 4: Выполнение поездки
-1. New Diagram → Sequence Diagram
-2. Название: `Sequence Part 4 - Complete Ride`
-3. Объекты:
-   - `:Driver`
-   - `:RideController`
-   - `:Ride`
-   - `:Rating`
-   - `:Passenger`
-4. Сообщения:
-   - Driver → RideController: `startRide(rideId)`
-   - RideController → Ride: `updateStatus(in_progress)`
-   - Driver → RideController: `completeRide(rideId)`
-   - RideController → Ride: `updateStatus(completed)`
-   - Passenger → RideController: `rateRide(rideId, rating)`
-   - RideController → Rating: `create(rideId, rating)`
-   - Rating → RideController: `ratingId`
-   - RideController → Ride: `addRating(ratingId)`
+Сообщения — дословно из `diagrams/04`…`07_sequence_*.puml`.
 
-**Справка:** см. PlantUML-исходник `diagrams/07_sequence_basic_flow_part4.puml`
+## 5. Кооперация
 
-### 7. Диаграмма кооперации
-1. Щёлкните правой кнопкой на `Purchase Ride Realization` → New Diagram → Communication Diagram
-2. Название: `Collaboration Diagram`
-3. Добавьте объекты:
-   - `:Passenger`
-   - `:RideUI`
-   - `:RideController`
-   - `:Ride`
-   - `:Driver`
-   - `:Vehicle`
-   - `:Location`
-   - `:Payment`
-   - `:Rating`
-4. Добавьте сообщения с номерами (в том же порядке, что и в диаграммах последовательности):
-   - 1: Passenger → RideUI: `searchAvailableVehicles()`
-   - 2: RideUI → RideController: `searchAvailableVehicles()`
-   - 3: RideController → Driver: `checkAvailability()`
-   - 4: Driver → Vehicle: `isAvailable()`
-   - 5: Vehicle → Driver: `true`
-   - 6: Driver → RideController: `available`
-   - 7: RideController → RideUI: `listOfAvailableDrivers`
-   - 8: RideUI → Passenger: `displayResults()`
-   - 9: Passenger → RideUI: `selectDriver(driverId)`
-   - 10: RideUI → RideController: `assignDriver(driverId, location)`
-   - 11: RideController → Ride: `create()`
-   - 12: Ride → RideController: `rideId`
-   - 13: RideController → Driver: `confirmAssignment(rideId)`
-   - 14: Driver → RideController: `confirmed`
-   - 15: RideController → RideUI: `assignmentConfirmed(rideId)`
-   - 16: RideUI → Passenger: `showConfirmation()`
-   - 17: Passenger → RideUI: `confirmPayment(rideId, paymentMethod)`
-   - 18: RideUI → RideController: `processPayment(rideId, paymentMethod)`
-   - 19: RideController → Payment: `create()`
-   - 20: Payment → RideController: `paymentId`
-   - 21: RideController → PaymentGateway: `charge(paymentId, amount)`
-   - 22: PaymentGateway → RideController: `success`
-   - 23: RideController → Ride: `markAsPaid()`
-   - 24: Ride → RideController: `updated`
-   - 25: RideController → RideUI: `paymentSuccessful()`
-   - 26: Driver → RideController: `startRide(rideId)`
-   - 27: RideController → Ride: `updateStatus(in_progress)`
-   - 28: Driver → RideController: `completeRide(rideId)`
-   - 29: RideController → Ride: `updateStatus(completed)`
-   - 30: Passenger → RideController: `rateRide(rideId, rating)`
-   - 31: RideController → Rating: `create(rideId, rating)`
-   - 32: Rating → RideController: `ratingId`
-   - 33: RideController → Ride: `addRating(ratingId)`
+Те же объекты, что в VOPC (без Vehicle и Passenger на диаграмме сообщений — как в `08_collaboration_diagram.puml`): нумерованные сообщения 1–6.
 
-**Справка:** см. PlantUML-исходник `diagrams/08_collaboration_diagram.puml`
+## 6. Ключевые абстракции
 
-### 8. Диаграмма ключевых абстракций
-1. Щёлкните правой кнопкой на `Design Model` → New Diagram → Class Diagram
-2. Название: `Key Abstractions`
-3. Добавьте классы (сущности предметной области):
-   - `Passenger` — пассажир
-   - `Driver` — водитель
-   - `Ride` — заказ на поездку
-   - `Vehicle` — автомобиль
-   - `Location` — местоположение
-   - `Payment` — платёж
-   - `Rating` — оценка
-4. Установите связи с кратностью:
-   - Passenger → Ride: `1..*` (один пассажир делает много заказов)
-   - Driver → Ride: `1..*` (один водитель выполняет много поездок)
-   - Driver → Vehicle: `1..1` (один водитель — один автомобиль)
-   - Ride → Vehicle: `1..1` (один заказ — один автомобиль)
-   - Ride → Location: `2..2` (адрес подачи и назначения)
-   - Ride → Payment: `0..1` (один платёж на заказ)
-   - Ride → Rating: `0..1` (одна оценка на заказ)
+Классы предметной области без лишних обратных ассоциаций; у Ride роли pickup и dropoff к Location.  
+Справка: `diagrams/09_key_abstractions.puml`
 
-**Справка:** см. PlantUML-исходник `diagrams/09_key_abstractions.puml`
+## Экспорт
 
-## Экспорт диаграмм
-1. Для каждой диаграммы: Diagram → Export → Image (PNG или JPG)
-2. Сохраните в папку `solution/lab2/img/` с теми же именами, что в PlantUML:
-   - `01_use_case_diagram.png`
-   - `02_traceabilities_diagram.png`
-   - `03_vopc_analysis_diagram.png`
-   - `04_sequence_basic_flow_part1.png`
-   - `05_sequence_basic_flow_part2.png`
-   - `06_sequence_basic_flow_part3.png`
-   - `07_sequence_basic_flow_part4.png`
-   - `08_collaboration_diagram.png`
-   - `09_key_abstractions.png`
+Скриншоты положить в `solution/lab2/img/` с именами `01_варианты_использования` … `09_ключевые_абстракции` (можно поверх PlantUML-PNG после проверки layout в VP).
 
-## Обновление отчёта
-1. Замените PNG-изображения в `solution/lab2/img/` на новые из Visual Paradigm
-2. Если нужно, обновите `report.docx` через md-to-docx skill или вручную
+## Готовый .vpp
 
-## Контрольные вопросы (из задания)
-- Каково назначение диаграммы вариантов использования?
-- Какие основные элементы включает диаграмма вариантов использования?
-- Как создать диаграмму вариантов использования в Visual Paradigm?
-
-**Примечание:** Если преподаватель требует отчёт в Word с пошаговым описанием построения — используйте структуру отчёта из ЛР 1 (вариант 10 — Таксопарк, `solution/lab1/README.md`).
+Файл `vp/TaxiPark.vpp` мог остаться от старой модели. После правок PlantUML либо импортировать заново из `diagrams/*.puml`, либо править диаграммы вручную по этой инструкции.

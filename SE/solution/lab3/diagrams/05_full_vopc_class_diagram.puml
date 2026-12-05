@@ -1,0 +1,49 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title Проектная VOPC-модель Order Ride
+class RideUI <<boundary>>
+class PaymentGatewayBoundary <<boundary>>
+class NotificationBoundary <<boundary>>
+class FleetCatalogBoundary <<boundary>>
+class RideController <<control>> {
+  +createRide()
+  +processPayment()
+  +assignDriver()
+}
+class ExecuteRideController <<control>> {
+  +startRide()
+  +completeRide()
+  +submitRating()
+}
+class Passenger <<entity>>
+class Driver <<entity>>
+class Vehicle <<entity>>
+class Location <<entity>>
+class ServiceZone <<entity>>
+class DriverAvailability <<association class>>
+class Ride <<entity>>
+class Payment <<entity>>
+class Rating <<entity>>
+RideUI --> RideController
+RideUI --> ExecuteRideController
+RideController --> FleetCatalogBoundary
+RideController --> PaymentGatewayBoundary
+RideController --> NotificationBoundary
+RideController --> Driver
+RideController --> Ride
+ExecuteRideController --> Ride
+ExecuteRideController --> Rating
+ExecuteRideController --> NotificationBoundary
+Passenger "1" -- "0..*" Ride
+Driver "1" -- "0..*" Ride
+Vehicle "1" -- "1" Driver
+ServiceZone "1" -- "0..*" DriverAvailability
+Driver "1" -- "0..*" DriverAvailability
+Ride "1" --> "1" Location : pickup
+Ride "1" --> "1" Location : dropoff
+Ride "1" o-- "0..1" Payment
+Ride "1" o-- "0..1" Rating
+@enduml

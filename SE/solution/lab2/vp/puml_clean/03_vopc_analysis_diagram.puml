@@ -1,24 +1,28 @@
 @startuml
 class RideUI <<Boundary>> {
-  + searchVehicles(location: Location)
+  + searchVehicles(pickup: Location, dropoff: Location)
   + selectDriver(driver: Driver)
   + confirmRide()
   + cancelRide()
-  + rateRide(rating: int)
+  + rateRide(score: int, comment: String)
 }
 
 class RideController <<Control>> {
-  + findAvailableVehicles(location: Location): List<Driver>
-  + assignDriver(ride: Ride, driver: Driver): boolean
+  + findAvailableDrivers(pickup: Location): List<Driver>
+  + createRide(passenger: Passenger, driver: Driver, pickup: Location, dropoff: Location): Ride
   + calculateCost(ride: Ride): Money
   + processPayment(ride: Ride, payment: Payment): boolean
+  + startRide(ride: Ride)
   + completeRide(ride: Ride)
+  + submitRating(ride: Ride, score: int, comment: String)
 }
 
 class Ride <<Entity>> {
   - id: String
   - passenger: Passenger
   - driver: Driver
+  - pickup: Location
+  - dropoff: Location
   - status: RideStatus
   - cost: Money
   - startTime: DateTime
@@ -34,6 +38,7 @@ class Driver <<Entity>> {
   - status: DriverStatus
   - currentLocation: Location
   + isAvailable(): boolean
+  + findNearby(pickup: Location, radius: double): List<Driver>
 }
 
 class Vehicle <<Entity>> {
@@ -59,7 +64,6 @@ class Payment <<Entity>> {
 
 class Rating <<Entity>> {
   - id: String
-  - ride: Ride
   - score: int
   - comment: String
   + submit()
@@ -76,9 +80,13 @@ RideUI --> RideController
 RideController --> Ride
 RideController --> Driver
 RideController --> Payment
-RideController --> Location
-RideController --> Vehicle
+RideController --> Rating
 Ride --> Passenger
+Ride --> Driver
+Ride --> Location : pickup
+Ride --> Location : dropoff
+Ride --> Payment
 Ride --> Rating
 Driver --> Vehicle
+Driver --> Location : currentLocation
 @enduml

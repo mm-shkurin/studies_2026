@@ -3,27 +3,33 @@ allowmixing
 skinparam style strictuml
 
 package "Use Cases" {
-  usecase "Заказать такси" as uc_purchase
+  usecase "Заказать такси" as uc_order
   usecase "Выполнить поездку" as uc_execute
 }
 
 package "Use-Case Realizations" {
-  class "PurchaseRealization" as r_purchase <<use-case realization>>
-  class "ExecuteRealization" as r_execute <<use-case realization>>
+  class "OrderRideRealization" as r_order <<use-case realization>>
+  class "ExecuteRideRealization" as r_execute <<use-case realization>>
 }
 
 package "Design Model" {
   class RideController
   class Ride
-  class DriverController
   class Driver
+  class Vehicle
+  class Payment
+  class Rating
 }
 
-r_purchase ..> uc_purchase : <<trace>>
+r_order ..> uc_order : <<trace>>
 r_execute ..> uc_execute : <<trace>>
 
-r_purchase ..> RideController
-r_purchase ..> Ride
-r_execute ..> DriverController
-r_execute ..> Driver
+r_order ..> RideController
+r_order ..> Ride
+r_order ..> Driver
+r_order ..> Vehicle
+r_order ..> Payment
+r_execute ..> RideController
+r_execute ..> Ride
+r_execute ..> Rating
 @enduml

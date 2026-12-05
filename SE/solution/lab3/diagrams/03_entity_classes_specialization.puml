@@ -1,0 +1,41 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title Специализация пассажиров и каналов оплаты
+abstract class Passenger {
+  -id: UUID
+  -contact: String
+  +orderRide(): Ride
+}
+class RegisteredPassenger {
+  -accountId: UUID
+  +viewHistory(): List<Ride>
+  +cancelRide(rideId): void
+}
+class GuestPassenger {
+  -phone: String
+  +receiveSmsConfirmation(): void
+}
+abstract class PaymentMethod {
+  +authorize(rideId, amount): PaymentResult
+}
+class CardPayment {
+  -provider: String
+  +authorize(rideId, amount): PaymentResult
+}
+class CashPayment {
+  -collectorId: UUID
+  +authorize(rideId, amount): PaymentResult
+}
+Passenger <|-- RegisteredPassenger
+Passenger <|-- GuestPassenger
+PaymentMethod <|-- CardPayment
+PaymentMethod <|-- CashPayment
+note right of Passenger
+  Разделение типов не меняет единое правило:
+  водитель назначается только после
+  подтверждённой оплаты.
+end note
+@enduml

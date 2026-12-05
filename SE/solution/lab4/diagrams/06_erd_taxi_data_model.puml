@@ -1,0 +1,101 @@
+@startuml
+title ЛР 4 – реляционная модель таксопарка
+hide circle
+skinparam defaultFontName Arial
+entity Passenger {
+  * passenger_id : UUID <<PK>>
+  --
+  name : TEXT
+  phone : TEXT
+  rating : NUMERIC
+}
+entity Driver {
+  * driver_id : UUID <<PK>>
+  --
+  name : TEXT
+  status : TEXT
+  rating : NUMERIC
+}
+entity Vehicle {
+  * vehicle_id : UUID <<PK>>
+  --
+  driver_id : UUID <<FK>>
+  model : TEXT
+  license_plate : TEXT
+  capacity : INTEGER
+}
+entity ServiceZone {
+  * zone_id : UUID <<PK>>
+  --
+  name : TEXT
+}
+entity DriverAvailability {
+  * availability_id : UUID <<PK>>
+  --
+  zone_id : UUID <<FK>>
+  driver_id : UUID <<FK>>
+  state : TEXT
+  held_until : TIMESTAMP
+}
+entity Location {
+  * location_id : UUID <<PK>>
+  --
+  address : TEXT
+  latitude : DOUBLE
+  longitude : DOUBLE
+}
+entity Ride {
+  * ride_id : UUID <<PK>>
+  --
+  passenger_id : UUID <<FK>>
+  driver_id : UUID <<FK>>
+  zone_id : UUID <<FK>>
+  pickup_location_id : UUID <<FK>>
+  dropoff_location_id : UUID <<FK>>
+  status : TEXT
+  price_kopecks : BIGINT
+  payment_transaction_id : TEXT
+}
+entity Payment {
+  * payment_id : UUID <<PK>>
+  --
+  ride_id : UUID <<FK>>
+  provider_key : TEXT <<UNIQUE>>
+  channel : TEXT
+  status : TEXT
+  amount_kopecks : BIGINT
+}
+entity Rating {
+  * rating_id : UUID <<PK>>
+  --
+  ride_id : UUID <<FK>>
+  score : INTEGER
+  comment : TEXT
+}
+Passenger ||--o{ Ride
+Driver ||--o{ Ride
+Driver ||--|| Vehicle
+ServiceZone ||--o{ DriverAvailability
+Driver ||--o{ DriverAvailability
+ServiceZone ||--o{ Ride
+Location ||--o{ Ride : pickup
+Location ||--o{ Ride : dropoff
+Ride ||--o| Payment
+Ride ||--o| Rating
+note bottom of Ride
+  Активные статусы: DRIVER_HELD, PAID_ASSIGNED, IN_PROGRESS.
+  Частичный UNIQUE(driver_id) WHERE status IN активных —
+  исключает двойное назначение одного водителя.
+  FK pickup_location_id и dropoff_location_id → Location(location_id).
+  CHECK(price_kopecks >= 0).
+  Удержания в Redis ускоряют блокировку; продажа/назначение
+  фиксируются атомарно в OLTP.
+end note
+note bottom of DriverAvailability
+  UNIQUE(zone_id, driver_id); state IN (FREE, HELD, BUSY).
+  Удаление водителя с активными заказами ограничивается FK.
+end note
+note bottom of Vehicle
+  UNIQUE(driver_id): один автомобиль на водителя в учебной модели.
+end note
+@enduml

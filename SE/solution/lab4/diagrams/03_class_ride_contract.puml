@@ -1,0 +1,42 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+title ЛР 4 – UML-контракт заказа поездки (Ride)
+class Ride <<entity>> {
+ -rideId: UUID
+ -passengerId: UUID
+ -driverId: UUID [0..1]
+ -pickupLocationId: UUID
+ -dropoffLocationId: UUID
+ -serviceZoneId: UUID
+ -priceKopecks: Integer = 0
+ -status: RideStatus = DRIVER_HELD
+ -paymentTransactionId: String [0..1]
+ +holdDriver(passengerId: UUID, driverId: UUID, zoneId: UUID, priceKopecks: Integer): Ride
+ +getStatus(): RideStatus {query}
+ +markPaid(transactionId: String): void
+ +startRide(): void
+ +complete(): void
+ +cancel(): void
+ +refund(): void
+ #canRefund(): Boolean {query}
+}
+enum RideStatus {
+ DRIVER_HELD
+ PAID_ASSIGNED
+ IN_PROGRESS
+ COMPLETED
+ REFUNDED
+ CANCELLED_EXPIRED
+}
+Ride --> RideStatus
+note bottom of Ride
+ Цена: целое число копеек, >= 0.
+ Водитель удерживается в зоне посадки до оплаты.
+ Один активный заказ на водителя (DRIVER_HELD /
+ PAID_ASSIGNED / IN_PROGRESS).
+ Назначение фиксируется только после успешной оплаты.
+ Подтверждение оплаты требует непустого ID транзакции.
+ Методы обозначают предметные операции и видимость.
+end note
+@enduml

@@ -1,0 +1,69 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title Атрибуты и операции предметных классов
+class Passenger {
+  -id: UUID
+  -name: String
+  -phone: String
+  -rating: double
+  +getRides(): List<Ride>
+}
+class Driver {
+  -id: UUID
+  -name: String
+  -status: DriverStatus
+  -rating: double
+  +isAvailable(): boolean
+  +assign(ride): void
+  +release(): void
+}
+class Vehicle {
+  -id: UUID
+  -model: String
+  -licensePlate: String
+  -capacity: int
+  +getPlate(): String
+}
+class Location {
+  -address: String
+  -latitude: double
+  -longitude: double
+  +distanceTo(other: Location): double
+}
+class Ride {
+  -id: UUID
+  -status: RideStatus
+  -cost: Money
+  -startTime: DateTime
+  -endTime: DateTime
+  +setCost(cost): void
+  +setStatus(status): void
+  +cancel(): void
+  +complete(): void
+}
+class Payment {
+  -id: UUID
+  -amount: Money
+  -channel: PaymentChannel
+  -status: PaymentStatus
+  +process(): boolean
+  +getChannel(): PaymentChannel
+}
+class Rating {
+  -id: UUID
+  -score: int
+  -comment: String
+  +submit(): void
+}
+Passenger "1" -- "0..*" Ride
+Driver "1" -- "0..*" Ride
+Vehicle "1" -- "1" Driver
+Ride "1" --> "1" Location : pickup
+Ride "1" --> "1" Location : dropoff
+Ride "1" -- "0..1" Payment
+Ride "1" -- "0..1" Rating
+Driver "1" --> "1" Location : currentLocation
+@enduml

@@ -18,9 +18,8 @@ package "Платежи и оценки" {
 Passenger "1" -- "0..*" Ride
 Driver "1" -- "0..*" Ride
 Vehicle "1" -- "1" Driver
-Ride "1" -- "1" Location
+Ride "1" --> "1" Location : pickup
+Ride "1" --> "1" Location : dropoff
 Ride "1" -- "0..1" Payment
 Ride "1" -- "0..1" Rating
-Payment "1" -- "1" Ride
-Rating "1" -- "1" Ride
 @enduml

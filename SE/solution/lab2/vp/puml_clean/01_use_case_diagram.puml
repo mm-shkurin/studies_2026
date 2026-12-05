@@ -4,28 +4,30 @@ left to right direction
 actor "Пассажир" as passenger
 actor "Водитель" as driver
 actor "Диспетчер" as dispatcher
+actor "Платёжная система" as payment_system
 
 rectangle "Система заказа такси" {
-  usecase "Заказать такси" as purchase
-  usecase "Выполнить поездку" as execute
+  usecase "Заказать такси" as order
   usecase "Поиск свободных машин" as search
   usecase "Назначить водителя" as assign
   usecase "Рассчитать стоимость" as calculate
   usecase "Оплатить поездку" as pay
+  usecase "Выполнить поездку" as execute
   usecase "Отменить заказ" as cancel
   usecase "Оценить поездку" as rate
 }
 
-passenger --> purchase
+passenger --> order
 passenger --> execute
+passenger --> rate
 driver --> execute
-dispatcher --> purchase
-dispatcher --> execute
+dispatcher --> order
+payment_system --> pay
 
-purchase ..> search : <<include>>
-purchase ..> assign : <<include>>
-purchase ..> calculate : <<include>>
-purchase ..> pay : <<include>>
-purchase ..> cancel : <<extend>>
-execute ..> rate : <<extend>>
+order ..> search : <<include>>
+order ..> assign : <<include>>
+order ..> calculate : <<include>>
+order ..> pay : <<include>>
+cancel ..> order : <<extend>>
+rate ..> execute : <<extend>>
 @enduml

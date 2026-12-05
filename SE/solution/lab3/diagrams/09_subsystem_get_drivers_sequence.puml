@@ -1,0 +1,22 @@
+@startuml
+title getAvailableDrivers — чтение внешнего каталога флота
+autonumber
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+control ":DispatchController" as Ctrl
+boundary ":FleetCatalogBoundary" as Proxy
+boundary ":LegacyFleetCatalogBoundary" as Legacy
+control ":DriverMapper" as Mapper
+Ctrl -> Proxy : getAvailableDrivers(pickup, radius)
+Proxy -> Legacy : queryDrivers(pickup, radius)
+alt каталог доступен
+  Legacy --> Proxy : DriverRow[]
+  Proxy -> Mapper : fromRow(row)
+  Mapper --> Proxy : Driver
+  Proxy --> Ctrl : Driver[]
+else ошибка внешнего каталога
+  Legacy --> Proxy : unavailable
+  Proxy --> Ctrl : CatalogUnavailable
+end
+@enduml

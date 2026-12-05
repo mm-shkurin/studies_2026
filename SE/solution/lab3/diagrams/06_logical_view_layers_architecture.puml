@@ -1,0 +1,36 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+title Трёхслойная BCE-архитектура таксопарка
+package "Application Layer" {
+ class "PassengerAppBoundary" as UI <<boundary>>
+ class "DispatcherBoundary" as Disp <<boundary>>
+ class "RideWorkflow" as Workflow <<control>>
+}
+package "Business Services Layer" {
+ class "RideController" as Booking <<control>>
+ class "DispatchController" as Dispatch <<control>>
+ class Ride <<entity>>
+}
+package "Integration Boundary Layer" {
+ class "PersistenceBoundary" as DB <<boundary>>
+ class "PaymentGatewayBoundary" as Bank <<boundary>>
+ class "NotificationBoundary" as Notify <<boundary>>
+ class "FleetCatalogBoundary" as Fleet <<boundary>>
+}
+UI --> Workflow
+Disp --> Workflow
+Workflow --> Booking
+Workflow --> Dispatch
+Booking --> Ride
+Booking --> DB
+Booking --> Bank
+Booking --> Notify
+Dispatch --> Fleet
+Dispatch --> DB
+note bottom
+ Boundary инкапсулируют ввод-вывод и внешние протоколы;
+ control координируют сценарии, entity хранят предметные правила.
+ Стрелки показывают зависимости использования классов.
+end note
+@enduml

@@ -1,0 +1,46 @@
+@startuml CollaborationDiagram
+skinparam style strictuml
+
+participant "RideUI" as ui <<Boundary>>
+participant "RideController" as controller <<Control>>
+participant "Ride" as ride <<Entity>>
+participant "Driver" as driver <<Entity>>
+participant "Location" as location <<Entity>>
+participant "Payment" as payment <<Entity>>
+participant "Rating" as rating <<Entity>>
+
+ui -> controller : 1. findAvailableDrivers()
+controller -> location : 1.1. resolve()
+controller -> driver : 1.2. findNearby()
+ui -> controller : 2. createRide()
+controller -> driver : 2.1. isAvailable()
+controller -> ride : 2.2. create()
+controller -> ride : 2.3. setCost()
+ui -> controller : 3. processPayment()
+controller -> payment : 3.1. process()
+controller -> ride : 3.2. setStatus(PAID)
+controller -> driver : 3.3. assign()
+ui -> controller : 4. startRide()
+controller -> ride : 4.1. setStatus(IN_PROGRESS)
+ui -> controller : 5. completeRide()
+controller -> ride : 5.1. setStatus(COMPLETED)
+ui -> controller : 6. submitRating()
+controller -> rating : 6.1. create()
+controller -> ride : 6.2. addRating()
+
+note right of ui
+  1-3: заказ и оплата
+  4-5: выполнение поездки
+  6: оценка
+end note
+
+note right of controller
+  Поиск водителей
+  Создание заказа
+  Расчёт стоимости
+  Оплата
+  Назначение водителя
+  Старт и завершение
+  Оценка поездки
+end note
+@enduml
