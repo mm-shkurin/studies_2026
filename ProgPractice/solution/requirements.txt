@@ -12,6 +12,10 @@ openpyxl
 # ЛР 3: аномалии и понижение размерности (лекция 3)
 pyod
 umap-learn
+# ЛР 5: Optuna, CatBoost, SHAP (лекция 5)
+optuna
+catboost
+shap
 # запуск и проверка ноутбуков
 jupyter
 nbconvert

@@ -284,3 +284,7 @@ otes/Лекция N….md.
 ## 2026-12-05 11:10 — ЛР 5: выбор А+1 и старт сборки
 - Сделано: по просьбе «сам выбери» зафиксированы independent-best + same-scale (А+1). Запуск повторного plan и сборка `solution/lab5/`.
 - Дальше: вердикт plan → реализация lab5.ipynb.
+
+## 2026-12-05 11:16 — ЛР 5: карта plan=начинать; черновик lab5.ipynb
+- Сделано: 4-й plan → вердикт `начинать` (LOW: raw continuous до §4). Собран `solution/lab5/lab5.ipynb` (77 ячеек) на базе lab4: §2.3 без финального scaler; §3 пул ElasticNet/RF/CatBoost + метрики + Dummy; §4 Optuna×4 scale×прямая/двухэтапная; §5 метрики+SHAP. В `requirements.txt` добавлены optuna, catboost, shap. N_TRIALS=15 (снижение с 30 с обоснованием). Запущен nbconvert.
+- Дальше: дождаться прогона; при ошибках — /debug; затем `/check-lab ProgPractice 5 solution`.
