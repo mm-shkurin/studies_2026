@@ -243,3 +243,8 @@ otes/Лекция N….md.
 - Сделано: в `solution/lab4/lab4.ipynb` оставлены только `length_diam_ratio`, `length_height_ratio`, `diam_height_ratio`, `density_proxy` (объём — промежуточный расчёт); `log1p_*` и столбец `volume_proxy` убраны. Обновлены markdown §2.2/2.4 и карта в `progress.md`. Ноутбук перепрогнан.
 - Результат: новых признаков 4; пар |corr|≥0.9: 0 (ничего не удаляем на 2.2); Dummy Test MAE=2.2821, RMSE=3.1091 (без изменений — Dummy не использует признаки).
 - Дальше: сдать ЛР 1–4.
+
+## 2026-12-05 10:54 — материалы: условие ЛР 5 и обновление вики
+- Сделано: спарсены https://wiki.pmifi.ru/disciplines/programming-workshop-bachelors-5sem и https://wiki.pmifi.ru/ru/disciplines/programming-workshop-bachelors-5sem/labs/training. Условие ЛР 5 → `materials/labs/ЛР 5. Обучение и интерпретация моделей.md` (+ копия в `notes/`). Обновлены `notes/disciplines__programming-workshop-bachelors-5sem.md`, `INDEX.md`, `task.md`, `progress.md`, корневой `README.md`.
+- Новое: ЛР 5 (пул ≥3 моделей, Optuna+CV, test vs baseline, SHAP bee swarm; для двухэтапной — метрики по ступеням и по цепочке). Демоэкзамен: 20.12.2026, 10:00, Школа 21; таблица доступных библиотек на вики. Лекция 6 — ссылка на ноутбук `brd090-sy-multiflash.ipynb` (ещё не скачан).
+- Дальше: сдать ЛР 1–4; `/start-lab ProgPractice 5`; готовиться к демоэкзамену.
