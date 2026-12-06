@@ -41,11 +41,20 @@ public static class AutoRegistrar
             return false;
 
         var ctors = type.GetConstructors();
-        return ctors.Count(c =>
+        var singleIfaceCtors = ctors.Where(c =>
         {
             var p = c.GetParameters();
             return p.Length == 1 && p[0].ParameterType.IsInterface;
-        }) == 1;
+        }).ToList();
+
+        if (singleIfaceCtors.Count != 1)
+            return false;
+
+        // Адаптер из .txt — только property-bag (IMovingObject / IRotatingObject).
+        // Интерфейсы с методами (ICommandInjectable.Inject) — вне AutoRegistrar.
+        var iface = singleIfaceCtors[0].GetParameters()[0].ParameterType;
+        return !iface.GetMethods(BindingFlags.Public | BindingFlags.Instance)
+            .Any(m => !m.IsSpecialName);
     }
 
     private static void EnsureAdapterRegistered(Type iface)

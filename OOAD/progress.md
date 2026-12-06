@@ -1,27 +1,28 @@
 # Прогресс — Объектно-ориентированный анализ и проектирование
 
-Обновлено: 2026-11-28 12:19
+Обновлено: 2026-12-06 15:05
 
 ## Работы
 
 | № | Работа | Статус | Срок | Баллы | Файлы решения |
 |---|---|---|---|---|---|
 | 2 | PR 1: инфраструктура (GameScope, Register/RegisterOwned, WorkerPool, gen из .txt) + Vector/Move | готова | | | `solution/lab2/` |
-| 2+ | PR 2: Game, Scheduler, квант, Endpoint, Soft/Hard, hashing | в работе | | | `solution/lab2/` (продолжение) |
-| 2++ | PR 3 (план): Start/Stop/Angle и пр. после Macro+Send | — | | | |
-| 3 | Игра, авторизация, стрельба | заблокирована (нет текста задания) | | | |
-| 4 | Коллизии (ориентир) | — | | | |
+| 2+ | PR 2: Game, Scheduler, квант, Endpoint, Soft/Hard, hashing | в работе | | | `solution/lab2/` (продолжение); код есть, нет `/check-lab … solution` |
+| 2++ | PR 3: Angle, Rotate, Start/Stop (долгая операция) | в работе | | | код в `solution/lab2/`; спека `ProductSpecification/stories/03-rotate-start-stop/`; нет `/check-lab … solution` |
+| 3 | Игра, авторизация, стрельба | заблокирована (нет текста задания) | | | backlog 04, 07, 08 в `ProductSpecification/stories.md` |
+| 4 | Коллизии (ориентир) | — | | | backlog 09 |
 
 ## Текущий фокус
 
-PR 2: hashing + CreateGame + Migrate/Soft/Hard + Endpoint (ADR-0005) реализованы. Код готов к `/check-lab OOAD 2+ solution`.
+PR 3: Angle / Rotate / Start–Stop реализованы в `solution/lab2/` (`dotnet test` 101 OK). Статус `готова` — только после `/check-lab OOAD 2++ solution` (или как зовётся карта PR 3). Спека 07 уплотнена; 04–06/08–11 — драфты.
 
 ## Следующий шаг
 
-`/check-lab OOAD 2+ solution` (или coverage >90% + доводка по замечаниям скептика).
+`/check-lab` по PR 3 (или PR 2+). Либо ревизия спек 08/04. Коммит PR 3 — по просьбе.
 
 ## Решения
 
+- **Клиент / визуал (06.12, зафиксировано «±»):** цель продукта — игра: C# сервер + клиент, которым можно потыкать. Web UI (меню A–C шторминга) + поле матча **почти fullscreen**. Вид **сверху** (top-down). Стиль — **pixel art «Terraria-like»** (не тайл-копалка). Спрайты: `ProductSpecification/ui/mockups/assets/ship-lime.png` (игрок), `ship-rust.png` (враг). Управление клавишами (WASD/стрелки, Space, R, Esc); подсказка в углу. Мокап-канон UX: `ProductSpecification/ui/mockups/index.html`. Клиент **не** критерий сдачи ЛР; сервер по-прежнему сдаётся PR/тестами. Read-model / снимок мира для клиента — позже (сейчас Endpoint в основном `POST /commands`).
 - **PR 2 scope (ответы 28.11 + закрытие #3 агентом):** MUST = Praktika + граница PR 1. Игровые: Macro+Send. Инфра: SoftStop, HardStop, BeginGameQuantum, Empty, **CreateGame**. Квант = добить Execute. HTTP→ICommand + ADR сами. Hashing = реализация. Права/auth → ЛР 3. Start/Stop/Angle → PR 3.
 - **SoftStop (чистота + Praktika):** два уровня, композиция: (1) **MigrateGame** — drain + **serialize (JSON)** + enqueue на Worker B того же процесса, без dual-home; (2) **SoftStopCommand** — закрыть внешний приём → migrate **всех** игр (Macro/LINQ над MigrateGame) → Complete/drain пула **без** HardKill. HardStop отдельно убивает пул с потерей. «Новый сервер» в конспекте ≈ другой Worker (не второй процесс).
 - **HardStop (Praktika буквально):** **HardStopCommand** = остановить **весь** WorkerPool/процесс с потерей всех данных игр. Отдельного «убить одну игру» в PR 2 нет (это Stop → PR 3).
@@ -52,9 +53,17 @@ PR 2: hashing + CreateGame + Migrate/Soft/Hard + Endpoint (ADR-0005) реали�
 
 ## Открытые вопросы
 
-- **ЛР 3:** нет текста задания в `task.md` / INDEX / notes (только ориентир веток `lab3/01`…`05` и шторминг A–D). Нужен текст, скрин, issue преподавателя или решение «строить карту по brndmgd + Praktika + шторминг» (как для PR 2).
+- **ЛР 3:** бланка задания всё ещё нет; появились транскрипты ПЗ_1…4 в `materials/pz/` + `notes/` (сырьё пар, не ТЗ). Нужен текст/скрин ЛР 3 или явное «карта по веткам + ПЗ».
+- Нужно ли поднимать формулировки из ПЗ в `task.md` отдельными цитатами (после вычитки)?
 - Когда появятся net7 Common — TFM net7.0.
 - Сроки / баллы / методика рейтинга?
+
+## Карта историй (ProductSpecification)
+
+Источник: `ProductSpecification/stories.md`.  
+Шаблоны: `ProductSpecification/templates/story-templates.md`.  
+Спеки: 01–11 папки в `stories/` (06.12 пакетный драфт 04–11 — только ориентир).  
+UI-мокап: `ProductSpecification/ui/mockups/index.html`.
 
 ## Карта ЛР 3
 
@@ -151,11 +160,34 @@ BeginGameQuantumCommand, GameSchedulerQueue, GameSchedulerState, Soft/Hard stop 
 
 Отчёт: нет
 
-Проверка запуском: `dotnet test OOAD/solution/lab2/Lab2.sln` (net10.0 + Common net8). Endpoint — WebApplicationFactory smoke.
+Проверка запуском: `dotnet test OOAD/solution/lab2/Lab2.sln` (net10.0 + Common net8). Endpoint — WebApplicationFactory smoke. Перед внешней сдачей желателен `/check-lab OOAD 2+ solution`.
+
+## Карта PR 3 (история 03)
+
+Источники: `ProductSpecification/stories/03-rotate-start-stop/` (канон); issue 2.7; Praktika; CODE_STYLE; brndmgd lab2/08…19 — ориентир поведения.
+
+Требования / критерии — AC в `03_RotateStartStop.md`. Краткая отсылка:
+
+- [x] Angle (class, Denominator 8, нормализация, Equals/hash, Cos/Sin)
+- [x] IRotatingObject + RotateCommand + тонкий алиас Commands.Rotate (.txt)
+- [x] CommandInjectable + Actions.Start (A) + Start/Stop E2E (B, ключ Injectable)
+- [x] Start: Macro/Send через IoC; Stop: Empty через IoC; CODE_STYLE
+- [x] без auth/shoot/collision / SoftHard пула
+- [ ] `/check-lab` solution → вердикт `сдавать` перед статусом `готова`
+
+Проверка скептиком спеки (2026-12-06): pass3-verify → **начинать**. Код 2026-12-06: `dotnet test` 101 OK.
+
+Делает студент руками: нет.
+
+Отчёт: нет.
+
+Проверка запуском: `dotnet test OOAD/solution/lab2/Lab2.sln`.
+
+Вне курса: нет (brndmgd — ориентир поведения, не имён).
 
 Вне курса (общие знания с пометкой):
-- ASP.NET Minimal API / Kestrel + WebApplicationFactory
-- Алгоритм consistent hashing (кольцо / виртуальные ноды)
+- ASP.NET Minimal API / Kestrel + WebApplicationFactory (PR 2)
+- Алгоритм consistent hashing (PR 2)
 
 ## Проверка PR 2 (plan, 2026-11-28 #1)
 

@@ -306,3 +306,67 @@ ew только в IoC-стратегиях; обход Macro через ToList(
 - Результат: dotnet test Lab2.sln — 80/80 OK (было 73).
 - Решения: ring SHA256+vnode; Migrate JSON = metadata snapshot, команды по ссылке (Worker↔Worker один процесс); SoftStop consolidate на worker 0 + Complete/Join; HardKill без migrate; Endpoint type→ICommand на границе транспорта.
 - Дальше: /check-lab OOAD 2+ solution; coverlet >90%.
+
+## 2026-12-06 12:55 — Спеки: карта историй + PR 3
+- Сделано: ProductSpecification/stories.md (Done 01–02, In Progress 03, Backlog 04–11); шаблон ProductSpecification/templates/story-templates.md; спека stories/03-rotate-start-stop/ (interview, 03_RotateStartStop.md, Notes). Ссылки в materials/INDEX.md, SUBJECT_CONTEXT.md, task.md, progress.md, README Панель.
+- Результат: конвейер историй как delikat/textery/absolute555 без порта скиллов; первая доменная спека — Angle/Rotate/Start/Stop.
+- Решения: нарезка по исходам шторминга; интерфейс IRotatingObject (Praktika); Stop ≠ Soft/Hard пула; ЛР 3+ в backlog без выдуманных критериев; PR 2 остаётся «в работе» до check-lab solution.
+- Дальше: код PR 3 по 03_RotateStartStop.md.
+
+## 2026-12-06 13:18 — UI: HTML-мокап клиента по штормингу
+- Сделано: ProductSpecification/ui/mockups/ (index.html, styles.css, mockup.js) — экраны A–F; pixel UI; арена Canvas вид сверху; клики поворот/ход/выстрел на моке. Ссылки в INDEX, SUBJECT_CONTEXT, stories.md.
+- Результат: можно открыть index.html в браузере и пройти поток шторминга.
+- Решения: вид сверху (не боковой Terraria); стиль панелей «Terraria-like»; графика — примитивы на Canvas (не Phaser); не сдаваемый клиент курса.
+- Дальше: при желании — Phaser + спрайты; код PR 3 по спеке.
+
+## 2026-12-06 13:37 — UI: арена со спрайтами кораблей
+- Сделано: assets/ship-lime.png, ship-rust.png (из Gemini PNG, чёрный фон → прозрачность); mockup.js — туманность, планеты, астероиды с трещинами, выстрелы, drawImage спрайтов; canvas 640×480; старт на экране D.
+- Результат: поле ближе к референсу «pixel space combat», вид сверху, модели пользователя.
+- Решения: нос спрайта = +X; lime = игрок, rust = враг; не side-scroller несмотря на референс-арт сбоку.
+- Дальше: при необходимости подогнать масштаб/обрезать спрайты; Phaser позже.
+
+## 2026-12-06 13:40 — UI: fullscreen арена + клавиши
+- Сделано: экран D на весь viewport (body.in-game скрывает topbar); overlay HP/топливо/патроны; подсказка клавиш справа внизу (H скрыть); WASD/стрелки, Space, R, Esc; игровой цикл requestAnimationFrame.
+- Результат: мокап управляется с клавиатуры почти на весь экран.
+- Дальше: при желании — Phaser; код PR 3.
+
+## 2026-12-06 13:45 — Клиент: визуал зафиксирован (±)
+- Сделано: решение в progress.md / stories.md — C# сервер + web-клиент; top-down pixel; fullscreen матч; клавиши; мокап = UX-канон; не критерий сдачи ЛР.
+- Результат: направление клиента согласовано; фокус учёбы снова на сервере (PR 3).
+- Дальше: код PR 3 по 03_RotateStartStop.md (или check-lab PR 2).
+
+## 2026-12-06 13:46 — Спеки: START_SPEC.md для новой сессии
+- Сделано: ProductSpecification/START_SPEC.md — порядок interview→main→Notes, копипаст промпта агенту, что уже есть (спека 03), приоритет следующих историй; ссылки в INDEX, SUBJECT_CONTEXT, stories.md, progress.
+- Результат: в другой сессии достаточно открыть START_SPEC.md и вставить промпт из §1.
+- Дальше: ревизия/accept 03 или код PR 3; новые спеки 04+ по запросу.
+## 2026-12-06 14:36 — Спека 03: ревизия и закрытие замечаний скептика
+- Сделано: обновлены `ProductSpecification/stories/03-rotate-start-stop/` (interview, 03_RotateStartStop.md, Notes) — Goals/Non-Goals, Create/Modify, уровни Start A/B, ключ Stop `Injectable`, тонкий алиас Rotate, Macro/Send и Empty через IoC, Throw до Inject. Два прогона lab-skeptic → правки. progress/README Панель.
+- Результат: спека 03 готова как канон к коду; код не начат.
+- Решения: StartCommand без new в Execute (Resolve Macro/Send); Stop через Commands.Empty; отклонена схема Start=один Send без петли; IRotatingObject/Orientation по Praktika.
+- Дальше: код PR 3 по спеке или `/check-lab OOAD 2+ solution`.
+## 2026-12-06 14:45 — Спеки: пакет историй 01–11
+- Сделано: ретроспективные `stories/01-*`, `02-*`; драфты `04`…`11` (interview + main + Notes) по штормингу A–F; AC ЛР 3+ с пометкой «ориентир (нет канона)». Обновлены stories.md, START_SPEC, progress, README Панель. Генератор — `_local/_gen_ooad_specs.py` (не в сдаче).
+- Результат: у всех строк 01–11 Spec=x; кодировать из канона можно 03; 04–11 ждут текст ЛР / явное «карта по веткам».
+- Решения: пакет по явной просьбе пользователя; пороги ammo/рейтинга/лобби не выдумывать; 01–02 ссылаются на карты PR в progress.
+- Дальше: код PR 3 или check-lab PR 2.
+## 2026-12-06 14:50 — Материалы: выгрузка ПЗ и archive peer SpaceBattle
+- Сделано: из публичного peer-репо (снимок 2026-12-06) скопированы `materials/pz/ПЗ_1.md`…`ПЗ_4.md` (+ дубли в `notes/`); `materials/archive_peer_spacebattle/` — README, context_early, docs ARCHITECTURE/DECISIONS/ROADMAP, designs 01–05, designs_gen1 (adapter/server/transfer/tx), invariants, event_storming_peer.png. INDEX + notes/archive_peer_spacebattle_INDEX.md; progress открытые вопросы.
+- Результат: рабочие транскрипты пар для Grep; чужие спеки/роадмап — только archive (правило 9). ТЗ ЛР 3/4 по-прежнему нет. `.cs` не копировались.
+- Решения: ПЗ — сырьё курса; designs peer — не канон сдачи; порядок доверия ниже Praktika/LR2_PR1/наших спек.
+- Дальше: код PR 3 или вычитка ПЗ в task.md по запросу; коммит материалов — по просьбе.
+## 2026-12-06 14:55 — Спеки: START_SPEC для новой сессии
+- Сделано: переписан `ProductSpecification/START_SPEC.md` (статус 01–11, источники с ПЗ/archive, копипаст A–D); добавлен `ProductSpecification/README.md` как вход; обновлены progress «Следующий шаг», README Панель, INDEX, SUBJECT_CONTEXT.
+- Результат: новая сессия спек = открыть START_SPEC / вставить промпт из §1.
+- Дальше: ревизия 04–11 или код PR 3 — по выбору сессии.
+
+## 2026-12-06 15:00 — Спеки: ревизия истории 07 (выстрел / торпеда)
+- Сделано: уплотнены `ProductSpecification/stories/07-shot-creates-torpedo/` (interview, `07_ShotCreatesTorpedo.md`, Notes) по штормингу D п.3, CODE_STYLE, repos_overview lab3; сверка с Praktika/ПЗ_1…4 (отдельного ТЗ shoot нет). Обновлены `stories.md`, `progress.md`, корневой README «Панель».
+- Результат: Flow = политика ammo до Create → ракета → Move/Start в очереди игры; AC с пометкой «ориентир (нет канона)»; пороги ammo/скорости не выдуманы; peer CheckAmmo/Ammo:5/2PC — только Notes как справка.
+- Решения: `<NN>` в промпте не был задан → взята 07 по приоритету START_SPEC §6; репозиторий (08) — мягкая зависимость; права Authorizer вне scope 07.
+- Дальше: ревизия 08 или 04; код PR 3 / check-lab PR 2 — отдельная сессия. Коммит — по просьбе.
+
+## 2026-12-06 15:05 — PR 3: Angle, Rotate, Start/Stop
+- Сделано: `solution/lab2/` — `Angle`, `IRotatingObject`, `RotateCommand` + тонкий `RegisterIoCDependencyRotateCommand`; `ICommandInjectable` / `CommandInjectableCommand`; `StartCommand` (Macro+Send через IoC); `StopCommand` + `Actions.Start`/`Actions.Stop`; AutoRegistrar пропускает интерфейсы с методами (не генерировать адаптер для `ICommandInjectable`). Тесты Angle/Rotate/Injectable/Start/Stop/Actions*.
+- Результат: `dotnet test Lab2.sln` — 101/101 OK.
+- Решения: Stop ≠ Soft/Hard; Start без `new` Macro/Send в Execute; ключ Stop `Injectable`; адаптер Rotate только из `.txt`.
+- Дальше: `/check-lab` по PR 3 (статус `готова` после вердикта); коммит — по просьбе.
