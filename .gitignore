@@ -22,3 +22,6 @@ Thumbs.db
 
 # Office temp files
 ~$*
+
+# GitHub 100MB limit — keep local only
+OOAD/materials/ООАиП кораблики.pdf
