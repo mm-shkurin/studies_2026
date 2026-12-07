@@ -45,8 +45,11 @@ public sealed class GameScheduler
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(greenFlag);
 
-        return PreferNext() is { } game
-            ? new BeginGameQuantumCommand(game, state, greenFlag, errorHandler)
-            : new EmptyCommand();
+        // Без ?: — LINQ DefaultIfEmpty (CODE_STYLE). new Empty/Begin — только здесь как фабрика планировщика.
+        return new GameInstance?[] { PreferNext() }
+            .Where(g => g is not null)
+            .Select(g => (ICommand)new BeginGameQuantumCommand(g!, state, greenFlag, errorHandler))
+            .DefaultIfEmpty(new EmptyCommand())
+            .First();
     }
 }

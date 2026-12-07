@@ -6,18 +6,27 @@ namespace Game.Commands;
 
 /// <summary>
 /// Инфра: JSON → GameInstance(scope+queue) → consistent hash → регистрация на Worker (не StartCommand).
+/// Empty/Game/Scheduler приходят из IoC-стратегии Register (не <c>new</c> в Execute).
 /// </summary>
-public sealed class CreateGameCommand(string json, GameServer server) : ICommand
+public sealed class CreateGameCommand(
+    string json,
+    GameServer server,
+    ICommand emptyMarker,
+    Func<string, GameInstance> gameFactory,
+    Func<int, SchedulerState> schedulerFactory) : ICommand
 {
     public void Execute()
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(json);
         ArgumentNullException.ThrowIfNull(server);
+        ArgumentNullException.ThrowIfNull(emptyMarker);
+        ArgumentNullException.ThrowIfNull(gameFactory);
+        ArgumentNullException.ThrowIfNull(schedulerFactory);
 
-        var spec = GameSpec.FromJson(json);
+        var spec = JsonSerializationFacade.DeserializeGameSpec(json);
         var workerIndex = server.ResolveWorkerIndex(spec.GameId);
-        var game = new GameInstance(spec.GameId);
-        var scheduler = new SchedulerState { Quantum = spec.Quantum };
+        var game = gameFactory(spec.GameId);
+        var scheduler = schedulerFactory(spec.Quantum);
 
         server.Catalog.Add(new GamePlacement
         {
@@ -27,10 +36,8 @@ public sealed class CreateGameCommand(string json, GameServer server) : ICommand
             Scheduler = scheduler
         });
 
-        // Постановка на Worker: Empty как маркер «игра создана» (без dual-home).
-        _ = server.Pool.TrySend(workerIndex, new EmptyCommand())
-            ? true
-            : throw new InvalidOperationException(
-                $"Cannot enqueue CreateGame marker on worker {workerIndex}.");
+        ArgumentOutOfRangeException.ThrowIfEqual(
+            server.Pool.TrySend(workerIndex, emptyMarker),
+            false);
     }
 }

@@ -1,6 +1,4 @@
-using System.Diagnostics;
 using App;
-using Game.Infrastructure;
 using Game.Interfaces;
 using Game.Models;
 
@@ -23,8 +21,11 @@ public sealed class BeginGameQuantumCommand(
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(greenFlag);
 
-        new SetSchedulerStartDateCommand(state, state.CurrentDate).Execute();
-        new ScopedCommand(game.Scope, new RunQuantumStepsCommand(game, state, greenFlag, errorHandler)).Execute();
+        state.StartDate = state.CurrentDate;
+        var handler = errorHandler ?? new TraceExceptionHandler();
+
+        using (game.Scope.Activate())
+            new RunQuantumStepsCommand(game, state, greenFlag, handler).Execute();
     }
 
     /// <summary>Внутренний шаг кванта внутри уже активного scope.</summary>
@@ -32,46 +33,52 @@ public sealed class BeginGameQuantumCommand(
         GameInstance game,
         SchedulerState state,
         IGreenFlagPolicy greenFlag,
-        IExceptionHandler? errorHandler) : ICommand
+        IExceptionHandler errorHandler) : ICommand
     {
         public void Execute()
         {
+            var loop = new QuantumLoopControl();
+
             // Акторный цикл: читать очередь, пока квант позволяет стартовать новые команды.
-            while (state.HasQuantumBudget && game.TryPeek(out var next) && next is not null)
+            while (loop.Running && state.HasQuantumBudget && game.TryPeek(out var next) && next is not null)
             {
-                // Красный флаг — не стартуем команду, оставляем в очереди, квант заканчиваем.
-                if (!greenFlag.Allows(next))
-                    return;
-
-                _ = game.TryTake(out var command);
-                ArgumentNullException.ThrowIfNull(command);
-
-                try
-                {
-                    command.Execute();
-                }
-                catch (Exception ex)
-                {
-                    HandleError(command, ex);
-                }
-
-                new AdvanceSchedulerDateCommand(state).Execute();
+                var admitted = new ProcessQuantumStepCommand(game, state, errorHandler);
+                var denied = new StopQuantumCommand(loop);
+                greenFlag.WhenPeeked(next, admitted, denied).Execute();
             }
         }
+    }
 
-        private void HandleError(ICommand command, Exception ex)
+    private sealed class QuantumLoopControl
+    {
+        public bool Running { get; set; } = true;
+    }
+
+    private sealed class StopQuantumCommand(QuantumLoopControl loop) : ICommand
+    {
+        public void Execute() => loop.Running = false;
+    }
+
+    private sealed class ProcessQuantumStepCommand(
+        GameInstance game,
+        SchedulerState state,
+        IExceptionHandler errorHandler) : ICommand
+    {
+        public void Execute()
         {
+            _ = game.TryTake(out var command);
+            ArgumentNullException.ThrowIfNull(command);
+
             try
             {
-                if (errorHandler is not null)
-                    errorHandler.Handle(command, ex);
-                else
-                    Trace.TraceError(ex.ToString());
+                command.Execute();
             }
-            catch (Exception handlerEx)
+            catch (Exception ex)
             {
-                Trace.TraceError(handlerEx.ToString());
+                errorHandler.Handle(command, ex);
             }
+
+            state.CurrentDate++;
         }
     }
 }

@@ -1,24 +1,37 @@
 # Прогресс — Объектно-ориентированный анализ и проектирование
 
-Обновлено: 2026-12-06 15:05
+Обновлено: 2026-12-07 08:41
+
+## Handoff (новая сессия)
+
+Читать первым после `README.md`. Не переспрашивать ASK — закрыты 07.12 (блок «Решения»).
+
+1. **Сейчас:** ЛР 3, вердикт plan **`начинать`**. Код ещё не начат.
+2. **Сделать:** `IGameObjectRepository` (+ объект с id, Add/Get) в **`OOAD/solution/lab2/`**, тесты; порядок дальше: auth → torpedo → shoot Macro → login 04.
+3. **Канон:** «Карта ЛР 3» ниже + `materials/notes/CODE_STYLE.md` + `ПЗ_требования_преподавателя.md`. Адаптеры только `.txt`. Не `IMovable`. Логин ≠ `IAuthorizer`.
+4. **База:** PR1 готова, PR2 сдана, PR3 код есть / check-lab solution нет (параллель, не блокер). Аудит P0/P1 FIXED; P2 duplex — долг, не ЛР 3.
+5. **Проверка:** `dotnet test OOAD/solution/lab2/Lab2.sln` (net10 + Common net8).
+6. **Не делать:** collision, duplex, 2PC, DSL пустого объекта, чужие Clean-папки, Singleton/Composite.
+
+Фраза студенту для старта: «продолжай ЛР 3 с repo в lab2».
 
 ## Работы
 
 | № | Работа | Статус | Срок | Баллы | Файлы решения |
 |---|---|---|---|---|---|
 | 2 | PR 1: инфраструктура (GameScope, Register/RegisterOwned, WorkerPool, gen из .txt) + Vector/Move | готова | | | `solution/lab2/` |
-| 2+ | PR 2: Game, Scheduler, квант, Endpoint, Soft/Hard, hashing | в работе | | | `solution/lab2/` (продолжение); код есть, нет `/check-lab … solution` |
+| 2+ | PR 2: Game, Scheduler, квант, Endpoint, Soft/Hard, hashing | сдана | | | `solution/lab2/` (продолжение); студент: PR 2 сдан (06.12) |
 | 2++ | PR 3: Angle, Rotate, Start/Stop (долгая операция) | в работе | | | код в `solution/lab2/`; спека `ProductSpecification/stories/03-rotate-start-stop/`; нет `/check-lab … solution` |
-| 3 | Игра, авторизация, стрельба | заблокирована (нет текста задания) | | | backlog 04, 07, 08 в `ProductSpecification/stories.md` |
+| 3 | Игра, авторизация, стрельба (+ login 04) | в работе | | | **`solution/lab2/`**; спеки 04/07/08; plan `начинать` 07.12 |
 | 4 | Коллизии (ориентир) | — | | | backlog 09 |
 
 ## Текущий фокус
 
-PR 3: Angle / Rotate / Start–Stop реализованы в `solution/lab2/` (`dotnet test` 101 OK). Статус `готова` — только после `/check-lab OOAD 2++ solution` (или как зовётся карта PR 3). Спека 07 уплотнена; 04–06/08–11 — драфты.
+ЛР 3: plan **начинать** (07.12). Первый код — repository в `solution/lab2/`.
 
 ## Следующий шаг
 
-`/check-lab` по PR 3 (или PR 2+). Либо ревизия спек 08/04. Коммит PR 3 — по просьбе.
+Реализовать `IGameObjectRepository` (+ тесты) в `OOAD/solution/lab2/`. Параллельно по желанию: `/check-lab OOAD 2++ solution` (PR 3).
 
 ## Решения
 
@@ -27,7 +40,8 @@ PR 3: Angle / Rotate / Start–Stop реализованы в `solution/lab2/` (
 - **SoftStop (чистота + Praktika):** два уровня, композиция: (1) **MigrateGame** — drain + **serialize (JSON)** + enqueue на Worker B того же процесса, без dual-home; (2) **SoftStopCommand** — закрыть внешний приём → migrate **всех** игр (Macro/LINQ над MigrateGame) → Complete/drain пула **без** HardKill. HardStop отдельно убивает пул с потерей. «Новый сервер» в конспекте ≈ другой Worker (не второй процесс).
 - **HardStop (Praktika буквально):** **HardStopCommand** = остановить **весь** WorkerPool/процесс с потерей всех данных игр. Отдельного «убить одну игру» в PR 2 нет (это Stop → PR 3).
 - **Create (без StartCommand):** инфра **CreateGameCommand** (или фабрика IoC): JSON → Game(scope+queue) → consistent hash → `TrySend`/`Send` на Worker. Критерий + тест обязательны.
-- **Стиль кода (28.11):** без `for`/`foreach`/`while` в домене → LINQ; без `if`/`switch`/`?:` в логике → команды / полиморфизм / IoC; стражи `ThrowIf*` допустимы. Канон: `materials/notes/CODE_STYLE.md`. Паттерны: Command, Adapter(ген.), IoC/Strategy, Scope, MacroCommand; сервер — Actor, Endpoint, квант; Builder/Prototype/Bridge/Facade — по задаче. Singleton запрещён. Качество — дух sprint-check (SRP, короткие Execute, тесты), без чужого Clean Architecture.
+- **Стиль кода (28.11 + 07.12):** без `for`/`foreach`/`while` в домене → LINQ; без `if`/`switch`/`?:` в логике → команды / полиморфизм / IoC; стражи `ThrowIf*` допустимы. Канон: `materials/notes/CODE_STYLE.md`. Паттерны: Command, Adapter(ген.), IoC/Strategy, Scope, MacroCommand; сервер — Actor, Endpoint, квант; Builder/Prototype/Bridge; **Proxy** (пара 07.12). **Facade обязателен** при внешней зависимости. **Луковица ≈ гексагон:** зависимости внутрь; порты/`I*Object`; адаптеры снаружи. **Запрещены: Singleton и Компоновщик.** `MacroCommand` ≠ Composite.
+- **Proxy (07.12, лекция/пара):** паттерн в фокусе преподавателя. Уже в курсе: Worker/`ICommandReceiver` как прокси для `SendCommand` (LR2_PR1); после migrate — «на месте игры» может остаться прокси (ПЗ 3 — не блокировать чужую очередь). Детали с пары — дописать в notes, когда будут конспект/скрин.
 - **Где код:** `OOAD/solution/` в Studies_2026; во внешний репо курса — только когда написан, прогнан и чист.
 - **Свои репо курса:** mm-shkurin/* и brndmgd/OOAnD — можно использовать и делать на их основе.
 - **TFM / Common (временно):** проекты **net10.0** (на машине только runtime 10.x) + Common DLL **net8**. Пользователь разрешил временно не net7; net10 вместо net8-TFM — чтобы `dotnet test` запускался локально. При переносе — подстроить под CI курса (7.0.x + net7 Common, когда появятся).
@@ -50,13 +64,27 @@ PR 3: Angle / Rotate / Start–Stop реализованы в `solution/lab2/` (
 - **SoftStop/HardStop мощность + Create (28.11, агент):** см. решения выше (SoftStop пул = Macro migrate всех; HardStop = весь пул; CreateGame из JSON+hash).
 - **Game/квант (28.11):** класс `GameInstance` (не `Game` — конфликт с namespace); очередь `Queue<ICommand>`; квант = дискретные тики `SchedulerState` (как brndmgd); цикл кванта — инфра актора; green-flag отдельно от PreferNext игр.
 - **Hashing/Create/Stop/Endpoint (28.11):** `ConsistentHashRing` (SHA256 ring); `GameServer`+`GameCatalog`; Migrate = drain+JSON snapshot+смена индекса (команды по ссылке, тот же процесс); SoftStop → worker 0; Endpoint `POST /commands` + `X-Game-Id` (ADR-0005).
+- **ПЗ_требования (06.12, сводка пар):** архитектура курса обязательна (иначе «не принимаю»); команда+интерфейс руками / адаптер+регистрация генерацией; игра в своём scope; сервер = duplex+очереди+квант (уже PR 2 по смыслу); 2PC/транзакции макросов — **бонус**, не MUST ЛР 3; duplex WebSocket vs наш HTTP — **долг сервера**, не блокер домена ЛР 3; следы решений/roadmap/коммитов — как у нас `log`/`progress` (+ во внешнем репо).
+- **ЛР 3 ASK закрыты (07.12, студент):**
+  1. **Логин/токен (04) — в сдачу ЛР 3** (да).
+  2. Папка решения — **`solution/lab2/`** (продолжение).
+  3. Пороги ammo / расход / скорость — **фикстуры brndmgd** временно; техдолг: заменить каноном преподавателя, когда появится текст.
+  4. **Shoot = Macro** (CheckAmmo → Create → Start).
+  5. Чувствительные для Authorizer — **Shoot + Move + Rotate**.
+  6. **Create → Add(repo)** обязателен.
+  7. Код ЛР 3 **можно до** `/check-lab OOAD 2++ solution` по PR 3.
+  8. Pipeline «пустой объект → тип → на поле» — **вне scope** ЛР 3.
 
 ## Открытые вопросы
 
-- **ЛР 3:** бланка задания всё ещё нет; появились транскрипты ПЗ_1…4 в `materials/pz/` + `notes/` (сырьё пар, не ТЗ). Нужен текст/скрин ЛР 3 или явное «карта по веткам + ПЗ».
-- Нужно ли поднимать формулировки из ПЗ в `task.md` отдельными цитатами (после вычитки)?
+- **Аудит:** P0/P1 **FIXED** (07.12); остался P2 duplex/step-id — `materials/notes/AUDIT_запреты_и_дыры.md`.
+- **Proxy (пара 07.12):** нужен конспект/скрин с пары → `/add-material` или выжимка в notes; сверить с MigrateGame / GameProxy из ПЗ 3.
+- **Техдолг ЛР 3:** числа ammo/расход/скорость — фикстуры brndmgd (временное); при появлении канона преподавателя — заменить и отметить в log.
+- **ЛР 3 / 04:** AC fail/success + opaque token зафиксированы в Карте; path/body HTTP — при коде минимально (спросить, если нужен канон до кода). Повторный вход с неверными данными (AC 04) — в сдачу по умолчанию как в спеке 04.
+- Долг архитектуры (ПЗ 3): duplex endpoint (WebSocket и т.п.) vs текущий HTTP `POST /commands` — когда поднимать?
 - Когда появятся net7 Common — TFM net7.0.
 - Сроки / баллы / методика рейтинга?
+- PR 2: студент сказал «сдан» (06.12) — нужен ли тег `ooad-lab2+-submitted` / merge в `main` здесь?
 
 ## Карта историй (ProductSpecification)
 
@@ -67,22 +95,123 @@ UI-мокап: `ProductSpecification/ui/mockups/index.html`.
 
 ## Карта ЛР 3
 
-Не построена. `/start-lab OOAD 3` (2026-11-28): в материалах нет требований/критериев приёмки — только имена веток и файлов в `repos_overview.md` и блоки шторминга в SUBJECT_CONTEXT. По правилу 8 карту не выдумывать.
+**Режим:** ориентир по веткам (явное разрешение студента 2026-12-06: «карта по веткам»).  
+**Канона преподавателя нет** — ни один пункт ниже не выдавать за бланк ЛР; при появлении текста — переписать карту.
 
-Известный ориентир (не ТЗ):
-- ветки: `lab3/01_game_object_repository`, `02_authorization`, `03_torpedo`, `04_shoot_command`, `05_game_class` (+ `lab3/authorization`)
-- типы (brndmgd): `IGameObjectRepository`, `IAuthorizer`/`TreeAuthorizer`, `Torpedo`/`ITorpedoFactory`, `ShootCommand`/`IShooter`, регистрации IoC
-- Praktika: «права доступа содержатся в игре»; чувствительные данные — хэш-ключ
-- шторминг: блок A (авторизация) + D п.3 (выстрел/ракета); лобби/рейтинг/реплей — вне ориентира ЛР 3
-- пересечение с PR 2: `Game`/квант в `lab3/05` — для сервера приоритет у карты PR 2, не копировать lab3 целиком
+Источники (порядок доверия для этой карты):
+1. Явное решение студента: карта по веткам `lab3/*` (не invent порогов) — 2026-12-06
+2. `materials/INDEX.md` § «ЛР 3» — repository, authorizer, torpedo, ShootCommand; не копировать Game/квант из lab3 в уже сданный PR 2
+3. `materials/notes/Praktika.md` — «права доступа содержатся в игре»; фраза «чувствительные данные — хэш-ключ» = **routing/game-id (PR 2)**, не login/токен (04)
+4. `materials/notes/CODE_STYLE.md` + `LR2_PR1_infrastructure.md` — политика = команда/объект; адаптеры/фабрики команд — **AutoRegistrar + `.txt`**, не руками
+5. `materials/notes/ПЗ_требования_преподавателя.md` — сводка MUST/запретов с пар (архитектура, генерация, scope, сервер); **не** бланк ЛР 3
+6. `materials/notes/SUBJECT_CONTEXT.md` §4 A + D п.3 — шторминг (вход/токен; выстрел→ammo→ракета→движение)
+7. `ProductSpecification/stories/08-*`, `07-*`, `04-*` — спеки-ориентиры
+8. `materials/notes/repos_overview.md` — ветки/имена brndmgd `lab3/01`…`05`, `lab3/authorization` — **ориентир имён, не acceptance**
+9. `materials/notes/ПЗ_1.md`…`ПЗ_4.md` — сырьё пар; отдельного ТЗ shoot/auth нет
+10. `materials/archive_peer_spacebattle/` — **только справка** (правило 9), не MUST
 
-Делает студент руками: неизвестно (нет текста).
+**Ловушка имён:** в brndmgd lab3 встречается `IMovable` — **не тащить**. Канон курса: `IMovingObject` (Решения progress). `IAuthorizer` в ЛР 3 = **права в матче** (08), не сервис логина (04).
 
-Отчёт: неизвестно.
+**Инварианты из ПЗ (для ЛР 3, не заменяют ветки):**
+- Архитектура курса обязательна; «другой рабочий мультиплеер» не принимается — ПЗ 3
+- Команда + интерфейс руками; адаптер/регистрация — генерация (уже MUST `.txt`) — ПЗ 2
+- Макрокоманда = композиция при контракте `ICommand` (ammo+create+start — тот же дух, что Move+топливо) — ПЗ 1
+- Repo/auth/shoot/torpedo живут в **scope игры**; общие Move/Rotate — родительский scope — ПЗ 4
+- 2PC / транзакции макросов — бонус «если нет вопросов», **не** MUST ЛР 3 — ПЗ 4
+- Duplex endpoint (WebSocket…) — требование сервера ПЗ 3; у нас сейчас HTTP — **долг**, не критерий веток lab3/*
+- В ПЗ **нет**: login/токен, пороги ammo, TreeAuthorizer-алгоритм, coverage, номер ЛР
 
-Проверка запуском: неизвестно (ожидаемо `dotnet test` в `solution/lab3/` или продолжение `lab2/` — уточнить).
+### MUST (ориентир)
 
-Вне курса: неизвестно.
+Порядок реализации как у веток: **repo → auth → torpedo → shoot → тонкая склейка**.
+
+- [ ] **База:** PR 1 + PR 2 **сданы**. **PR 3** код в `solution/lab2/`, `/check-lab … solution` ещё нет — **параллель** (разрешено 07.12); не считать PR 3 сданной. Soft/Hard/Endpoint/hashing **не** переписывать
+- [ ] **Папка:** всё в `solution/lab2/` — решение 07.12
+- [ ] **Логин/токен (04):** MUST; типы Login/Token* (**запрет** имени `IAuthorizer` для входа); fail→нет токена; success→opaque string + «авторизован»; TTL/JWT claims/OpenAPI — вне; HTTP за **Facade** (как Endpoint) — решение 07.12; спека 04 AC; CODE_STYLE
+- [ ] **`IGameObjectRepository` (+ объект с id):** Add/Get в GameScope — ветка `lab3/01`; спека 08
+- [ ] **Create → Add(repo):** **Add внутри Create** (не отдельный шаг Macro) — решение агента по MED скептика 07.12
+- [ ] **Права в игре:** `IAuthorizer` / `TreeAuthorizer` только для матча, не singleton — Praktika; lab3/02
+- [ ] **Чувствительные:** Shoot + Move + Rotate — Auth-обёртка **до Execute** каждой; для Shoot — обёртка **вокруг Macro** (до CheckAmmo); Move/Rotate — свои обёртки, без ammo — решение агента MED 07.12; спека 08
+- [ ] **Authorizer → Shoot:** без прав нет эффекта выстрела; с правами — Macro как успех; отдельно от ammo — спека 08
+- [ ] **Torpedo + фабрика:** `Torpedo` / `ITorpedoFactory` + Register — lab3/03; спека 07
+- [ ] **Shoot = Macro:** CheckAmmo → Create(→Add) → Start через IoC — решение 07.12; ПЗ 1
+- [ ] **Адаптер / FQN-фабрика Shoot:** `IShooter` + команда руками; адаптер/фабрика — **только** `.txt` — LR2_PR1
+- [ ] **Политика боеприпасов до Create:** отдельная команда; числа — **фикстуры brndmgd (техдолг)** — спека 07
+- [ ] **Успех выстрела:** ракета создана; direction/velocity из фикстур (техдолг) — спека 07
+- [ ] **Движение ракеты:** очередь игры (`Move` / `Actions.Start`); порт `IMovingObject` — спека 07
+- [ ] **Scopes (ПЗ 4):** repo/Authorizer/Torpedo/Shoot в GameScope; Move/Rotate — родительский scope (не дублировать в child без нужды)
+- [ ] **Регистрация IoC:** repo / Authorizer / Torpedo / Shoot / login*
+- [ ] **Склейка `lab3/05`:** только регистрации в GameScope; **не** копировать Game/квант
+- [ ] **CODE_STYLE**; Singleton/Composite запрещены; MacroCommand ок; **новый Proxy в ЛР 3 не MUST** (опора на `ICommandReceiver`/migrate из PR1/2)
+- [ ] **Тесты** repo, Authorizer (deny/allow Shoot+Move+Rotate), Torpedo, Shoot Macro fail/success, движение, login fail/success (opaque); Resolve Shoot* из game scope
+- [ ] **`dotnet test` зелёный**; coverage line **> 90%**
+
+### ASK (закрыты 07.12)
+
+- [x] **Логин/токен (04):** да, в сдачу
+- [x] **Папка:** `solution/lab2/`
+- [x] **Пороги ammo:** фикстуры brndmgd + техдолг
+- [x] **Shoot = Macro:** да
+- [x] **Чувствительные:** Shoot + Move + Rotate
+- [x] **Create → Add(repo):** да
+- [x] Код ЛР 3 до check-lab PR 3: да
+- [x] Pipeline пустого объекта: вне scope
+
+### Вне scope ЛР 3
+
+- SoftStop / HardStop / Migrate / hashing / Endpoint контракт — уже PR 2 (хэш-ключ = routing, не login)
+- Angle / Rotate / Start–Stop инфраструктуры долгой операции — PR 3 (переиспользовать, не дублировать); check-lab PR3 — параллель, не блокер старта ЛР 3
+- Collision / spatial index — ЛР 4 (история 09)
+- Лобби / поиск / стратегии / рейтинг / реплей — шторминг B/C/E/F (истории 05–06, 10–11)
+- UI-мокап / Phaser-клиент — не AC сервера
+- Копирование peer `CheckAmmo`/`Ammo:5`/2PC / `game-rules.json` / `IMovable` как закон — archive / чужие имена (фикстуры чисел — временно, техдолг, не «закон продукта»)
+- Выдуманные TTL токена / OpenAPI клиента (минимальный 04 — да; раздувать контракт — нет)
+- Обязательный duplex/WebSocket **в этой** сдаче ЛР 3 (долг сервера ПЗ 3 — отдельно)
+- Обязательный 2PC макросов (бонус ПЗ 4)
+- Полный DSL / pipeline «пустой объект → тип → на поле» сверх TorpedoFactory (решение 07.12)
+
+### Критерии приёмки (ориентир)
+
+- [ ] Repo: Add → Get по id в том же GameScope — 08 / lab3/01
+- [ ] Create делает Add(repo) — MED 07.12
+- [ ] Authorizer: deny на Shoot/Move/Rotate → без эффекта; allow → эффект; Shoot — Auth вокруг Macro — 08; MED 07.12
+- [ ] Authorizer→Shoot: без прав нет выстрела; с правами — успех Macro (отдельно от ammo) — 08
+- [ ] Shoot = Macro; fail ammo → Create/Add не вызван — 07; решение 07.12
+- [ ] Shoot success: ракета + direction/velocity (фикстуры/техдолг); движение в очереди игры — 07
+- [ ] Адаптер `IShooter` / FQN из `.txt` — LR2_PR1
+- [ ] Login 04: fail→нет токена; success→opaque string; не `IAuthorizer`; Facade на HTTP — спека 04; CODE_STYLE
+- [ ] Resolve Shoot/Torpedo/Repo/Authorizer/login*; Shoot* из game scope; Move/Rotate — parent
+- [ ] Нет collision/лобби/SoftHard-переписывания / `IMovable` / DSL пустого объекта / TTL токена
+- [ ] `dotnet test` OK; line coverage > 90%
+
+Делает студент руками:
+- [ ] После зелёных тестов: issue → ветка → PR во **внешний** репо курса + CI coverage > 90% (как ЛР 2) — INDEX
+
+Отчёт: нет (сдача через GitHub issue → PR → CI, как ЛР 2).
+
+Проверка запуском: `dotnet test OOAD/solution/lab2/Lab2.sln`. TFM временно net10.0 + Common net8.
+
+Вне курса (общие знания с пометкой):
+- Модель дерева прав `TreeAuthorizer`, если в Praktika/ПЗ нет алгоритма — ориентир brndmgd + пометка в log
+- HTTP login/token endpoint (04 включён) — формат токена в materials нет; отдельные типы, не `IAuthorizer`; минимальный контракт
+
+## Проверка ЛР 3 (plan, 2026-12-06)
+
+Вердикт: **доработать карту**. ASK тогда открыты — закрыты 07.12. См. повтор ниже.
+
+## Проверка ЛР 3 (plan, 2026-12-07)
+
+Вердикт: **начинать**. HIGH=0.  
+MED закрыты правкой карты/task после вердикта:
+- [x] `task.md`: 04 = MUST (было ASK)
+- [x] AC login: fail/success + opaque; запрет `IAuthorizer` для 04; Facade
+- [x] Create→Add = Add внутри Create
+- [x] Auth×Shoot = обёртка вокруг Macro; Move/Rotate — отдельные обёртки
+- [x] Proxy в ЛР 3 не MUST; scopes ПЗ 4 в MUST/AC
+
+Открыто (не блокер старта):
+- [ ] Нужен ли канон path/body login до кода, или минимальный при реализации?
+- [ ] AC «повторный вход с неверными данными» — подтвердить в сдаче (по умолчанию да, как спека 04)
 
 ## Карта PR 2
 

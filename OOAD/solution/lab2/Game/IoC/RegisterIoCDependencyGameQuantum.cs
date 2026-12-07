@@ -20,6 +20,7 @@ public sealed class RegisterIoCDependencyGameQuantum(
         ArgumentNullException.ThrowIfNull(state);
 
         var flag = greenFlag ?? new AllowAllGreenFlagPolicy();
+        var handler = errorHandler ?? new TraceExceptionHandler();
 
         Ioc.Resolve<ICommand>(
             "IoC.Register",
@@ -48,13 +49,13 @@ public sealed class RegisterIoCDependencyGameQuantum(
         Ioc.Resolve<ICommand>(
             "IoC.Register",
             "Game.Scheduler.BeginQuantum",
-            (object[] _) => new BeginGameQuantumCommand(game, state, flag, errorHandler)
+            (object[] _) => new BeginGameQuantumCommand(game, state, flag, handler)
         ).Execute();
 
         Ioc.Resolve<ICommand>(
             "IoC.Register",
             "Commands.Game",
-            (object[] _) => new BeginGameQuantumCommand(game, state, flag, errorHandler)
+            (object[] _) => new BeginGameQuantumCommand(game, state, flag, handler)
         ).Execute();
     }
 }

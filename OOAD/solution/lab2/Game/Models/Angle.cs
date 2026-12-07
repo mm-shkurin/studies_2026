@@ -27,28 +27,16 @@ public sealed class Angle
         return 2.0 * Math.PI * angle._numerator / Denominator;
     }
 
-    public override bool Equals(object? obj)
-    {
-        if (ReferenceEquals(this, obj))
-            return true;
+    public override bool Equals(object? obj) =>
+        obj is Angle other && _numerator == other._numerator;
 
-        return obj is Angle other && _numerator == other._numerator;
-    }
+    public static bool operator ==(Angle? left, Angle? right) => Equals(left, right);
 
-    public static bool operator ==(Angle? left, Angle? right)
-    {
-        if (left is null)
-            return right is null;
-        return left.Equals(right);
-    }
-
-    public static bool operator !=(Angle? left, Angle? right) => !(left == right);
+    public static bool operator !=(Angle? left, Angle? right) => !Equals(left, right);
 
     public override int GetHashCode() => _numerator.GetHashCode();
 
-    private static int Normalize(int numerator)
-    {
-        var mod = numerator % Denominator;
-        return mod < 0 ? mod + Denominator : mod;
-    }
+    /// <summary>Нормализация в [0, Denominator) без ветвления (двойной mod).</summary>
+    private static int Normalize(int numerator) =>
+        ((numerator % Denominator) + Denominator) % Denominator;
 }

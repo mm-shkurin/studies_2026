@@ -1,7 +1,7 @@
 # ООАиП / OOAD — контекст предмета для любой сессии
 
 Документ самодостаточный: читать его первым после `progress.md`, если контекст чата пуст.  
-Обновлено: 2026-11-27.
+Обновлено: 2026-12-06.
 
 ---
 
@@ -58,7 +58,11 @@ GameScope (дочерний App.Scopes) ── Activate() аренда
 
 - `Register` — каждый Resolve = **новый** экземпляр; владелец — вызывающий код.  
 - `RegisterOwned` — тоже новый на Resolve, но scope **dispose**’ит все созданные `IDisposable` при закрытии (`AggregateException` при ошибках).  
-- **Singleton запрещён** преподавателем (нельзя «один экземпляр на регистрацию/scope»).  
+- **Singleton запрещён** преподавателем (нельзя «один экземпляр на регистрацию/scope»).
+- **Компоновщик (Composite, GoF) запрещён** (решение 07.12); `MacroCommand` — не Composite, разрешён.
+- **Facade** — по Praktika (отвязка от сторонних библиотек); обязателен при внешней зависимости (07.12).
+- **Proxy** — в фокусе пар 07.12; LR2_PR1 (`ICommandReceiver`); после migrate не блокировать чужие очереди (ПЗ 3). См. `CODE_STYLE.md` §2.
+- **Луковица / гексагон** (07.12): правило зависимостей внутрь + порты/адаптеры; не чужой Clean-каркас. См. `CODE_STYLE.md` §2.  
 - Адаптеры и фабрики команд: **не руками и не ИИ** — генерация из `.txt` → компиляция → кэш **только фабрик**, не результатов.  
 - `Activate()` — синхронный `using`, не между потоками, без `await` внутри.  
 - Пул воркеров завершать **до** Dispose используемых scope.
@@ -142,10 +146,11 @@ GameScope (дочерний App.Scopes) ── Activate() аренда
 | Этап сдачи | Что из шторминга / инфраструктуры | Статус у нас |
 |---|---|---|
 | **ЛР 2 / PR 1** | `GameScope`, Register/RegisterOwned, `ScopedCommand`, `WorkerPool`/`Worker`, AutoRegistrar + `.txt` | **текущий фокус**; домен Game ещё не обязателен |
-| **PR 2** | Планирование игр по Worker’ам, `Game`, Scheduler, квант, Endpoint | явно «следующий этап» в задании PR 1 |
-| Ранние issues 2.1–2.7 | gitignore, CI, Vector, Move, Angle… | справка; могут быть пререквизитом |
-| ЛР 3 (по веткам своих репо) | repository, authorization, torpedo, shoot, Game | соответствует блокам A–D частично |
-| ЛР 4 | collision | блок D «проверка столкновений» |
+| **PR 2** | Планирование игр по Worker’ам, `Game`, Scheduler, квант, Endpoint | история 02 Done; код в `solution/lab2/` |
+| **PR 3** | Angle, Rotate, Start/Stop (долгая операция) | история 03 In Progress — `ProductSpecification/stories/03-rotate-start-stop/` |
+| Ранние issues 2.1–2.7 | gitignore, CI, Vector, Move, Angle… | Angle/Rotate — в истории 03 |
+| ЛР 3 (по веткам своих репо) | repository, authorization, torpedo, shoot, Game | backlog 04, 07, 08; канона текста нет |
+| ЛР 4 | collision | backlog 09; блок D «проверка столкновений» |
 
 **Важно для агента:** event storming — **карта предметной области на весь курс**, не ТЗ на PR 1.  
 Для PR 1 шторминг нужен как ориентир «какие команды/scope потом появятся», а не как чек-лист реализации всего матча сразу.
@@ -220,3 +225,10 @@ Event storming для реализации **PR 1 не блокер**; для PR
 | `../../progress.md` | Статус и следующий шаг |
 | `../ООАиП кораблики.jpg` | Оригинал event storming |
 | `../INDEX.md` | Оглавление материалов |
+| `ПЗ_1.md` … `ПЗ_4.md` | Транскрипты практических (сырьё пар; не бланк ЛР) |
+| `../archive_peer_spacebattle/` | Архив-справка peer (designs/ROADMAP; не канон) |
+| `../../ProductSpecification/START_SPEC.md` | **Старт сессии спек** (копипаст + статус 01–11); вход: `ProductSpecification/README.md` |
+| `../../ProductSpecification/stories.md` | Карта историй (Done / In Progress / Backlog) |
+| `../../ProductSpecification/templates/story-templates.md` | Шаблон спеки (Delikat/textery) |
+| `../../ProductSpecification/stories/03-rotate-start-stop/` | Спека PR 3: Angle / Rotate / Start / Stop |
+| `../../ProductSpecification/ui/mockups/index.html` | HTML-мокап клиента (A–F шторминг, pixel, top-down) |

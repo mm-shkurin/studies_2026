@@ -15,9 +15,8 @@ public sealed class CommandInjectableCommand : ICommand, ICommandInjectable
 
     public void Execute()
     {
-        if (_inner is null)
-            throw new InvalidOperationException("Command was not injected.");
-
-        _inner.Execute();
+        var inner = _inner
+            ?? throw new InvalidOperationException("Command was not injected.");
+        inner.Execute();
     }
 }

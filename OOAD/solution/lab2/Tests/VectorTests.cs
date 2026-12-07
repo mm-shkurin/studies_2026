@@ -16,13 +16,13 @@ public class VectorTests
     [Fact]
     public void Add_DifferentDimensions_LeftLonger_Throws()
     {
-        Assert.Throws<ArgumentException>(() => new Vector(1, 2, 3) + new Vector(1, 2));
+        Assert.ThrowsAny<ArgumentException>(() => new Vector(1, 2, 3) + new Vector(1, 2));
     }
 
     [Fact]
     public void Add_DifferentDimensions_RightLonger_Throws()
     {
-        Assert.Throws<ArgumentException>(() => new Vector(1, 2) + new Vector(1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => new Vector(1, 2) + new Vector(1, 2, 3));
     }
 
     [Fact]

@@ -1,36 +1,40 @@
 using App;
 using Game.Infrastructure;
-using Game.Models;
 
 namespace Game.Commands;
 
 /// <summary>
 /// Drain + JSON-снимок + смена WorkerIndex (Worker↔Worker одного процесса); без dual-home.
-/// Команды очереди в том же процессе переносятся по ссылке после serialize metadata.
+/// Empty-маркер — из стратегии Register (не <c>new</c> в Execute).
 /// </summary>
-public sealed class MigrateGameCommand(string gameId, int targetWorkerIndex, GameServer server) : ICommand
+public sealed class MigrateGameCommand(
+    string gameId,
+    int targetWorkerIndex,
+    GameServer server,
+    ICommand emptyMarker) : ICommand
 {
     public void Execute()
     {
         ArgumentException.ThrowIfNullOrEmpty(gameId);
         ArgumentNullException.ThrowIfNull(server);
+        ArgumentNullException.ThrowIfNull(emptyMarker);
         ArgumentOutOfRangeException.ThrowIfNegative(targetWorkerIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(targetWorkerIndex, server.Pool.WorkerCount);
 
         var placement = server.Catalog.GetRequired(gameId);
         ArgumentOutOfRangeException.ThrowIfEqual(placement.WorkerIndex, targetWorkerIndex);
 
-        var snapshotJson = placement.Game.ToSnapshot(placement.Scheduler).ToJson();
-        _ = GameSnapshot.FromJson(snapshotJson); // проверка JSON round-trip (Praktika)
+        var snapshotJson = JsonSerializationFacade.SerializeGameSnapshot(
+            placement.Game.ToSnapshot(placement.Scheduler));
+        _ = JsonSerializationFacade.DeserializeGameSnapshot(snapshotJson);
 
         var drained = placement.Game.Drain();
-        placement.WorkerIndex = targetWorkerIndex; // атомарно относительно каталога: один индекс
+        placement.WorkerIndex = targetWorkerIndex;
 
         drained.ToList().ForEach(placement.Game.Receive);
 
-        _ = server.Pool.TrySend(targetWorkerIndex, new EmptyCommand())
-            ? true
-            : throw new InvalidOperationException(
-                $"Cannot enqueue migrate marker on worker {targetWorkerIndex}.");
+        ArgumentOutOfRangeException.ThrowIfEqual(
+            server.Pool.TrySend(targetWorkerIndex, emptyMarker),
+            false);
     }
 }

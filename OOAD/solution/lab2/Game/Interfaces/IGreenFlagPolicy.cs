@@ -9,4 +9,9 @@ namespace Game.Interfaces;
 public interface IGreenFlagPolicy
 {
     bool Allows(ICommand command);
+
+    /// <summary>
+    /// Полиморфный выбор шага без <c>if</c> в кванте: admitted или denied.
+    /// </summary>
+    ICommand WhenPeeked(ICommand next, ICommand whenAdmitted, ICommand whenDenied);
 }

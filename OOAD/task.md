@@ -25,6 +25,7 @@
 - [ ] `Register` — фабрика: **каждый** Resolve → новый экземпляр; владелец — вызывающий код
 - [ ] `RegisterOwned` — тоже новый экземпляр на Resolve, но область освобождает все созданные `IDisposable` при закрытии; ошибки → `AggregateException`
 - [ ] **Singleton запрещён** (требование преподавателя), в т.ч. «один экземпляр на регистрацию/scope»
+- [ ] **Компоновщик (Composite) запрещён** (решение 07.12); `MacroCommand` разрешён — не путать
 - [ ] `Activate()` — синхронная аренда: только `using`, не между потоками, без `await` внутри; закрытие LIFO
 - [ ] Одновременная активация одной области на разных потоках — отклонять; после закрытия аренды — можно на другом потоке
 - [ ] `ScopedCommand` — восстанавливает предыдущий scope даже после исключения
@@ -61,12 +62,21 @@
 Решения 28.11: Soft/Hard+JSON; HTTP→ICommand (ADR сами); hashing; квант=добить.  
 Игровые: Macro+Send. Инфра: SoftStop (пул = migrate всех A→B), HardStop (весь пул), Quantum, Empty, CreateGame (JSON→hash→Worker). Права → ЛР 3. Start/Stop/Angle → PR 3.
 
-Чек-лист (детали — «Карта PR 2»):
+Чек-лист (детали — «Карта PR 2»): код реализован 28.11; перед сдачей — `/check-lab OOAD 2+ solution`.
 
-- [ ] Actor; Game queue+scope; квант; Scheduler (зелёный флаг)
-- [ ] Consistent hashing; SoftStop/HardStop; JSON; Endpoint HTTP→ICommand
-- [ ] Macro+Send; инфра Soft/Hard/Quantum
-- [ ] CODE_STYLE; без auth/shoot/collision/Start/Stop/Angle
+---
+
+## ЛР 2 — PR 3: Angle / Rotate / Start / Stop
+
+Спека (канон): `ProductSpecification/stories/03-rotate-start-stop/` (`interview.md`, `03_RotateStartStop.md`, Notes).  
+Карта всех историй: `ProductSpecification/stories.md`.
+
+Краткий чек-лист:
+
+- [ ] `Angle` (знаменатель 8, +, Equals/`==`/`!=`, hash, Cos/Sin без явного cast)
+- [ ] `IRotatingObject` + `RotateCommand` + IoC `Commands.Rotate` (адаптер из `.txt`)
+- [ ] `ICommandInjectable` + Start (`Actions.Start`) / Stop (`Actions.Stop` → Empty)
+- [ ] CODE_STYLE; без auth/shoot/collision
 
 ---
 
@@ -79,10 +89,23 @@
 3. `ICommand` (если ещё нет в Common — у нас уже есть в Common)
 4. `Vector`, `MoveCommand`, IoC `Commands.Move`, `Angle` — см. issues
 
-## ЛР 3–4 (ориентир по веткам brndmgd/OOAnD)
+## ЛР 3 — игра, авторизация, стрельба (карта по веткам, 06.12)
 
-- ЛР 3: repository, authorization, torpedo, shoot, Game/scheduler
-- ЛР 4: collision
+Канона текста преподавателя **нет**. Карта: `progress.md` → «Карта ЛР 3» (режим ориентир по веткам — явное разрешение студента).
+
+Краткий чек-лист (детали — в карте `progress.md`; ASK закрыты 07.12):
+
+- [ ] Папка: `solution/lab2/`
+- [ ] `IGameObjectRepository` в GameScope (`lab3/01`); Create → Add(repo)
+- [ ] `IAuthorizer` / TreeAuthorizer — права **в игре** на Shoot+Move+Rotate (`lab3/02`); не путать с логином
+- [ ] Логин/токен (спека 04) — **MUST** в сдаче; отдельные типы Login/Token*, **не** `IAuthorizer`; транспорт за Facade; opaque token без TTL/OpenAPI
+- [ ] Torpedo + фабрика (`lab3/03`); Shoot = Macro CheckAmmo→Create→Start (`lab3/04`); ammo-числа — фикстуры (техдолг)
+- [ ] Не копировать Game/квант из `lab3/05` (PR 2 уже сдан)
+- [ ] Вне: collision (ЛР 4), лобби/рейтинг/реплей, pipeline «пустой объект», duplex
+
+## ЛР 4 — коллизии (ориентир)
+
+- Ветка `lab4/collision`; спека 09
 
 ## Открыто
 

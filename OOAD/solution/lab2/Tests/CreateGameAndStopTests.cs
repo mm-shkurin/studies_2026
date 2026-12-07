@@ -15,7 +15,7 @@ public class CreateGameAndStopTests
         server.Start();
 
         var json = """{ "GameId": "alpha", "Quantum": 50 }""";
-        new CreateGameCommand(json, server).Execute();
+        ResolveCreate(server, json).Execute();
 
         var placement = server.Catalog.GetRequired("alpha");
         Assert.Equal(server.ResolveWorkerIndex("alpha"), placement.WorkerIndex);
@@ -30,7 +30,7 @@ public class CreateGameAndStopTests
         using var server = new GameServer(options);
         server.Start();
 
-        new CreateGameCommand("""{ "GameId": "m1", "Quantum": 10 }""", server).Execute();
+        ResolveCreate(server, """{ "GameId": "m1", "Quantum": 10 }""").Execute();
         var placement = server.Catalog.GetRequired("m1");
         var from = placement.WorkerIndex;
         var to = (from + 1) % 3;
@@ -38,7 +38,7 @@ public class CreateGameAndStopTests
         var marker = new EmptyCommand();
         placement.Game.Receive(marker);
 
-        new MigrateGameCommand("m1", to, server).Execute();
+        ResolveMigrate(server, "m1", to).Execute();
 
         Assert.Equal(to, placement.WorkerIndex);
         Assert.Equal(1, placement.Game.PendingCount);
@@ -53,10 +53,11 @@ public class CreateGameAndStopTests
         using var server = new GameServer(options);
         server.Start();
 
-        new CreateGameCommand("""{ "GameId": "s1", "Quantum": 10 }""", server).Execute();
-        new CreateGameCommand("""{ "GameId": "s2", "Quantum": 10 }""", server).Execute();
+        ResolveCreate(server, """{ "GameId": "s1", "Quantum": 10 }""").Execute();
+        ResolveCreate(server, """{ "GameId": "s2", "Quantum": 10 }""").Execute();
 
-        new SoftStopCommand(server, TimeSpan.FromSeconds(2)).Execute();
+        using (server.Scope.Activate())
+            Ioc.Resolve<ICommand>("Commands.SoftStop", TimeSpan.FromSeconds(2)).Execute();
 
         Assert.False(server.IsAccepting);
         Assert.False(server.Pool.IsHardKilled);
@@ -71,11 +72,23 @@ public class CreateGameAndStopTests
         using var server = new GameServer(options);
         server.Start();
 
-        new CreateGameCommand("""{ "GameId": "h1", "Quantum": 10 }""", server).Execute();
+        ResolveCreate(server, """{ "GameId": "h1", "Quantum": 10 }""").Execute();
         new HardStopCommand(server).Execute();
 
         Assert.True(server.Pool.IsHardKilled);
         Assert.Equal(0, server.Catalog.Count);
         Assert.False(server.IsAccepting);
+    }
+
+    private static ICommand ResolveCreate(GameServer server, string json)
+    {
+        using (server.Scope.Activate())
+            return Ioc.Resolve<ICommand>("Commands.CreateGame", json);
+    }
+
+    private static ICommand ResolveMigrate(GameServer server, string gameId, int target)
+    {
+        using (server.Scope.Activate())
+            return Ioc.Resolve<ICommand>("Commands.Migrate", gameId, target);
     }
 }

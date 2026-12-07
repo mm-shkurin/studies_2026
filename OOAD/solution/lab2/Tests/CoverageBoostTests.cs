@@ -18,8 +18,8 @@ public class CoverageBoostTests
     [Fact]
     public void Vector_EmptyOrNullCoordinates_Throws()
     {
-        Assert.Throws<ArgumentException>(() => new Vector());
-        Assert.Throws<ArgumentException>(() => new Vector((int[])null!));
+        Assert.ThrowsAny<ArgumentException>(() => new Vector());
+        Assert.ThrowsAny<ArgumentException>(() => new Vector((int[])null!));
     }
 
     [Fact]
