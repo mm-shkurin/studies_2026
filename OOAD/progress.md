@@ -1,12 +1,12 @@
 # Прогресс — Объектно-ориентированный анализ и проектирование
 
-Обновлено: 2026-12-07 08:41
+Обновлено: 2026-12-07 08:42
 
 ## Handoff (новая сессия)
 
 Читать первым после `README.md`. Не переспрашивать ASK — закрыты 07.12 (блок «Решения»).
 
-1. **Сейчас:** ЛР 3, вердикт plan **`начинать`**. Код ещё не начат.
+1. **Сейчас:** ЛР 3, вердикт plan **`начинать`** (повтор `/start-lab` 07.12 08:42). Код ещё не начат.
 2. **Сделать:** `IGameObjectRepository` (+ объект с id, Add/Get) в **`OOAD/solution/lab2/`**, тесты; порядок дальше: auth → torpedo → shoot Macro → login 04.
 3. **Канон:** «Карта ЛР 3» ниже + `materials/notes/CODE_STYLE.md` + `ПЗ_требования_преподавателя.md`. Адаптеры только `.txt`. Не `IMovable`. Логин ≠ `IAuthorizer`.
 4. **База:** PR1 готова, PR2 сдана, PR3 код есть / check-lab solution нет (параллель, не блокер). Аудит P0/P1 FIXED; P2 duplex — долг, не ЛР 3.
@@ -31,7 +31,7 @@
 
 ## Следующий шаг
 
-Реализовать `IGameObjectRepository` (+ тесты) в `OOAD/solution/lab2/`. Параллельно по желанию: `/check-lab OOAD 2++ solution` (PR 3).
+Реализовать `IGameObjectRepository` (+ объект с id, Add/Get, тесты) в `OOAD/solution/lab2/`. Параллельно по желанию: `/check-lab OOAD 2++ solution` (PR 3).
 
 ## Решения
 
@@ -123,7 +123,7 @@ UI-мокап: `ProductSpecification/ui/mockups/index.html`.
 
 ### MUST (ориентир)
 
-Порядок реализации как у веток: **repo → auth → torpedo → shoot → тонкая склейка**.
+Порядок реализации как у веток: **repo → auth → torpedo → shoot → тонкая склейка → login 04**.
 
 - [ ] **База:** PR 1 + PR 2 **сданы**. **PR 3** код в `solution/lab2/`, `/check-lab … solution` ещё нет — **параллель** (разрешено 07.12); не считать PR 3 сданной. Soft/Hard/Endpoint/hashing **не** переписывать
 - [ ] **Папка:** всё в `solution/lab2/` — решение 07.12
@@ -180,6 +180,7 @@ UI-мокап: `ProductSpecification/ui/mockups/index.html`.
 - [ ] Shoot success: ракета + direction/velocity (фикстуры/техдолг); движение в очереди игры — 07
 - [ ] Адаптер `IShooter` / FQN из `.txt` — LR2_PR1
 - [ ] Login 04: fail→нет токена; success→opaque string; не `IAuthorizer`; Facade на HTTP — спека 04; CODE_STYLE
+- [ ] Login 04: повторный вход с неверными данными — в сдаче (default yes) — спека 04 AC; открытый вопрос
 - [ ] Resolve Shoot/Torpedo/Repo/Authorizer/login*; Shoot* из game scope; Move/Rotate — parent
 - [ ] Нет collision/лобби/SoftHard-переписывания / `IMovable` / DSL пустого объекта / TTL токена
 - [ ] `dotnet test` OK; line coverage > 90%
@@ -212,6 +213,18 @@ MED закрыты правкой карты/task после вердикта:
 Открыто (не блокер старта):
 - [ ] Нужен ли канон path/body login до кода, или минимальный при реализации?
 - [ ] AC «повторный вход с неверными данными» — подтвердить в сдаче (по умолчанию да, как спека 04)
+
+## Проверка ЛР 3 (plan, 2026-12-07 #2, /start-lab)
+
+Вердикт: **начинать**. HIGH=0.  
+Проверены прошлые MED — держатся в `task.md`/карте.  
+Новые MED (не блокер):
+- [ ] AC «повторный вход» — добавить в чек-лист/тест при коде (в AC карты уже дописано)
+- [ ] path/body login HTTP — минимальный контракт при реализации или ответ студента
+
+LOW закрыты текстом карты:
+- [x] Порядок MUST: «→ login 04»
+- [x] Проверка прошлых MED (не дефекты)
 
 ## Карта PR 2
 

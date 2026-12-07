@@ -440,3 +440,14 @@ ew только в IoC-стратегиях; обход Macro через ToList(
 - Сделано: блок `Handoff (новая сессия)` в начале `progress.md`; таблица ЛР 3 → папка lab2; README Панель; подготовка коммита OOAD (аудит P0/P1 + ASK + plan начинать).
 - Результат: холодный старт: прочитать README → OOAD/progress Handoff → Карта ЛР 3; первый код — repository.
 - Дальше: в новой сессии — `IGameObjectRepository` в lab2. Коммит — вместе с handoff.
+
+## 2026-12-07 08:42 — ЛР 3: карта (подтверждение /start-lab)
+- Сделано: /start-lab OOAD 3; сверка 	ask.md, progress.md, materials/INDEX.md, notes (Praktika, ПЗ_требования, repos_overview lab3/*), спеки 04/07/08. Канона преподавателя по-прежнему нет — режим «карта по веткам». Мелкая правка карты: порядок MUST «→ login 04»; AC «повторный вход» в чек-лист.
+- Результат: карта подтверждена; код ЛР 3 ещё не начат; статус `в работе`.
+- Решения: не переписывать карту с нуля; ASK закрыты 07.12; login 04 = MUST; папка solution/lab2/.
+- Дальше: /check-lab OOAD 3 plan (в том же ходе).
+
+## 2026-12-07 08:42 — ЛР 3: проверка скептиком (plan #2)
+- Сделано: /check-lab OOAD 3 plan после /start-lab; блок «Проверка ЛР 3 (plan, 2026-12-07 #2)» в progress.md.
+- Результат: вердикт **начинать**; HIGH=0; MED=2 (path/body login; AC повторный вход) — не блокеры; LOW порядок login закрыт.
+- Дальше: код — IGameObjectRepository в solution/lab2/.
