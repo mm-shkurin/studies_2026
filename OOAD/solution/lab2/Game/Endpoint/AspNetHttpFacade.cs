@@ -35,4 +35,9 @@ public static class AspNetHttpFacade
     }
 
     public static IResult Accepted() => Results.Accepted();
+
+    public static IResult JsonOk(string json) =>
+        Results.Content(json, "application/json", statusCode: StatusCodes.Status200OK);
+
+    public static IResult Unauthorized() => Results.Unauthorized();
 }

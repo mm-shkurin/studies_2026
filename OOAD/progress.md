@@ -1,19 +1,19 @@
 # Прогресс — Объектно-ориентированный анализ и проектирование
 
-Обновлено: 2026-12-07 08:42
+Обновлено: 2026-12-07 09:28
 
 ## Handoff (новая сессия)
 
 Читать первым после `README.md`. Не переспрашивать ASK — закрыты 07.12 (блок «Решения»).
 
-1. **Сейчас:** ЛР 3, вердикт plan **`начинать`** (повтор `/start-lab` 07.12 08:42). Код ещё не начат.
-2. **Сделать:** `IGameObjectRepository` (+ объект с id, Add/Get) в **`OOAD/solution/lab2/`**, тесты; порядок дальше: auth → torpedo → shoot Macro → login 04.
-3. **Канон:** «Карта ЛР 3» ниже + `materials/notes/CODE_STYLE.md` + `ПЗ_требования_преподавателя.md`. Адаптеры только `.txt`. Не `IMovable`. Логин ≠ `IAuthorizer`.
-4. **База:** PR1 готова, PR2 сдана, PR3 код есть / check-lab solution нет (параллель, не блокер). Аудит P0/P1 FIXED; P2 duplex — долг, не ЛР 3.
-5. **Проверка:** `dotnet test OOAD/solution/lab2/Lab2.sln` (net10 + Common net8).
-6. **Не делать:** collision, duplex, 2PC, DSL пустого объекта, чужие Clean-папки, Singleton/Composite.
+1. **Сейчас:** ЛР 3 **готова** (скептик solution **сдавать** 07.12).
+2. **Сделать:** студент — issue → ветка → PR во внешний репо курса + CI coverage > 90%; при переносе сверить TFM (локально net10 / CI курса 7.x).
+3. **Канон:** «Карта ЛР 3» + `CODE_STYLE.md` + ADR-0006. На защите: Move ракеты без Auth; login ≠ Authorizer; фикстуры ammo; 2PC вне scope.
+4. **База:** PR1 готова, PR2 сдана, PR3 код есть / check-lab solution нет (параллель). P2 duplex — долг.
+5. **Проверка:** 140/140; line **95.96%** / branch 87.9%.
+6. **Не делать:** collision, duplex-MUST, 2PC, DSL пустого объекта, Singleton/Composite.
 
-Фраза студенту для старта: «продолжай ЛР 3 с repo в lab2».
+Фраза студенту: «ЛР 3 готова — сдавай PR во внешний репо».
 
 ## Работы
 
@@ -22,16 +22,16 @@
 | 2 | PR 1: инфраструктура (GameScope, Register/RegisterOwned, WorkerPool, gen из .txt) + Vector/Move | готова | | | `solution/lab2/` |
 | 2+ | PR 2: Game, Scheduler, квант, Endpoint, Soft/Hard, hashing | сдана | | | `solution/lab2/` (продолжение); студент: PR 2 сдан (06.12) |
 | 2++ | PR 3: Angle, Rotate, Start/Stop (долгая операция) | в работе | | | код в `solution/lab2/`; спека `ProductSpecification/stories/03-rotate-start-stop/`; нет `/check-lab … solution` |
-| 3 | Игра, авторизация, стрельба (+ login 04) | в работе | | | **`solution/lab2/`**; спеки 04/07/08; plan `начинать` 07.12 |
+| 3 | Игра, авторизация, стрельба (+ login 04) | готова | | | **`solution/lab2/`**; solution `сдавать` 07.12; руки: внешний PR |
 | 4 | Коллизии (ориентир) | — | | | backlog 09 |
 
 ## Текущий фокус
 
-ЛР 3: plan **начинать** (07.12). Первый код — repository в `solution/lab2/`.
+ЛР 3 готова (`сдавать`). Осталось сдать PR во внешний репо.
 
 ## Следующий шаг
 
-Реализовать `IGameObjectRepository` (+ объект с id, Add/Get, тесты) в `OOAD/solution/lab2/`. Параллельно по желанию: `/check-lab OOAD 2++ solution` (PR 3).
+Студент: issue → ветка → PR во внешний репо курса + CI > 90%; при переносе — TFM под CI.
 
 ## Решения
 
@@ -74,15 +74,22 @@
   6. **Create → Add(repo)** обязателен.
   7. Код ЛР 3 **можно до** `/check-lab OOAD 2++ solution` по PR 3.
   8. Pipeline «пустой объект → тип → на поле» — **вне scope** ЛР 3.
+- **Repo без IoC-singleton (07.12):** `GameObjectRepository` владеет вызывающий код (позже — поле/подготовка GameScope); `RegisterIoCDependencyGameRepository(repo)` регистрирует только фабрики `Game.Registry.Add|Get|Remove` (новые команды на Resolve). Не `Register("Game.Repository", _ => same)`. Ориентир ключей — brndmgd lab3/01.
+- **Auth (07.12):** `TreeAuthorizer` — плоский `HashSet` ключей user/object/action (семантика дерева brndmgd, без if — CODE_STYLE); `AuthorizedCommand` выбирает ветку индексом `[denied, allowed][CheckPermission]`; deny → `EmptyCommand`. IoC: `Game.Authorizer.Grant|Revoke|Check`, `Commands.Authorized`; caller-owned как repo. Действия: `GamePermissions.Move|Rotate|Shoot`.
+- **Torpedo (07.12):** `Torpedo` : `IGameObject`+`IMovingObject`+`IRotatingObject` (не IMovable); `IShooter` : Moving+Rotating+Ammo; `TorpedoFactory`+`IdGenerator`; IoC `Generators.Id` / `Game.Torpedo.Factory`; `TorpedoFixtures.DefaultInitialVelocity=(6,7)`, `AmmoCost=1` — техдолг brndmgd.
+- **Shoot Macro (07.12):** `CheckAmmoCommand` → `CreateTorpedoCommand`(+Add) → `StartTorpedoMoveCommand`; `ShootCommand` гоняет Macro через IoC; снаружи `AuthorizedCommand`; Register `Commands.Shoot`; `.txt` адаптер `IShooter` через `AutoRegistrar.EnsureAdapter` (свойства с базовых интерфейсов).
+- **Login 04 (07.12):** `LoginCommand` / `IUserDirectory` / `LoginSession` / `OpaqueTokenIssuer`; fail→Empty (сессию не трогает); success→opaque Guid N; HTTP `POST /login` ADR-0006 за Facade; не `IAuthorizer`.
+- **Склейка (07.12):** `RegisterIoCDependencyLab3Parent` (AutoRegistrar+Move/Rotate+Login) + `RegisterIoCDependencyGameMatch` (repo/auth/torpedo/shoot+Macro/Send/Start/Move-IMovingObject); без Game/квант.
 
 ## Открытые вопросы
 
 - **Аудит:** P0/P1 **FIXED** (07.12); остался P2 duplex/step-id — `materials/notes/AUDIT_запреты_и_дыры.md`.
 - **Proxy (пара 07.12):** нужен конспект/скрин с пары → `/add-material` или выжимка в notes; сверить с MigrateGame / GameProxy из ПЗ 3.
 - **Техдолг ЛР 3:** числа ammo/расход/скорость — фикстуры brndmgd (временное); при появлении канона преподавателя — заменить и отметить в log.
-- **ЛР 3 / 04:** AC fail/success + opaque token зафиксированы в Карте; path/body HTTP — при коде минимально (спросить, если нужен канон до кода). Повторный вход с неверными данными (AC 04) — в сдачу по умолчанию как в спеке 04.
+- **ЛР 3 / 04:** path/body = ADR-0006 (`POST /login`, userId/secret); повторный неверный вход не сбрасывает сессию — закрыто кодом 07.12.
 - Долг архитектуры (ПЗ 3): duplex endpoint (WebSocket и т.п.) vs текущий HTTP `POST /commands` — когда поднимать?
 - Когда появятся net7 Common — TFM net7.0.
+- **ЛР 3 solution:** перед внешним PR — net7+Common net7 или оставить net10 и подстроить при переносе?
 - Сроки / баллы / методика рейтинга?
 - PR 2: студент сказал «сдан» (06.12) — нужен ли тег `ooad-lab2+-submitted` / merge в `main` здесь?
 
@@ -125,26 +132,26 @@ UI-мокап: `ProductSpecification/ui/mockups/index.html`.
 
 Порядок реализации как у веток: **repo → auth → torpedo → shoot → тонкая склейка → login 04**.
 
-- [ ] **База:** PR 1 + PR 2 **сданы**. **PR 3** код в `solution/lab2/`, `/check-lab … solution` ещё нет — **параллель** (разрешено 07.12); не считать PR 3 сданной. Soft/Hard/Endpoint/hashing **не** переписывать
+- [x] **База:** PR 1 + PR 2 **сданы**. **PR 3** код есть, check-lab solution нет — параллель ок; Soft/Hard не переписывали
 - [ ] **Папка:** всё в `solution/lab2/` — решение 07.12
-- [ ] **Логин/токен (04):** MUST; типы Login/Token* (**запрет** имени `IAuthorizer` для входа); fail→нет токена; success→opaque string + «авторизован»; TTL/JWT claims/OpenAPI — вне; HTTP за **Facade** (как Endpoint) — решение 07.12; спека 04 AC; CODE_STYLE
-- [ ] **`IGameObjectRepository` (+ объект с id):** Add/Get в GameScope — ветка `lab3/01`; спека 08
-- [ ] **Create → Add(repo):** **Add внутри Create** (не отдельный шаг Macro) — решение агента по MED скептика 07.12
-- [ ] **Права в игре:** `IAuthorizer` / `TreeAuthorizer` только для матча, не singleton — Praktika; lab3/02
-- [ ] **Чувствительные:** Shoot + Move + Rotate — Auth-обёртка **до Execute** каждой; для Shoot — обёртка **вокруг Macro** (до CheckAmmo); Move/Rotate — свои обёртки, без ammo — решение агента MED 07.12; спека 08
-- [ ] **Authorizer → Shoot:** без прав нет эффекта выстрела; с правами — Macro как успех; отдельно от ammo — спека 08
-- [ ] **Torpedo + фабрика:** `Torpedo` / `ITorpedoFactory` + Register — lab3/03; спека 07
-- [ ] **Shoot = Macro:** CheckAmmo → Create(→Add) → Start через IoC — решение 07.12; ПЗ 1
-- [ ] **Адаптер / FQN-фабрика Shoot:** `IShooter` + команда руками; адаптер/фабрика — **только** `.txt` — LR2_PR1
-- [ ] **Политика боеприпасов до Create:** отдельная команда; числа — **фикстуры brndmgd (техдолг)** — спека 07
-- [ ] **Успех выстрела:** ракета создана; direction/velocity из фикстур (техдолг) — спека 07
-- [ ] **Движение ракеты:** очередь игры (`Move` / `Actions.Start`); порт `IMovingObject` — спека 07
-- [ ] **Scopes (ПЗ 4):** repo/Authorizer/Torpedo/Shoot в GameScope; Move/Rotate — родительский scope (не дублировать в child без нужды)
-- [ ] **Регистрация IoC:** repo / Authorizer / Torpedo / Shoot / login*
-- [ ] **Склейка `lab3/05`:** только регистрации в GameScope; **не** копировать Game/квант
-- [ ] **CODE_STYLE**; Singleton/Composite запрещены; MacroCommand ок; **новый Proxy в ЛР 3 не MUST** (опора на `ICommandReceiver`/migrate из PR1/2)
-- [ ] **Тесты** repo, Authorizer (deny/allow Shoot+Move+Rotate), Torpedo, Shoot Macro fail/success, движение, login fail/success (opaque); Resolve Shoot* из game scope
-- [ ] **`dotnet test` зелёный**; coverage line **> 90%**
+- [x] **Логин/токен (04):** `LoginCommand`+session/directory/issuer; fail→нет токена; success→opaque; не `IAuthorizer`; HTTP Facade ADR-0006 — 07.12
+- [x] **`IGameObjectRepository` (+ объект с id):** Add/Get/Remove + `GameObject`/`IGameObject`; IoC `Game.Registry.*` в GameScope — ветка `lab3/01`; спека 08; 07.12
+- [x] **Create → Add(repo):** **Add внутри CreateTorpedoCommand** — MED 07.12; код 07.12
+- [x] **Права в игре:** `IAuthorizer` / `TreeAuthorizer` только для матча, caller-owned — Praktika; lab3/02; 07.12
+- [x] **Чувствительные:** Shoot + Move + Rotate — `AuthorizedCommand`; Shoot — обёртка вокруг Macro — MED 07.12; спека 08
+- [x] **Authorizer → Shoot:** без прав нет эффекта Macro; с правами — успех; отдельно от ammo — спека 08
+- [x] **Torpedo + фабрика:** `Torpedo` / `ITorpedoFactory` + Register — lab3/03; спека 07; 07.12
+- [x] **Shoot = Macro:** CheckAmmo → Create(→Add) → Start через IoC — решение 07.12; ПЗ 1
+- [x] **Адаптер / FQN-фабрика Shoot:** `IShooter` + `ShootCommand` руками; адаптер `.txt` через EnsureAdapter — LR2_PR1
+- [x] **Политика боеприпасов до Create:** `CheckAmmoCommand`; `AmmoCost` фикстура — спека 07
+- [x] **Успех выстрела:** ракета создана + Add; velocity из аргумента/фикстур — спека 07
+- [x] **Движение ракеты:** `StartTorpedoMoveCommand` → Actions.Start → Commands.Move — спека 07
+- [x] **Scopes (ПЗ 4):** repo/Authorizer/Torpedo/Shoot в GameScope; Move/Rotate (+Login) — parent — 07.12
+- [x] **Регистрация IoC:** repo / Authorizer / Torpedo / Shoot / login* — склейка 07.12
+- [x] **Склейка `lab3/05`:** `RegisterIoCDependencyGameMatch` + Parent; **не** копировать Game/квант — 07.12
+- [x] **CODE_STYLE**; Singleton/Composite запрещены; MacroCommand ок; **новый Proxy в ЛР 3 не MUST**
+- [x] **Тесты** repo, Authorizer, Torpedo, Shoot, login, склейка Resolve; 140 OK
+- [x] **`dotnet test` зелёный**; coverage line **96%** (> 90%)
 
 ### ASK (закрыты 07.12)
 
@@ -172,21 +179,21 @@ UI-мокап: `ProductSpecification/ui/mockups/index.html`.
 
 ### Критерии приёмки (ориентир)
 
-- [ ] Repo: Add → Get по id в том же GameScope — 08 / lab3/01
-- [ ] Create делает Add(repo) — MED 07.12
-- [ ] Authorizer: deny на Shoot/Move/Rotate → без эффекта; allow → эффект; Shoot — Auth вокруг Macro — 08; MED 07.12
-- [ ] Authorizer→Shoot: без прав нет выстрела; с правами — успех Macro (отдельно от ammo) — 08
-- [ ] Shoot = Macro; fail ammo → Create/Add не вызван — 07; решение 07.12
-- [ ] Shoot success: ракета + direction/velocity (фикстуры/техдолг); движение в очереди игры — 07
-- [ ] Адаптер `IShooter` / FQN из `.txt` — LR2_PR1
-- [ ] Login 04: fail→нет токена; success→opaque string; не `IAuthorizer`; Facade на HTTP — спека 04; CODE_STYLE
-- [ ] Login 04: повторный вход с неверными данными — в сдаче (default yes) — спека 04 AC; открытый вопрос
-- [ ] Resolve Shoot/Torpedo/Repo/Authorizer/login*; Shoot* из game scope; Move/Rotate — parent
-- [ ] Нет collision/лобби/SoftHard-переписывания / `IMovable` / DSL пустого объекта / TTL токена
-- [ ] `dotnet test` OK; line coverage > 90%
+- [x] Repo: Add → Get по id в том же GameScope — 08 / lab3/01; тесты 07.12
+- [x] Create делает Add(repo) — CreateTorpedoCommand; 07.12
+- [x] Authorizer: deny на Shoot/Move/Rotate → без эффекта; allow → эффект; Shoot — Auth вокруг Macro — 08
+- [x] Authorizer→Shoot: без прав нет выстрела; с правами — успех Macro (отдельно от ammo) — 08
+- [x] Shoot = Macro; fail ammo → Create/Add не вызван — 07
+- [x] Shoot success: ракета + velocity; Start→Move (receiver) — 07
+- [x] Адаптер `IShooter` из `.txt` (EnsureAdapter) — LR2_PR1
+- [x] Login 04: fail→нет токена; success→opaque string; не `IAuthorizer`; Facade HTTP — спека 04; ADR-0006
+- [x] Login 04: повторный вход с неверными данными не сбрасывает сессию — спека 04; тесты 07.12
+- [x] Resolve Shoot/Torpedo/Repo/Authorizer/login*; Shoot* из game scope; Move/Rotate — parent — тесты склейки 07.12
+- [x] Нет collision/лобби/SoftHard-переписывания / `IMovable` / DSL пустого объекта / TTL токена
+- [x] `dotnet test` OK; line coverage 96% > 90%
 
 Делает студент руками:
-- [ ] После зелёных тестов: issue → ветка → PR во **внешний** репо курса + CI coverage > 90% (как ЛР 2) — INDEX
+- [ ] issue → ветка → PR во **внешний** репо курса + CI coverage > 90% (как ЛР 2) — INDEX; TFM под CI при переносе
 
 Отчёт: нет (сдача через GitHub issue → PR → CI, как ЛР 2).
 
@@ -211,20 +218,32 @@ MED закрыты правкой карты/task после вердикта:
 - [x] Proxy в ЛР 3 не MUST; scopes ПЗ 4 в MUST/AC
 
 Открыто (не блокер старта):
-- [ ] Нужен ли канон path/body login до кода, или минимальный при реализации?
-- [ ] AC «повторный вход с неверными данными» — подтвердить в сдаче (по умолчанию да, как спека 04)
+- [x] path/body login — минимальный ADR-0006 при реализации
+- [x] AC «повторный вход» — в сдаче (тесты 07.12)
 
 ## Проверка ЛР 3 (plan, 2026-12-07 #2, /start-lab)
 
 Вердикт: **начинать**. HIGH=0.  
 Проверены прошлые MED — держатся в `task.md`/карте.  
 Новые MED (не блокер):
-- [ ] AC «повторный вход» — добавить в чек-лист/тест при коде (в AC карты уже дописано)
-- [ ] path/body login HTTP — минимальный контракт при реализации или ответ студента
+- [x] AC «повторный вход» — в чек-лист/тестах
+- [x] path/body login HTTP — ADR-0006
 
 LOW закрыты текстом карты:
 - [x] Порядок MUST: «→ login 04»
 - [x] Проверка прошлых MED (не дефекты)
+
+## Проверка ЛР 3 (solution, 2026-12-07)
+
+Вердикт: **сдавать**. HIGH=0.  
+Acceptance: заявленные AC `met`; руки issue→PR — `unmet` (ожидаемо).  
+MED (не блокер сдачи кода):
+- [ ] Move/Rotate IoC без обязательного Auth (Shoot — с Auth); на защите объяснить / контракт Authorized
+- [ ] Login token не связан с TreeAuthorizer / POST /commands (login ≠ Authorizer — осознанно)
+
+LOW: property-bag тест IShooter; ammo до Create без 2PC; TFM net10 vs CI 7.x.
+
+`questions_to_user`: целевой CI — net7 или net10 при переносе?
 
 ## Карта PR 2
 

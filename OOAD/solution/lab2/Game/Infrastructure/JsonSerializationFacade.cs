@@ -13,6 +13,11 @@ public static class JsonSerializationFacade
         PropertyNameCaseInsensitive = true
     };
 
+    private static readonly JsonSerializerOptions CamelCaseWrite = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
+
     public static GameSpec DeserializeGameSpec(string json)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(json);
@@ -59,5 +64,32 @@ public static class JsonSerializationFacade
     {
         ArgumentNullException.ThrowIfNull(options);
         return JsonSerializer.Serialize(options);
+    }
+
+    public static LoginRequest DeserializeLoginRequest(string json)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(json);
+        var request = JsonSerializer.Deserialize<LoginRequest>(json, CaseInsensitive);
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentException.ThrowIfNullOrEmpty(request.UserId);
+        ArgumentException.ThrowIfNullOrEmpty(request.Secret);
+        return request;
+    }
+
+    public static async Task<LoginRequest> DeserializeLoginRequestAsync(Stream body)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        var request = await JsonSerializer.DeserializeAsync<LoginRequest>(body, CaseInsensitive);
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentException.ThrowIfNullOrEmpty(request.UserId);
+        ArgumentException.ThrowIfNullOrEmpty(request.Secret);
+        return request;
+    }
+
+    public static string SerializeLoginTokenResponse(LoginTokenResponse response)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        ArgumentException.ThrowIfNullOrEmpty(response.Token);
+        return JsonSerializer.Serialize(response, CamelCaseWrite);
     }
 }

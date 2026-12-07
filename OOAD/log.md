@@ -451,3 +451,37 @@ ew только в IoC-стратегиях; обход Macro через ToList(
 - Сделано: /check-lab OOAD 3 plan после /start-lab; блок «Проверка ЛР 3 (plan, 2026-12-07 #2)» в progress.md.
 - Результат: вердикт **начинать**; HIGH=0; MED=2 (path/body login; AC повторный вход) — не блокеры; LOW порядок login закрыт.
 - Дальше: код — IGameObjectRepository в solution/lab2/.
+## 2026-12-07 08:50 — ЛР 3: IGameObjectRepository
+- Сделано: в solution/lab2/ — IGameObject, GameObject, IGameObjectRepository, GameObjectRepository, AddGameObjectCommand / RemoveGameObjectCommand, RegisterIoCDependencyGameRepository; тесты Tests/GameObjectRepositoryTests.cs (прямой API + GameScope Add/Get/Remove).
+- Результат: dotnet test Lab2.sln — 107/107 OK (было 101 + 6).
+- Решения: репозиторий caller-owned (не IoC-singleton / LR2_PR1); Register* ставит только фабрики Game.Registry.Add|Get|Remove; ключи как у brndmgd lab3/01; без ActionCommand — отдельные ICommand.
+- Дальше: IAuthorizer / TreeAuthorizer + обёртки Shoot+Move+Rotate.
+## 2026-12-07 08:56 — ЛР 3: IAuthorizer / TreeAuthorizer
+- Сделано: IAuthorizer, TreeAuthorizer, GamePermissions, AuthorizedCommand, GrantPermissionCommand / RevokePermissionCommand, RegisterIoCDependencyAuthorizer; тесты deny/allow для Move, Rotate и Shoot-Macro (stub) + IoC Grant/Check/Authorized в GameScope.
+- Результат: dotnet test Lab2.sln — 120/120 OK.
+- Решения: дерево прав = HashSet составных ключей (семантика brndmgd PrefixTree, без if); ветка Auth = индекс [Empty, allowed][CheckPermission]; caller-owned Authorizer как repo; действия Move/Rotate/Shoot.
+- Дальше: Torpedo + ITorpedoFactory.
+## 2026-12-07 09:00 — ЛР 3: Torpedo / ITorpedoFactory
+- Сделано: IShooter, IIdGenerator, IdGenerator, Torpedo, TorpedoFactory, ITorpedoFactory, TorpedoFixtures, RegisterIoCDependencyTorpedo; тесты Create/копия Location/IoC Factory + MoveCommand на Torpedo.
+- Результат: dotnet test Lab2.sln — 125/125 OK.
+- Решения: порты IMovingObject/IRotatingObject (не IMovable/IRotatable); скорость по умолчанию TorpedoFixtures (6,7) как техдолг; без brndmgd passthrough-адаптера с if.
+- Дальше: Shoot Macro (CheckAmmo → Create→Add → Start) + Auth вокруг Macro.
+## 2026-12-07 09:12 — ЛР 3: Shoot Macro
+- Сделано: CheckAmmoCommand, CreateTorpedoCommand (+Add), StartTorpedoMoveCommand, ShootCommand (Macro через IoC), RegisterIoCDependencyShootCommand (Auth снаружи); AutoRegistrar.EnsureAdapter + свойства с базовых интерфейсов для IShooter; тесты ammo fail/success, Auth deny/allow, IoC Shoot.
+- Результат: dotnet test Lab2.sln — 131/131 OK.
+- Решения: Auth не внутри Shoot (в отличие от brndmgd if); ammo через ThrowIfLessThan; Add внутри Create; Move/Macro/Send/Start регистрирует вызывающий до Shoot.
+- Дальше: login/token (04).
+## 2026-12-07 09:15 — ЛР 3: login/token (04)
+- Сделано: LoginCommand / VerifyCredentials / EstablishLoginSession, IUserDirectory+InMemoryUserDirectory, LoginSession, OpaqueTokenIssuer, RegisterIoCDependencyLogin; HTTP LoginEndpoint POST /login за Facade; ADR-0006; тесты fail/success/relogin + endpoint.
+- Результат: dotnet test Lab2.sln — 138/138 OK.
+- Решения: минимальный контракт ADR-0006; отказ = Empty (сессию не трогает); opaque Guid N без TTL; не IAuthorizer.
+- Дальше: склейка регистраций GameScope → /check-lab OOAD 3 solution.
+## 2026-12-07 09:26 — ЛР 3: склейка GameScope
+- Сделано: RegisterIoCDependencyLab3Parent, RegisterIoCDependencyGameMatch; тесты Resolve repo/auth/torpedo/shoot/login и parent Move после child; coverlet.
+- Результат: dotnet test 140/140 OK; line coverage **96%** / branch 87.9%.
+- Решения: parent = AutoRegistrar+Move/Rotate+Login; game = repo/auth/torpedo/shoot (+ Macro/Send/Start/Move-IMovingObject); без копирования Game/квант brndmgd lab3/05.
+- Дальше: /check-lab OOAD 3 solution.
+## 2026-12-07 09:28 — ЛР 3: проверка скептиком (solution)
+- Сделано: /check-lab OOAD 3 solution; блок «Проверка ЛР 3 (solution)» в progress; статус ЛР 3 → готова; README Панель.
+- Результат: вердикт **сдавать**; HIGH=0; MED=2 (Auth на Move/Rotate не обязателен в IoC; login≠Authorizer без связи с /commands); LOW=3; dotnet test 140/140; coverlet line 95.96%.
+- Дальше: студент — PR во внешний репо; вопрос TFM при переносе.
