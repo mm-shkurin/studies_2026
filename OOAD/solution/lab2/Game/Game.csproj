@@ -24,6 +24,11 @@
     <EmbeddedResource Include="Templates\*.txt" />
     <None Include="Templates\*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\CollisionData\*.txt" Link="CollisionData\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
+
 
 

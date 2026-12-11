@@ -25,4 +25,6 @@ public sealed class GameObjectRepository : IGameObjectRepository
         ArgumentException.ThrowIfNullOrEmpty(objectId);
         _objects.Remove(objectId);
     }
+
+    public IReadOnlyList<object> GetAll() => _objects.Values.ToList();
 }

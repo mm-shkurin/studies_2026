@@ -33,5 +33,7 @@ public sealed class RegisterIoCDependencyGameMatch(
         new RegisterIoCDependencyAuthorizer(authorizer).Execute();
         new RegisterIoCDependencyTorpedo().Execute();
         new RegisterIoCDependencyShootCommand(authorizer, repository).Execute();
+        // Collision — отдельный RegisterIoCDependencyCollision после подготовки index/checker
+        // (тесты ЛР 4 / CreateDefault), чтобы не требовать CollisionData в каждом матче ЛР 3.
     }
 }

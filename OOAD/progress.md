@@ -1,19 +1,28 @@
 # Прогресс — Объектно-ориентированный анализ и проектирование
 
-Обновлено: 2026-12-07 09:28
+Обновлено: 2026-12-11 23:01
 
 ## Handoff (новая сессия)
 
-Читать первым после `README.md`. Не переспрашивать ASK — закрыты 07.12 (блок «Решения»).
+Читать первым после `README.md`. ЛР 4 **сдана** (PR #5, 11.12).
 
-1. **Сейчас:** ЛР 3 **готова** (скептик solution **сдавать** 07.12).
-2. **Сделать:** студент — issue → ветка → PR во внешний репо курса + CI coverage > 90%; при переносе сверить TFM (локально net10 / CI курса 7.x).
-3. **Канон:** «Карта ЛР 3» + `CODE_STYLE.md` + ADR-0006. На защите: Move ракеты без Auth; login ≠ Authorizer; фикстуры ammo; 2PC вне scope.
-4. **База:** PR1 готова, PR2 сдана, PR3 код есть / check-lab solution нет (параллель). P2 duplex — долг.
-5. **Проверка:** 140/140; line **95.96%** / branch 87.9%.
-6. **Не делать:** collision, duplex-MUST, 2PC, DSL пустого объекта, Singleton/Composite.
+1. **Сейчас:** ЛР 4 **сдана** — [issue #4](https://github.com/mm-shkurin/ooand_spaceship/issues/4), [PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5), ветка `lab4/collision`.
+2. **Сделать:** дождаться зелёного CI на PR #5; при защите — `/defense OOAD 4`. Опционально MED CODE_STYLE if/ForEach.
+3. **Канон:** «Карта ЛР 4» + ASK/MED + solution **сдавать**.
+4. **База:** ЛР 3 сдана (PR #3).
+5. **Не делать:** врезка в `MoveCommand`; подмена `Commands.Move`; обязательный `Ship`; планета из `point.txt`.
 
-Фраза студенту: «ЛР 3 готова — сдавай PR во внешний репо».
+Фраза студенту: «ЛР 4 сдана — жди CI на PR #5».
+
+## Speakr digests
+
+| | |
+|---|---|
+| Handoff-файл | [materials/notes/speakr/work/HANDOFF.md](materials/notes/speakr/work/HANDOFF.md) |
+| Accepted | 25 id: 1–18, 23, 25, 28–32 (+ stubs 19→2, 20→11, 21→12, 22→13, 24→10, 27→3) |
+| Pending | нет |
+| Обновить снимок | `/digest-lectures OOAD handoff` |
+| Следующая волна | — (очередь пуста; фокус — внешний PR ЛР 4) |
 
 ## Работы
 
@@ -22,16 +31,17 @@
 | 2 | PR 1: инфраструктура (GameScope, Register/RegisterOwned, WorkerPool, gen из .txt) + Vector/Move | готова | | | `solution/lab2/` |
 | 2+ | PR 2: Game, Scheduler, квант, Endpoint, Soft/Hard, hashing | сдана | | | `solution/lab2/` (продолжение); студент: PR 2 сдан (06.12) |
 | 2++ | PR 3: Angle, Rotate, Start/Stop (долгая операция) | в работе | | | код в `solution/lab2/`; спека `ProductSpecification/stories/03-rotate-start-stop/`; нет `/check-lab … solution` |
-| 3 | Игра, авторизация, стрельба (+ login 04) | готова | | | **`solution/lab2/`**; solution `сдавать` 07.12; руки: внешний PR |
-| 4 | Коллизии (ориентир) | — | | | backlog 09 |
+| 3 | Игра, авторизация, стрельба (+ login 04) | сдана | | | **`solution/lab2/`** + внешний [PR #3](https://github.com/mm-shkurin/ooand_spaceship/pull/3) (issue [#2](https://github.com/mm-shkurin/ooand_spaceship/issues/2)) |
+| 4 | Коллизии (ориентир) | сдана | | | `solution/lab2/` + [PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5) ([issue #4](https://github.com/mm-shkurin/ooand_spaceship/issues/4)) |
 
 ## Текущий фокус
 
-ЛР 3 готова (`сдавать`). Осталось сдать PR во внешний репо.
+ЛР 4 сдана; ждём CI PR #5. Дальше — защита / долги аудита.
 
 ## Следующий шаг
 
-Студент: issue → ветка → PR во внешний репо курса + CI > 90%; при переносе — TFM под CI.
+1. Дождаться зелёного CI на [PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5).
+2. Опционально: MED CODE_STYLE if/ForEach; `/defense OOAD 4` перед защитой.
 
 ## Решения
 
@@ -41,7 +51,7 @@
 - **HardStop (Praktika буквально):** **HardStopCommand** = остановить **весь** WorkerPool/процесс с потерей всех данных игр. Отдельного «убить одну игру» в PR 2 нет (это Stop → PR 3).
 - **Create (без StartCommand):** инфра **CreateGameCommand** (или фабрика IoC): JSON → Game(scope+queue) → consistent hash → `TrySend`/`Send` на Worker. Критерий + тест обязательны.
 - **Стиль кода (28.11 + 07.12):** без `for`/`foreach`/`while` в домене → LINQ; без `if`/`switch`/`?:` в логике → команды / полиморфизм / IoC; стражи `ThrowIf*` допустимы. Канон: `materials/notes/CODE_STYLE.md`. Паттерны: Command, Adapter(ген.), IoC/Strategy, Scope, MacroCommand; сервер — Actor, Endpoint, квант; Builder/Prototype/Bridge; **Proxy** (пара 07.12). **Facade обязателен** при внешней зависимости. **Луковица ≈ гексагон:** зависимости внутрь; порты/`I*Object`; адаптеры снаружи. **Запрещены: Singleton и Компоновщик.** `MacroCommand` ≠ Composite.
-- **Proxy (07.12, лекция/пара):** паттерн в фокусе преподавателя. Уже в курсе: Worker/`ICommandReceiver` как прокси для `SendCommand` (LR2_PR1); после migrate — «на месте игры» может остаться прокси (ПЗ 3 — не блокировать чужую очередь). Детали с пары — дописать в notes, когда будут конспект/скрин.
+- **Proxy / Visitor / State (07.12, лекция/пара):** Proxy — smart_ptr + LSP. Visitor — связка компилятор↔выражения (`FormulaVisitor` → `new Sum`/`Mul`); ≈ действия `operator+`/`*`. State — автомат `Next()`, цикл до `null`. Отложенные матрицы: `Matrix`/`Sum`/`Row`/`Product`. Конспект: `materials/notes/пара_07.12_Proxy_Visitor_отложенные.md`. SpaceBattle: Worker/`ICommandReceiver`; migrate-прокси (ПЗ 3); Visitor/State — не MUST без бланка.
 - **Где код:** `OOAD/solution/` в Studies_2026; во внешний репо курса — только когда написан, прогнан и чист.
 - **Свои репо курса:** mm-shkurin/* и brndmgd/OOAnD — можно использовать и делать на их основе.
 - **TFM / Common (временно):** проекты **net10.0** (на машине только runtime 10.x) + Common DLL **net8**. Пользователь разрешил временно не net7; net10 вместо net8-TFM — чтобы `dotnet test` запускался локально. При переносе — подстроить под CI курса (7.0.x + net7 Common, когда появятся).
@@ -80,18 +90,39 @@
 - **Shoot Macro (07.12):** `CheckAmmoCommand` → `CreateTorpedoCommand`(+Add) → `StartTorpedoMoveCommand`; `ShootCommand` гоняет Macro через IoC; снаружи `AuthorizedCommand`; Register `Commands.Shoot`; `.txt` адаптер `IShooter` через `AutoRegistrar.EnsureAdapter` (свойства с базовых интерфейсов).
 - **Login 04 (07.12):** `LoginCommand` / `IUserDirectory` / `LoginSession` / `OpaqueTokenIssuer`; fail→Empty (сессию не трогает); success→opaque Guid N; HTTP `POST /login` ADR-0006 за Facade; не `IAuthorizer`.
 - **Склейка (07.12):** `RegisterIoCDependencyLab3Parent` (AutoRegistrar+Move/Rotate+Login) + `RegisterIoCDependencyGameMatch` (repo/auth/torpedo/shoot+Macro/Send/Start/Move-IMovingObject); без Game/квант.
+- **ЛР 4 режим (07.12):** явное «карта по веткам `lab4/collision`» (вариант 2); канона преподавателя нет — ни один MUST карты не выдавать за бланк.
+- **ЛР 4 ASK (11.12, студент «согласен» — Speakr 14/17 + логика пар/ПЗ + канон карты):**
+  1. **Папка:** продолжение `solution/lab2/` (как ЛР 3).
+  2. **CollisionData:** временно файлы/формат **brndmgd** `lab4/collision` + техдолг + **Python-ноутбук** в PR (id 17); имена пар `point/ship/torpedo` из ветки, не «круг-квадрат» с доски.
+  3. **После Move:** Macro `Move → UpdateSpatial → CheckCollision` — отдельные команды; **без** врезки checker в `MoveCommand`; авто-hooks в `BeginGameQuantum` **не MUST** (достаточно Macro/команд + тестов).
+  4. **Проскакивание:** **две смещённые сетки** (основной ответ пары id 14); соседи — не выбранный вариант. Размер квадранта ~2× max speed — параметр из пары.
+  5. **Типы:** `ICollidable` на существующих объектах (+ типы из `CollisionData`); **отдельный `Ship` не обязателен**.
+  6. **`point.txt`:** геометрия точки / пара примитивов — **не** планета; планета из шторминга D п.5 — вне сдачи до канона.
+- **ЛР 4 MED (11.12, студент «давай» = как рекомендуешь / ПЗ):**
+  1. **`ICollidable`:** интерфейс руками + адаптер `.txt`/AutoRegistrar (как Move); на существующих объектах — реализация порта / property-bag.
+  2. **Destroy:** только `Game.Registry.Remove` / `RemoveGameObjectCommand` — без «мёртвого» объекта в repo.
+  3. **Macro-ключ:** отдельный `Commands.MoveAndCollide` = Move→UpdateSpatial→CheckCollision; алиас `Commands.Move` **не** подменять.
+  4. **CollisionData FS:** Facade чтения файлов (CODE_STYLE).
+  5. **Геометрия vs исход:** `CollisionData`/trie = ситуации столкновения; «кто кого» — отдельные правила исхода (данные), не путать с point/ship/torpedo-файлами.
 
 ## Открытые вопросы
 
-- **Аудит:** P0/P1 **FIXED** (07.12); остался P2 duplex/step-id — `materials/notes/AUDIT_запреты_и_дыры.md`.
-- **Proxy (пара 07.12):** нужен конспект/скрин с пары → `/add-material` или выжимка в notes; сверить с MigrateGame / GameProxy из ПЗ 3.
+- **Аудит PR ↔ Speakr (11.12):** [AUDIT_PR_vs_Speakr_2026-12-11.md](materials/notes/AUDIT_PR_vs_Speakr_2026-12-11.md) — вердикт: ядро OK; §5 (A/M/J/C–F); **K MED ЛР 4 закрыты 11.12**.
+- **Аудит стиль:** P0/P1 **FIXED** (07.12); остался P2 duplex/step-id — `materials/notes/AUDIT_запреты_и_дыры.md`.
+- **Пара 07.12:** конспект дополнен Visitor (`FormulaVisitor`) + State (`Next()`); Proxy/матрицы уже были. При скрине доски — развёртка `(A*C+B)[0][1]` / тело `State1.Next`; сверить migrate-прокси с ПЗ 3.
+- **Вопрос пары / отложенные вычисления (C#, 07.12):** код в `solution/deferred-matrix/` — `Matrix`/`Sum`/`Product`/`Row`/`+`/`*`; тесты на суммы, произведения и смешанные; `dotnet test` **10/10**. Конспект: `пара_07.12_Proxy_Visitor_отложенные.md`.
 - **Техдолг ЛР 3:** числа ammo/расход/скорость — фикстуры brndmgd (временное); при появлении канона преподавателя — заменить и отметить в log.
 - **ЛР 3 / 04:** path/body = ADR-0006 (`POST /login`, userId/secret); повторный неверный вход не сбрасывает сессию — закрыто кодом 07.12.
 - Долг архитектуры (ПЗ 3): duplex endpoint (WebSocket и т.п.) vs текущий HTTP `POST /commands` — когда поднимать?
 - Когда появятся net7 Common — TFM net7.0.
-- **ЛР 3 solution:** перед внешним PR — net7+Common net7 или оставить net10 и подстроить при переносе?
+- **ЛР 3 solution / TFM:** при переносе оставлен **net10** + CI `10.0.x` (как PR1); net7 — когда появятся Common net7.
 - Сроки / баллы / методика рейтинга?
 - PR 2: студент сказал «сдан» (06.12) — нужен ли тег `ooad-lab2+-submitted` / merge в `main` здесь?
+- **ЛР 4:** бланка нет; ASK+MED закрыты; solution **сдавать** → статус **готова** (11.12). Внешний PR → `сдана`.
+- **Speakr (11.12):** не бланк; «коллизия в Move» → `Commands.MoveAndCollide`.
+- **ЛР 4 MED после сдавать (не блокер `готова`):** CODE_STYLE if/ForEach в Collision; тест `.txt`-адаптера ICollidable; E2E CreateDefault+Facade; CollisionData = техдолг-сэмпл.
+- **ЛР 4 сдача:** только Studies_2026 или обязателен внешний PR до `сдана`? (как ЛР 3 — PR; уточнить если иначе)
+- **CI внешнего PR ЛР 4:** net10 (как сейчас) или net7 при Common?
 
 ## Карта историй (ProductSpecification)
 
@@ -193,7 +224,7 @@ UI-мокап: `ProductSpecification/ui/mockups/index.html`.
 - [x] `dotnet test` OK; line coverage 96% > 90%
 
 Делает студент руками:
-- [ ] issue → ветка → PR во **внешний** репо курса + CI coverage > 90% (как ЛР 2) — INDEX; TFM под CI при переносе
+- [x] issue → ветка → PR во **внешний** репо курса + CI coverage > 90% (как ЛР 2) — INDEX; TFM net10 оставлен (как PR1 CI 10.0.x); issue [#2](https://github.com/mm-shkurin/ooand_spaceship/issues/2), PR [#3](https://github.com/mm-shkurin/ooand_spaceship/pull/3), ветка `lab3/auth-shoot-login` — 07.12
 
 Отчёт: нет (сдача через GitHub issue → PR → CI, как ЛР 2).
 
@@ -244,6 +275,494 @@ MED (не блокер сдачи кода):
 LOW: property-bag тест IShooter; ammo до Create без 2PC; TFM net10 vs CI 7.x.
 
 `questions_to_user`: целевой CI — net7 или net10 при переносе?
+
+## Карта ЛР 4
+
+**Режим:** ориентир по веткам (явное разрешение студента 2026-12-07: «карта по веткам lab4/collision», вариант 2).  
+**Канона преподавателя нет** — ни один пункт ниже не выдавать за бланк ЛР; при появлении текста — переписать карту.
+
+Источники (порядок доверия для этой карты):
+1. Явное решение студента: карта по веткам `lab4/collision` — 2026-12-07
+2. `materials/INDEX.md` § «ЛР 4» — spatial index, precomputed checker, `CheckCollisionCommand`, `CollisionData/*`
+3. `materials/notes/repos_overview.md` — дерево `brndmgd/OOAnD@lab4/collision` — **ориентир имён/файлов, не acceptance**
+4. `materials/notes/SUBJECT_CONTEXT.md` §4 D п.5 — после движений: проверка → правила (планета/корабль/снаряд) → уничтожить
+5. `ProductSpecification/stories/09-collisions-destroy-objects/` — спека-ориентир (все AC помечены «нет канона»)
+6. `materials/notes/CODE_STYLE.md` — без if-леса в Move; правила как данные/команды; запрет Singleton/Composite; Facade при внешней зависимости
+7. `materials/notes/ПЗ_требования_преподавателя.md` — архитектура/генерация/scope; **не** бланк ЛР 4; коллизии в ПЗ почти не детализированы
+8. База ЛР 3: repo + Torpedo + Move уже в `solution/lab2/` — не дублировать
+9. `materials/notes/speakr/work/14-*`, `work/17-*` (разбор `/digest-lectures`) + raw/summary; **не** бланк; каталог [notes/speakr/README.md](materials/notes/speakr/README.md)
+10. `materials/archive_peer_spacebattle/` — **только справка** (правило 9)
+
+**Ловушка имён:** в brndmgd lab4 есть `IMovable` / `IRotatable` — **не тащить**. Канон курса: `IMovingObject` / `IRotatingObject`. Новый порт коллизий — `ICollidable` (имя из ветки, семантика — по ASK/тестам).
+
+**Инварианты:**
+- Проверка столкновений — **команда(ы)** в кванте/после Move, не логика внутри `MoveCommand` (OCP; спека 09)
+- Правила «кто кого» — данные/матрица (`CollisionData`), не разросшийся `if` в домене (CODE_STYLE)
+- Уничтожение опирается на **репозиторий** ЛР 3 (`Remove` / эквивалент)
+- Spatial index обновляется отдельной командой (`UpdateSpatialIndexCommand` в дереве ветки)
+- 2PC / duplex / астероиды / рейтинг / реплей — **вне** ЛР 4
+
+### MUST (ориентир)
+
+Порядок реализации как у файлов ветки: **порты → index → checker+data → UpdateSpatial → CheckCollision → IoC → тесты → тонкая склейка**.
+
+- [x] **База:** ЛР 3 сдана (repo, Torpedo, Move); Soft/Hard/Endpoint не переписывать — учёт
+- [x] **Папка:** продолжение `solution/lab2/` — решение 11.12
+- [x] **`ICollidable`:** порт + `CollidableBody` / `Torpedo`; `.txt` EnsureAdapter; без `Ship` — 11.12 / код
+- [x] **`ISpatialIndex` + `UniformGridSpatialIndex`:** две смещённые сетки — код
+- [x] **`UpdateSpatialIndexCommand`:** — код
+- [x] **`ICollisionChecker` + `PrecomputedCollisionChecker`:** trie / 4 числа — код
+- [x] **`CollisionData/*`:** point/ship/torpedo + ship_torpedo; генератор `notebooks/generate_collision_tables.py` — техдолг-сэмпл
+- [x] **`CheckCollisionCommand`:** → Remove; без правила — без destroy — код + тесты
+- [x] **Сборка после Move:** `Commands.MoveAndCollide` Macro; Move чистый — код
+- [x] **IoC:** `RegisterIoCDependencyCollision` — код
+- [x] **Склейка:** отдельный Register (не внутри каждого GameMatch ЛР 3) — код
+- [x] **CODE_STYLE**; Proxy не MUST — учёт
+- [x] **Тесты** `CollisionTests` (7) — 11.12
+- [x] **`dotnet test` зелёный** — **152 OK**; line coverage **~95.6%** (скептик 11.12)
+- [x] **`/check-lab OOAD 4 solution`** → вердикт **сдавать** — 11.12
+
+### ASK (закрыты 11.12)
+
+- [x] **Папка:** `solution/lab2/`
+- [x] **CollisionData:** brndmgd + техдолг + ноутбук (id 17)
+- [x] **После Move:** Macro UpdateSpatial→Check; без врезки в `MoveCommand`; авто-hooks в квант не MUST
+- [x] **Проскакивание:** две смещённые сетки
+- [x] **Типы:** `ICollidable` на существующих; отдельный `Ship` не обязателен
+- [x] **Планета / `point.txt`:** только геометрия точки; планета вне сдачи до канона
+
+### Вне scope ЛР 4
+
+- Планета как игровой объект (шторминг D п.5) до канона; обязательный класс `Ship`; врезка checker в `MoveCommand`; вариант «только соседние квадранты» (не выбран)
+- Астероиды (D п.4), окончание матча / рейтинг (E), реплей (F), лобби (B/C)
+- Перепись Soft/Hard / hashing / Endpoint / login
+- `IMovable` / копирование peer collision JSON-rules как закон
+- Выдуманные размеры сектора / performance SLO без текста ЛР
+- Обязательный duplex/WebSocket; 2PC макросов
+- UI-клиент как AC
+- Авто-hooks collision в `BeginGameQuantum` (не MUST этой сдачи)
+
+### Критерии приёмки (ориентир)
+
+- [x] UpdateSpatial → index (две смещённые сетки) — тесты DualGrid / Update — 11.12
+- [x] CheckCollision без правила → объекты остаются — тест — 11.12
+- [x] CheckCollision по правилу → Remove — тест — 11.12
+- [x] MoveCommand не знает CollisionData; склейка `MoveAndCollide` — тесты — 11.12
+- [x] Resolve `Commands.MoveAndCollide` / Move не подменён — тест IoC — 11.12
+- [x] Нет `IMovable`, обязательного `Ship`, планеты — код
+- [x] coverage > 90% локально (~95.6%); формальный `/check-lab … solution` → **сдавать**
+
+Делает студент руками:
+- [x] issue → ветка → PR во внешний репо — [#4](https://github.com/mm-shkurin/ooand_spaceship/issues/4) / [#5](https://github.com/mm-shkurin/ooand_spaceship/pull/5), ветка `lab4/collision`, net10 — 11.12; CI — дождаться
+
+Отчёт: нет (сдача через GitHub issue → PR → CI).
+
+Проверка запуском: `dotnet test OOAD/solution/lab2/Lab2.sln`. TFM net10.0 + Common net8 / CI 10.0.x.
+
+Вне курса (общие знания с пометкой):
+- Алгоритм uniform grid (две сетки) / precomputed tables — ориентир brndmgd + id 14/17 + пометка в log
+- Формат `CollisionData/*.txt` — временно brndmgd (решение 11.12) до канона преподавателя
+
+## Предложения Speakr → ЛР 4
+
+Обновлено: 2026-12-11 22:33. Источники: `work/14-*`, `work/17-*` (`status: accepted`). Карта: `materials/notes/speakr/work/CODE_MAP.md`.
+
+**ASK закрыты 11.12** (студент «согласен»). Чекбоксы MUST реализации по-прежнему не отмечать из Speakr — только решения ниже.
+
+### Ответы студента (закрытие ASK)
+
+| ASK | Решение | Опора |
+|---|---|---|
+| Папка | `solution/lab2/` | как ЛР 3 |
+| CollisionData | brndmgd + техдолг + ноутбук в PR | id 17; ветка point/ship/torpedo |
+| После Move | Macro Move→UpdateSpatial→Check; **не** врезка в MoveCommand; hooks в квант не MUST | карта/спека 09 + дух id 14 |
+| Проскакивание | **две смещённые сетки** | id 14 (основной ответ пары) |
+| Типы | `ICollidable` на существующих; `Ship` не обязателен | ISP/ПЗ + пары фигур id 17 |
+| point.txt | геометрия точки, **не** планета | id 17 vs шторминг D п.5 |
+
+### Дополнительно из Speakr (план, не новые ASK)
+
+- **id 17:** ноутбук Python в PR — в критериях сдачи.
+- **id 14 SHOULD:** trie для прав — рефакторинг ЛР 3, не блокер collision.
+- Риски invent (круг-квадрат вместо point/ship/torpedo; смещение 5,5 без привязки к max speed; один общий файл пар) — остаются в силе при коде.
+
+## Предложения Speakr → инфра / PR2–3 (ids 6, 11, 15)
+
+Обновлено: 2026-12-11. Источники: `work/15-*`, `work/06-*`, `work/11-*` (`status: accepted`). Карта строк: `materials/notes/speakr/work/CODE_MAP.md`.
+
+**Волна A — контекст инфраструктуры и стиля (Game / Macro / IoC), а не бланк коллизий ЛР 4.** Блок «Предложения Speakr → ЛР 4» (ids 14/17) **не заменяется**. Новых кандидатов на закрытие ASK карты ЛР 4 из 6/11/15 **нет**; повтор мотивации «коллизия внутри Move» уже учтён в вопросе 1 блока 14/17. Чекбоксы MUST и ASK карты **не трогать**.
+
+### Что уже есть в `solution/lab2/` (сверка Grep)
+
+- **id 15:** `GameInstance`, `GameScope`/`ScopedCommand`, `ICommandReceiver`, repo через IoC (`Game.Registry.*`), Endpoint → Resolve, Shoot Macro — статус в CODE_MAP в основном **есть**; UUID как 128-бит — по-прежнему **нет** (как у id 14); пример scopes «Move+collision» — **конфликт** с инвариантом карты ЛР 4 (отдельная `CheckCollision`), не acceptance.
+- **id 6:** `MacroCommand` + регистрация IoC, тесты исключения/пустого набора, запрет Singleton — **есть**; имя `SimpleMacroCommand` — **нет** (в коде `MacroCommand`); снова **конфликт** «коллизия в определении Move» vs отдельная команда карты.
+- **id 11:** `AutoRegistrar`/`.txt`, `IMovingObject` (не `IMovable`), DI в ctor, `new` только в стратегиях, Rotate как Turn-упражнение — **есть**. Согласуется с уже зафиксированным CODE_STYLE / PR 1–3.
+
+### Риски invent (если трактовать волну A как ТЗ ЛР 4)
+
+- Поднять в MUST карты коллизий пример id 15/6 «collision внутри Move» — ломает OCP/спеку 09 и уже открытый ASK «врезка в квант».
+- Переименовать `MacroCommand` → `SimpleMacroCommand` или тащить undo-макро только из пары — вне текущего канона сдачи.
+- Invent AC «0 строк в отчёте агента» (id 11 C14) или Linux `nice`/приоритеты планировщика (id 15) как критерии ЛР.
+- Считать Speakr бланком репозитория/Game заново — ЛР 3 и PR 2 уже сданы; волна A подтверждает контекст, не открывает перепись.
+
+### `questions_to_user`
+
+Новых вопросов к студенту из ids 6/11/15 нет. Достаточно ответов на пять пунктов в блоке «Предложения Speakr → ЛР 4».
+
+## Предложения Speakr → PR 2 / сервер (ids 3, 4, 28)
+
+Обновлено: 2026-12-11 21:53. Источники: `work/3-*`, `work/4-*`, `work/28-*` (`status: accepted`); **27** = stub `duplicate_of` 3 — **не** маппить отдельно. Карта: `materials/notes/speakr/work/CODE_MAP.md`.
+
+**Контекст уже сданного PR 2 (и смежного PR 3 Start/Stop), не бланк ЛР 4.** Блоки «→ ЛР 4» и «→ инфра / PR2–3 (6/11/15)» **не заменяются**. ASK карты ЛР 4 **не закрывать**. Чекбоксы MUST/ASK карты ЛР 4 **не трогать**. Новых кандидатов на закрытие ASK коллизий из 3/4/28 **нет**.
+
+### Что уже есть в `solution/lab2/` (сверка Grep)
+
+- **id 3:** `GameScheduler.PreferNext`, две очереди (Worker Channels vs `GameInstance` `Queue`), `ScopedCommand`/квант, `GameSnapshot`+`MigrateGame`, Soft/Hard, Create — в CODE_MAP в основном **есть**. Мультисервер / «змей-горыныч» / лимит 50 мс — **нет** (вне текущего PR 2).
+- **id 4:** `GameInstance` без доменной конкретики, квант, GameScope, Endpoint→Resolve, `ICommandReceiver` vs Endpoint — **есть**; Stop O(1) через Empty — **есть** в PR 3 (`Start`/`Stop`/`CommandInjectable`). t1+t2 как AC — **конфликт**/не acceptance.
+- **id 28:** `TrySend`, `ConsistentHashRing`+catalog, раздельный receiver, планировщик+квант — **есть**. Явный хеш клиенту после migrate / codegen-цепочка `if` роутера — **нет** (hash ring вместо if; клиентский контракт не расширяли).
+
+### Кандидаты ASK (не ЛР 4 — долг / защита / сервер)
+
+| Тема | Что говорит Speakr | Якорь | Рекомендация агента |
+|---|---|---|---|
+| **Мультисервер / клиентский список** | Клиент держит список; прокси «пересылай туда»; целые серверы не мигрируем | id 3 C6–C7 | **Не поднимать в MUST** до отдельного решения; PR 2 = один процесс |
+| **Duplex / тонкий Endpoint** | Разгрузка read-loop; t1+t2; HTTP — пример | id 4 C12, id 28 C5–C7 | Уже долг ПЗ 3 (WebSocket vs HTTP); не invent AC throughput |
+| **Хеш клиенту после migrate** | Агент получает hash при connect; обновлять после переноса | id 28 C14 | **Кандидат вопроса** к продукту/клиенту; сейчас `X-Game-Id` + ring на сервере |
+| **Codegen if роутера** | Рукописный switch запрещён; генерация константных if ок | id 28 C15 | **Не invent**: у нас `ConsistentHashRing` — достаточно для сдачи PR 2 |
+
+### Риски invent
+
+- Тащить мультипроцессный SoftStop / «другой игровой сервер» буквально из id 3 при уже зафиксированном Worker↔Worker.
+- Поднять t1+t2 / «100k→5k msg/s» / 50 мс в критерии приёмки.
+- Считать Speakr бланком переписи PR 2 (уже сдан) или Карты ЛР 4.
+- Рукописный/сгенерированный лес `if` роутинга без нужды — ломает смысл hash ring и CODE_STYLE для рукописного кода.
+- Путать Endpoint и `ICommandReceiver`; регистрировать команды «на лету» с клиента.
+
+### `questions_to_user`
+
+1. Долг **duplex/WebSocket** и клиентский список серверов (id 3/4/28) — поднимаем отдельной историей после ЛР 4 или оставляем «открытый долг» без срока?
+2. Нужен ли клиенту **явный worker/hash** в ответах после `MigrateGame`, или достаточно текущего `X-Game-Id` + серверный ring?
+
+(Ответы **не** блокируют ASK ЛР 4 / plan коллизий.)
+
+## Предложения Speakr → Command / TDD / SOLID (ids 7, 8, 9)
+
+Обновлено: 2026-12-11 22:03. Источники: `work/07-*`, `work/08-*`, `work/09-*` (`status: accepted`). Карта: `materials/notes/speakr/work/CODE_MAP.md`.
+
+**Волна C — контекст стиля: Command · TDD · интерфейсы/SOLID (`IMovingObject` / Adapter), не бланк коллизий ЛР 4.** Блоки «→ ЛР 4» (14/17), «→ инфра / PR2–3» (6/11/15) и «→ PR 2 / сервер» (3/4/28) **не заменяются**. Новых кандидатов на закрытие ASK карты ЛР 4 из 7/8/9 **нет**; collision ASK остаются в блоке 14/17. Чекбоксы MUST и ASK карты **не трогать**. Не invent AC CollisionData из C12 id 9.
+
+### Что уже есть в `solution/lab2/` (сверка Grep)
+
+- **id 7:** `ICommand` + конкретные команды, DI в ctor (`MoveCommand(IMovingObject)`), тесты исключений без Location/Velocity, запрет `switch`/`enum` как абстракции в `CODE_STYLE` — в CODE_MAP в основном **есть**. SRP «одна абстракция движения» = `IMovingObject` (иллюстрация пары). UI/callback/qsort — мотивации, не deliverable.
+- **id 8:** пакет `Tests/` с Arrange/Act/Assert и моками портов — **есть**; тесты со 2-й ЛР — **есть**. ε для float — **нет** (`Vector` на `int[]`). TDD red–green–refactor и покрытие классов эквивалентности для collision — **TBD new** (дисциплина процесса, не AC формата файлов).
+- **id 9:** порты `IMovingObject` / `IRotatingObject` / `IShooter`, `AutoRegistrar` Adapter из `.txt` — **есть** (согласуется с id 11). Доменное «коллизия → выход» (C12) — **нет** в коде и **≠** AC Карты. SOLID-фильтр при новых портах ЛР 4 — практика (**TBD new**), не invent бланка.
+
+### Кандидаты ASK (не ЛР 4)
+
+Новых кандидатов на закрытие ASK коллизий из 7/8/9 **нет**.
+
+### Риски invent
+
+- Поднять C12 («коллизия → уходят из игры» / силуэты) в MUST/CollisionData AC без канона ветки и ответов на блок 14/17.
+- Считать ε-сравнения float обязательными при текущих целочисленных `Vector` / без вещественных величин в сдаче.
+- Invent «все тесты ЛР 4 только TDD-ритуал» или квадратное уравнение как предмет решения.
+- Писать `MovingObjectAdapter` руками вопреки C26 / AutoRegistrar.
+- Закрывать ASK «врезка в Move» или другие ASK 14/17 ссылкой на волну C — **нельзя**.
+
+### `questions_to_user`
+
+Новых вопросов к студенту из ids 7/8/9 нет. Достаточно ответов на пять пунктов в блоке «Предложения Speakr → ЛР 4».
+
+## Предложения Speakr → паттерны / Builder·Bridge·Prototype (ids 29, 30, 32)
+
+Обновлено: 2026-12-11 22:03. Источники: `work/29-*`, `work/30-*`, `work/32-*` (`status: accepted`). Карта: `materials/notes/speakr/work/CODE_MAP.md`.
+
+**Теория порождающих/структурных (Builder, Bridge, Prototype) + критика Singleton — не бланк коллизий ЛР 4.** Блоки «→ ЛР 4», «→ инфра», «→ PR 2 / сервер», «→ Command / TDD / SOLID» **не заменяются**. ASK коллизий **не закрывать**. Чекбоксы MUST/ASK карты ЛР 4 **не трогать**. Новых кандидатов на закрытие ASK коллизий из 29/30/32 **нет**.
+
+### Что уже есть в `solution/lab2/` (сверка Grep)
+
+- **id 29:** изоморфизм «чтение матрицы ↔ игровые операции» — язык защиты поверх `MoveCommand`/`RotateCommand` (**есть** как смысл). `MatrixBuilder` / HighTriangle / макро-билдер матриц — **нет** (TBD практика/зачёт). `StringBuilder` только в `AutoRegistrar` (инфра). Prototype/`clone` — **нет**. Singleton в записи — не запрет пары; запрет solution — из progress.
+- **id 30:** Bridge как `CommandInjectable` / Start→Empty (**есть**, PR 3). Порт матрицы через `impl` / смена представления по исключению — **нет** (TBD new, не collision). GoF Prototype — **нет** (`Vector` array `.Clone()` не считать).
+- **id 32:** Singleton не как GoF-класс, а lifecycle IoC; в коде GoF Singleton **нет** (**есть** соответствие запрету). Builder-каркас (этапы, Result вне интерфейса, композиция) — **нет** в домене. `clone`/ICloneable — **нет**. `TorpedoFactory` вынесена (**есть** дух C10 SRP).
+
+### Кандидаты ASK (не ЛР 4 — практика / защита / соседние задачи)
+
+| Тема | Что говорит Speakr | Якорь | Рекомендация агента |
+|---|---|---|---|
+| **MatrixBuilder на практике** | `beginRow`/`cell`; Result вне интерфейса; HighTriangle / диагональ / низ; макро-билдер | id 29 C14–C18, C21; id 32 C11–C14 | **Не MUST ЛР 4**; кандидат отдельной практики/зачёта — спросить, нужна ли папка вне SpaceBattle |
+| **Мост матриц (`impl`)** | диагональ→треугольник→полная; `next_impl`; без цикла попыток | id 30 C20, C22, C25–C27 | **Не invent в collision**; отдельная задача / deferred-matrix соседство — только после явного «да» |
+| **Prototype в SpaceBattle** | `clone` при неизвестном типе / дорогом создании | id 30 C2; id 32 C16–C18 | **Не MUST** до ветки/task; запрет type-switch копирования — если появится Clone |
+| **Singleton** | не самостоятельный паттерн; IoC strategy; «вообще не используйте» | id 32 C5–C7 | Уже запрет progress — **подтверждение**, не новый ASK |
+
+### Риски invent
+
+- Тащить `MatrixBuilder` / формулы матриц / Кэртана в MUST карты ЛР 4 или в `CheckCollision`.
+- Считать injectable Bridge = бланк смены spatial-index impl без задачи.
+- Добавить GoF Singleton «для демо пары» — запрещено solution.
+- Composite из хвоста порождающих/структурных — запрещён solution (id 32 FORBIDDEN учёта).
+- Закрыть ASK коллизий или invent collision MUST из этих digests.
+
+### `questions_to_user`
+
+1. Нужна ли отдельная практика **MatrixBuilder** / мост матриц (ids 29/30) вне SpaceBattle (например рядом с `deferred-matrix`), или только язык защиты?
+2. Появится ли в ближайших ветках **Prototype/`clone`** для игровых объектов, или оставляем «нет до task»?
+
+(Ответы **не** блокируют ASK ЛР 4 / plan коллизий.)
+
+## Предложения Speakr → теория / сложность / серверы (ids 18, 23, 25)
+
+Обновлено: 2026-12-11 22:14. Источники: `work/18-*`, `work/23-*`, `work/25-*` (`status: accepted`). Карта: `materials/notes/speakr/work/CODE_MAP.md`.
+
+**Волна E — теория абстракции/морфизмов (18), виды сложности (23), вертикальный масштаб + эволюция серверов (25).** Блоки «→ ЛР 4», «→ инфра», «→ PR 2 / сервер» (3/4/28), «→ Command / TDD / SOLID», «→ паттерны» **не заменяются**. ASK коллизий **не закрывать**. Чекбоксы MUST/ASK карты ЛР 4 **не трогать**. SoftStop/HardStop **уже решены** (progress + id 3) — из 25 **не** invent заново. Новых кандидатов на закрытие ASK коллизий из 18/23/25 **нет**; аналогии C21 (линейность/деревья) — **только вопросы**, не MUST.
+
+### Что уже есть в `solution/lab2/` (сверка Grep)
+
+- **id 18:** обобщение через порты/`ICommand`/`MacroCommand` (**есть**, C24). Формальные сюръекции/кольца вычетов — язык защиты, не runtime. `Vector` на `int[]` согласуется с «переполнение как гомо≠изо»; float-округление в коде **нет**.
+- **id 23:** выбор структур (`Dictionary` repo, `HashSet` grants, bounded Channels) — **есть** как практика C5–C6. «Серебряной пули нет» / не раздувать WorkerCount как MUST — **есть** как ban курса. Степенная кривая / Agile-философия / ROI / COBOL — только объяснительный слой.
+- **id 25:** событие→очередь игры→квант (**есть**, C24; **cross-ref** id 3/4). Актор/mailbox (**есть** смысл через id 4). Soft/Hard/Migrate/hash — **не дублировать** (см. блок 3/4/28). Keep-alive / POSIX `select` / «миллион подключений» — **нет**. Event loop vs sync `Execute` в кванте — **конфликт**/осторожность C22–C25. FAT/B-tree → spatial index — **TBD new**, без invent.
+
+### Кандидаты ASK (не ЛР 4 — защита / долг / размышление)
+
+| Тема | Что говорит Speakr | Якорь | Рекомендация агента |
+|---|---|---|---|
+| **Язык абстракции на защите** | Буч + формальная сюръекция; морфизм/гомо/изо; обобщение | id 18 C6–C7, C14–C24 | **Не MUST карты**; готовить формулировки к защите |
+| **Виды сложности** | Буч; ключевая = скорость разработки; верт. масштаб → 25; нет серебряной пули | id 23 C1, C10–C11, C17 | Язык курса; не AC solution |
+| **Keep-alive / неблок. I/O** | разгрузка accept; select→деревья; event loop | id 25 C18–C22 | **Не invent** в PR 2 (сдан); долг только если отдельная история |
+| **Линейность vs деревья ↔ spatial** | FAT линейный → потолок; B-tree масштаб | id 25 C21 | **Вопрос на размышление** при ASK ЛР 4; **не** collision MUST |
+
+### Риски invent
+
+- Поднять Soft/Hard/Migrate/«поток на запрос» лимиты (~100 клиентов) в AC из id 25.
+- Invent collision MUST / trie / spatial из C21 или id 18.
+- Считать float-ε / кольца вычетов обязательными в SpaceBattle.
+- Дублировать строки Worker/Channels/актор уже закрытые блоком 3/4/28 как «новые» требования.
+- Закрыть ASK ЛР 4 ссылкой на волну E.
+
+### `questions_to_user`
+
+1. Держим ли **C21 (линейность vs деревья)** только как фон к открытым ASK spatial index, без новых чекбоксов Карты?
+2. Нужна ли отдельная история про **keep-alive / duplex I/O** (id 25 C18–C20) после ЛР 4, или оставляем «нет до task» (как в блоке 3/4/28)?
+
+(Ответы **не** блокируют ASK ЛР 4 / plan коллизий.)
+
+## Предложения Speakr → Macro / Stop (id 16)
+
+Обновлено: 2026-12-11 22:15. Источник: `work/16-реализация_макрокоманд_и_остановки_операций/` (`status: accepted`). Карта: `materials/notes/speakr/work/CODE_MAP.md`.
+
+**Короткий фрагмент пары про Macro / `SendCommand` / `Injectable` / O(1)-stop.** **Overlap** с id **6** (Macro/IoC) и id **15** (агрегат/Macro) + Soft/Hard уже в id **3/4** — **не** новый Soft/Hard, **не** бланк коллизий. Блоки «→ ЛР 4», «→ инфра / PR2–3», «→ PR 2 / сервер», «→ Command / TDD / SOLID», «→ паттерны», «→ теория» **не заменяются**. ASK коллизий **не закрывать**. Чекбоксы MUST/ASK карты ЛР 4 **не трогать**. Новых кандидатов на закрытие ASK коллизий из 16 **нет**.
+
+### Что уже есть в `solution/lab2/` (сверка Grep)
+
+- `CommandInjectableCommand` / `ICommandInjectable.Inject` — **есть** (разрыв цикла C6).
+- `SendCommand`, `MacroCommand`, `StartCommand` (Macro + Send self) — **есть**.
+- `StopCommand` → Inject `EmptyCommand`; `Actions.Start` / `Actions.Stop` — **есть** (O(1)-stop C8–C10).
+- Явное «удалить ссылку у объекта» после stop (C11) — **нет** (остаётся Inject Empty).
+- Soft/Hard пула ≠ domain Stop — **есть** (XML-doc `StopCommand`; канон id 3).
+
+### Кандидаты ASK (не ЛР 4)
+
+Новых кандидатов на закрытие ASK коллизий из id 16 **нет**. Overlap «коллизия внутри Move» уже в блоке 14/17 / инфра — **не** дублировать.
+
+### Риски invent
+
+- Поднять Speakr 16 в MUST карты ЛР 4.
+- Перепутать domain Stop с Soft/Hard и переписать пул.
+- Invent AC из обрыва «в условии» (C12) без бланка.
+
+### `questions_to_user`
+
+Нет. (Ответы **не** нужны для ASK ЛР 4.)
+
+## Предложения Speakr → защита / вклад (id 31)
+
+Обновлено: 2026-12-11 22:15. Источник: `work/31-защита_проекта_и_распределение_работы/` (`status: accepted`). Карта: `materials/notes/speakr/work/CODE_MAP.md`.
+
+**Орг и защита командного проекта** (формат зачёта, видимость вклада, docs в репо) — **не** бланк ЛР 4 / SpaceBattle / коллизии. Предыдущие блоки Speakr **не заменяются**. ASK коллизий **не закрывать**. Чекбоксы MUST/ASK карты **не трогать**. Новых кандидатов на закрытие ASK коллизий из 31 **нет**.
+
+### Что уже есть / чего нет
+
+- Процесс: чтение кода → ~7 мин рассказ → вопросы; отдельного зачёта нет — **орг** (C4/C6), не `solution/`.
+- Вклад по git history / не «всё от одного» / польза тройки с LLM (C9, C14) — **практика команды**, не AC Game.
+- SHOULD: roadmap / задачи / `agents.md`, демо до защиты (C1, C11) — в code-map **нет** как обязательных файлов учёта ЛР 4.
+- Персоналии / чужие ветки/PR на паре — **не** копировать в репозиторий учёта.
+
+### Кандидаты ASK (не ЛР 4)
+
+| Тема | Что говорит Speakr | Якорь | Рекомендация агента |
+|---|---|---|---|
+| **Docs в корне репо** | задачи, roadmap, `agents.md` | C1 | SHOULD орг; не MUST Карты ЛР 4 |
+| **Демо до защиты** | показать запуск заранее | C11 | Процесс сдачи; не collision AC |
+
+### Риски invent
+
+- Закрыть ASK ЛР 4 или invent collision MUST из id 31.
+- Тащить состояние чужого репо / имена одногруппников в учёт.
+
+### `questions_to_user`
+
+Нет. (Ответы **не** блокируют ASK ЛР 4 / plan коллизий.)
+
+## Предложения Speakr → изолированный агент (id 13)
+
+Обновлено: 2026-12-11 22:15. Источник: `work/13-изолированный_агент_для_детского_программирования/` (`status: accepted`). Stub **22→13** — **не** маппить отдельно. Карта: `materials/notes/speakr/work/CODE_MAP.md`.
+
+**Вне SpaceBattle / вне бланка коллизий ЛР 4:** архитектура изолированного агента для детского программирования (локальный Docker, состояние на сервере, сайт+pull+WebSocket). Предыдущие блоки Speakr **не заменяются**. ASK коллизий **не закрывать**. Чекбоксы MUST/ASK карты ЛР 4 **не трогать**. Новых кандидатов на закрытие ASK коллизий из 13 **нет**.
+
+### Что уже есть в `solution/lab2/`
+
+- Ничего из контура «детский агент / песочница / матчмейкинг детей» — **нет** (и не предлагать в `solution/` без явного решения пользователя).
+- Endpoint матча / Worker — **другой** продукт; не смешивать с C2–C10 id 13.
+
+### Кандидаты ASK (не ЛР 4 — отдельный продукт)
+
+| Тема | Что говорит Speakr | Якорь | Рекомендация агента |
+|---|---|---|---|
+| **Изоляция агента** | Docker/песочница; чужой код не в игровом сервере | C4–C5 | Только если отдельный проект; **не** ЛР 4 |
+| **Сервер состояния vs локальные приказы** | иначе читерство | C6, C8 | Архитектура продукта; не collision AC |
+| **Сайт + pull + WebSocket** | загрузка/старт | C9–C10 | TBD new вне lab2 |
+
+### Риски invent
+
+- Поднять MUST id 13 в «Карту ЛР 4» или писать Docker-агента в `solution/lab2/`.
+- Маппить stub 22 отдельно от канона 13.
+- Invent AC из мотивационного примера стажировки (C16).
+
+### `questions_to_user`
+
+Нет. (Ответы **не** блокируют ASK ЛР 4 / plan коллизий.)
+
+## Предложения Speakr → исключения / FQN / генерация (ids 5, 12, 2)
+
+Обновлено: 2026-12-11 22:17. Источники: `work/5-обработка_исключений_и_принципы_solid/`, `work/12-уникальность_имён_классов_и_архитектура_команд/`, `work/2-ооп,_лабораторные_и_генерация_кода/` (`status: accepted`). Stubs **19→2**, **21→12** — не маппить отдельно. Карта: `materials/notes/speakr/work/CODE_MAP.md`.
+
+**Волна F — стиль + codegen + exception handlers** (SOLID/исключения, FQN/`AutoRegistrar`, политика LLM/генерации), **не** бланк коллизий ЛР 4. Предыдущие блоки Speakr **не заменяются**. ASK коллизий **не закрывать**. Чекбоксы MUST/ASK карты ЛР 4 **не трогать**. Новых кандидатов на закрытие ASK коллизий из 5/12/2 **нет**.
+
+### Что уже есть в `solution/lab2/` (сверка Grep)
+
+- **id 5:** `IExceptionHandler` + `TraceExceptionHandler`; квант ловит `catch (Exception)` и делегирует handler — **есть** (C16). Worker — `catch` + `_onError`/Trace — **есть**. Словарь стратегий команда×исключение → команда-фикс / `RepeatCommand` — **нет** (C26–C28). RAII `using` / `IDisposable` (scopes, Worker) — **есть**.
+- **id 12:** `AutoRegistrar`: FQN точки→`_`, `*Command` + ctor(1× interface), две регистрации (адаптер + фабрика команды), макро вне авто-пути — **есть** (C5, C14–C15, C23–C24, C27). Префикс ключей `Commands.`/`Adapters.`, не дословное `Commons`+«Команда» — **конфликт**/частичное совпадение с C25–C26.
+- **id 2:** OCP «дописывать» / IoC, макро-политики (`MacroCommand`, Shoot) — **есть** (C8, C16). EventStorming-карточки / полный продукт «регистрация+рейтинг» — **нет** в lab2 (C14, C20). Политика «прочитал сгенерированное» — процесс сдачи, не AC кода.
+
+### Кандидаты ASK (не ЛР 4)
+
+Новых кандидатов на закрытие ASK коллизий из 5/12/2 **нет**.
+
+### Риски invent
+
+- Поднять Speakr 5/12/2 в MUST карты ЛР 4 или invent CollisionData / handler-реестр как AC коллизий.
+- Считать текущий `TraceExceptionHandler` «недоделкой» и invent полный словарь стратегий без бланка/PR.
+- Переименовать IoC-ключи под дословное `Commons`/`Команда` вопреки уже сданному `AutoRegistrar`.
+- Закрывать ASK 14/17 ссылкой на волну F — **нельзя**.
+
+### `questions_to_user`
+
+Нет. (Ответы **не** нужны для ASK ЛР 4.)
+
+## Предложения Speakr → IoC / Macro (id 10)
+
+Обновлено: 2026-12-11 22:24. Источник: `work/10-ic-контейнер_и_макрокоманды_в_ооп/` (`status: accepted`). Stub **24→10** — **не** маппить отдельно. Карта: `materials/notes/speakr/work/CODE_MAP.md`.
+
+**Мотивация IC/IoC + Macro** (устойчивый Resolve call-site, макро ⊆ команда, топливо/конфиг вместо switch). **Overlap** с id **6** (Macro/IoC hands-on), **11** (Resolve/Register), **15** (Game+IoC), **16** (Macro/Stop) — **не** новый Soft/Hard, **не** бланк коллизий. Блоки «→ ЛР 4» и прочие Speakr **не заменяются**. ASK коллизий **не закрывать**. Чекбоксы MUST/ASK карты ЛР 4 **не трогать**. Новых кандидатов на закрытие ASK коллизий из 10 **нет**.
+
+### Что уже есть в `solution/lab2/` (сверка Grep)
+
+- `Ioc.Resolve` / `Commands.Move` (+ Register*) — **есть** (C6; API курса, не STT `biogresolve`).
+- Контейнер скрывает состав (move / macro) — **есть** (`MacroCommand`, Shoot Macro, Register IoC) (C14–C15).
+- Запрет switch/флажков как абстракции вариативности — **есть** в `CODE_STYLE` / политике IoC (**cross-ref** 6/7).
+- Стратегия/конфиг «есть топливо / нет» / Move+fuel Macro — **нет** (C16; как строка fuel у id 14 — вне collision AC).
+- Asides zlib / «хитрый кадр» / аксиомы языка — **не** deliverable.
+
+### Кандидаты ASK (не ЛР 4)
+
+Новых кандидатов на закрытие ASK коллизий из id 10 **нет**. Overlap «коллизия внутри Move» / топливо уже в блоках 14/17 и инфра 6/15 — **не** дублировать.
+
+### Риски invent
+
+- Поднять Speakr 10 в MUST карты ЛР 4 или invent Soft/Hard / CollisionData из мотивации топлива.
+- Канонизировать STT `biogresolve` / «IC» вместо IoC `Resolve` (сверка с 6/11).
+- Править `MoveCommand` вместо макро; флажковый switch «корабль/ракета/метеорит».
+- Маппить stub 24 отдельно от канона 10.
+
+### `questions_to_user`
+
+Нет. (Ответы **не** нужны для ASK ЛР 4.)
+
+## Предложения Speakr → рамка курса / ИИ (id 1)
+
+Обновлено: 2026-12-11 22:24. Источник: `work/1-ии_и_объектно-ориентированное_программирование/` (`status: accepted`). Карта: `materials/notes/speakr/work/CODE_MAP.md`.
+
+**Вводная / теория:** политика ИИ, объяснимость, вычислимость → методологии → ООП (актор, наследование). **Не** бланк ЛР 4 / SpaceBattle / коллизии. Overlap политики с id **2**, объяснимости/защиты с id **31** — здесь сильнее рамка курса и теория. Предыдущие блоки Speakr **не заменяются**. ASK коллизий **не закрывать**. Чекбоксы MUST/ASK карты **не трогать**. Новых кандидатов на закрытие ASK коллизий из 1 **нет**.
+
+### Что уже есть / чего нет
+
+- Объяснить по-русски + обязательный ИИ с ускорением — **процесс** сдачи/защиты (C1, C3–C4); не AC `solution/`.
+- Архитектуры под экономию токенов / OCP+IoC — **есть** как рамка курса (`CODE_STYLE`, Register) (C9); **не** collision MUST.
+- Объект = состояние + сообщения (+ spawn) — **есть** концептуально (Worker / `GameInstance`; **cross-ref** id 4) (C20–C21).
+- Бём–Якопини, проблема остановки, continuum, квадрат/прямоугольник, «три буквы» — **теория/политика**, не артефакты ЛР.
+- Детали генерации/EventStorming — у id **2**, не дублировать сюда как AC.
+
+### Кандидаты ASK (не ЛР 4)
+
+Новых кандидатов на закрытие ASK коллизий из id 1 **нет**.
+
+### Риски invent
+
+- Поднять MUST id 1 в «Карту ЛР 4» или invent AC из теоремы Бёма–Якопини / акторной модели / автоматов.
+- Считать Speakr бланком переписи политики id 2 или орг id 31.
+- Закрывать ASK 14/17 ссылкой на рамку курса — **нельзя**.
+
+### `questions_to_user`
+
+Нет. (Ответы **не** нужны для ASK ЛР 4.)
+
+## Проверка ЛР 4 (plan, 2026-12-07)
+
+Вердикт: **доработать карту**. HIGH=1 (открытые ASK) — **снято 11.12** (ASK закрыты; повтор plan → начинать).
+
+## Проверка ЛР 4 (plan, 2026-12-11)
+
+Вердикт: **начинать**. HIGH=0. MED закрыты студентом 11.12 («давай» = рекомендации / ПЗ).
+
+HIGH: нет.
+
+MED:
+- [x] Порядок UpdateSpatial → Check — Macro после Move — 11.12
+- [x] Proxy в ЛР 4 **не MUST** — 11.12
+- [x] Планета vs `point.txt` — вне scope — 11.12
+- [x] Адаптер `ICollidable`: `.txt`/AutoRegistrar (ПЗ 2) — 11.12
+- [x] Destroy = только `Game.Registry.Remove` — 11.12
+- [x] Ключ Macro: `Commands.MoveAndCollide` (Move не трогать) — 11.12
+- [x] CollisionData FS → **Facade** — 11.12
+- [x] Геометрия/trie vs исход «кто кого» — разделены в Решениях — 11.12
+- [x] Trie / 4 числа / межтиковые / ноутбук — в критериях карты / реализации — 11.12
+- [x] Тип коллизии без `Ship`: `ICollidable.CollisionType` — 11.12
+
+`questions_to_user`: нет (MED закрыты).
+
+## Проверка ЛР 4 (solution, 2026-12-11)
+
+Вердикт: **сдавать**. HIGH=0. MED=5 (не блокер `готова`; желательно до внешнего PR).
+
+HIGH: нет.
+
+MED:
+- [ ] CODE_STYLE: `if`/`?:` в PrecomputedCollisionChecker / UniformGrid / OutcomeTable — рефактор или пометка «инфра» + защита
+- [ ] CODE_STYLE: `.ToList().ForEach` — как у `MacroCommand` (допустимый паттерн курса; не блокер)
+- [x] Тест property-bag + адаптер `ICollidable` — 11.12
+- [x] E2E: `CreateDefault` + FileFacade + `ship_torpedo.txt` — 11.12
+- [x] CollisionData — техдолг-сэмпл указан в issue/PR #4/#5 — 11.12
+
+LOW: внешний issue→PR ещё не сделан (руками студента).
+
+Acceptance (скептик):
+- [x] `dotnet test` 152 OK
+- [x] line coverage > 90% (~95.6%)
+- [x] Dual grid / без правила / с Remove / Move чистый / MoveAndCollide / без Ship·IMovable·планеты
+- [ ] Внешний PR + CI — студент
+
+`questions_to_user`:
+1. CI внешнего PR — net10 или net7?
+2. Статус `сдана` только после внешнего PR (как ЛР 3)?
 
 ## Карта PR 2
 

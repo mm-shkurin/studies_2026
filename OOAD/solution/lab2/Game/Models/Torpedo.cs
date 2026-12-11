@@ -2,11 +2,13 @@ using Game.Interfaces;
 
 namespace Game.Models;
 
-/// <summary>Ракета: движется и имеет ориентацию (ориентир lab3/03; порты курса).</summary>
+/// <summary>Ракета: движется и имеет ориентацию (ориентир lab3/03; порты курса + ICollidable ЛР 4).</summary>
 public sealed class Torpedo(string id, Vector location, Vector velocity, Angle orientation)
-    : IGameObject, IMovingObject, IRotatingObject
+    : IGameObject, IMovingObject, IRotatingObject, ICollidable
 {
     public string Id { get; } = ValidateId(id);
+
+    public string CollisionType => CollisionTypes.Torpedo;
 
     public Vector Location { get; set; } = location;
 

@@ -8,4 +8,7 @@ public interface IGameObjectRepository
     object Get(string objectId);
 
     void Remove(string objectId);
+
+    /// <summary>Снимок объектов для spatial/collision (ЛР 4).</summary>
+    IReadOnlyList<object> GetAll();
 }
