@@ -5,3 +5,8 @@
 ## 2026-09-27 13:02 — папка создана
 - Сделано: создана структура (`task.md`, `materials/`, `solution/`).
 - Дальше: получить задания.
+
+## 2026-12-11 23:48 — fix(repo): DiffEq INDEX for CI hygiene
+- Сделано: DiffEq/materials/INDEX.md (заглушка — заданий ещё нет), чтобы джоба Repo hygiene проходила.
+- Дальше: дождаться green на PR #2 и merge.
+

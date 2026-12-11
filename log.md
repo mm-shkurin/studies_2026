@@ -78,3 +78,8 @@
 - Результат: галочки на push/PR в Actions.
 - Дальше: push + PR в main, дождаться green.
 
+
+## 2026-12-11 23:48 — fix(repo): DiffEq INDEX for CI hygiene
+- Сделано: заглушка DiffEq/materials/INDEX.md после падения hygiene в Actions.
+- Дальше: green CI → merge PR #2.
+
