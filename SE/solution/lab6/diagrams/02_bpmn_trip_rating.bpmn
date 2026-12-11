@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<b:definitions xmlns:b="http://www.omg.org/spec/BPMN/20100524/MODEL"
+               xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI"
+               xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+               xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+               xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0"
+               xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               id="defs_trip_rating"
+               targetNamespace="urn:omgtu:software-engineering:variant-10-taxipark"
+               exporter="Studies2026 lab6 generator">
+  <b:message id="msg02_started" name="Поездка начата" />
+  <b:message id="msg02_completed" name="Поездка завершена" />
+  <b:message id="msg02_notify" name="Уведомление о завершении" />
+  <b:message id="msg02_rating" name="Оценка поездки" />
+  <b:process id="p_passenger_02" name="Пассажир" isExecutable="false">
+    <b:startEvent id="p02_notify" name="Уведомление о завершении">
+      <b:outgoing>p02_f1</b:outgoing>
+      <b:messageEventDefinition id="msgdef_p02_notify" messageRef="msg02_notify" />
+    </b:startEvent>
+    <b:exclusiveGateway id="p02_xor" name="Оставить оценку?" gatewayDirection="Diverging" default="p02_f5">
+      <b:incoming>p02_f1</b:incoming><b:outgoing>p02_f2</b:outgoing><b:outgoing>p02_f5</b:outgoing>
+    </b:exclusiveGateway>
+    <b:userTask id="p02_rate" name="Оценить поездку"><b:incoming>p02_f2</b:incoming><b:outgoing>p02_f3</b:outgoing></b:userTask>
+    <b:sendTask id="p02_send" name="Отправить оценку" messageRef="msg02_rating"><b:incoming>p02_f3</b:incoming><b:outgoing>p02_f4</b:outgoing></b:sendTask>
+    <b:endEvent id="p02_end_rated" name="Оценка отправлена"><b:incoming>p02_f4</b:incoming></b:endEvent>
+    <b:endEvent id="p02_end_skip" name="Без оценки"><b:incoming>p02_f5</b:incoming></b:endEvent>
+    <b:sequenceFlow id="p02_f1" sourceRef="p02_notify" targetRef="p02_xor" />
+    <b:sequenceFlow id="p02_f2" sourceRef="p02_xor" targetRef="p02_rate" name="Да"><b:conditionExpression xsi:type="b:tFormalExpression">leave_rating = true</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="p02_f3" sourceRef="p02_rate" targetRef="p02_send" />
+    <b:sequenceFlow id="p02_f4" sourceRef="p02_send" targetRef="p02_end_rated" />
+    <b:sequenceFlow id="p02_f5" sourceRef="p02_xor" targetRef="p02_end_skip" name="Нет" />
+  </b:process>
+  <b:process id="p_system_02" name="Система заказа" isExecutable="false">
+    <b:startEvent id="s02_start" name="Старт поездки">
+      <b:outgoing>s02_f1</b:outgoing>
+      <b:messageEventDefinition id="msgdef_s02_start" messageRef="msg02_started" />
+    </b:startEvent>
+    <b:serviceTask id="s02_progress" name="Отметить IN_PROGRESS"><b:incoming>s02_f1</b:incoming><b:outgoing>s02_f2</b:outgoing></b:serviceTask>
+    <b:exclusiveGateway id="s02_xor_fail" name="Срыв поездки?" gatewayDirection="Diverging" default="s02_f3">
+      <b:incoming>s02_f2</b:incoming><b:outgoing>s02_f3</b:outgoing><b:outgoing>s02_f10</b:outgoing>
+    </b:exclusiveGateway>
+    <b:receiveTask id="s02_recv_done" name="Получить завершение" messageRef="msg02_completed"><b:incoming>s02_f3</b:incoming><b:outgoing>s02_f4</b:outgoing></b:receiveTask>
+    <b:serviceTask id="s02_complete" name="Отметить COMPLETED"><b:incoming>s02_f4</b:incoming><b:outgoing>s02_f5</b:outgoing></b:serviceTask>
+    <b:sendTask id="s02_notify" name="Уведомить пассажира" messageRef="msg02_notify"><b:incoming>s02_f5</b:incoming><b:outgoing>s02_f6</b:outgoing></b:sendTask>
+    <b:exclusiveGateway id="s02_xor_rate" name="Оценка?" gatewayDirection="Diverging" default="s02_f9">
+      <b:incoming>s02_f6</b:incoming><b:outgoing>s02_f7</b:outgoing><b:outgoing>s02_f9</b:outgoing>
+    </b:exclusiveGateway>
+    <b:receiveTask id="s02_recv_rate" name="Получить оценку" messageRef="msg02_rating"><b:incoming>s02_f7</b:incoming><b:outgoing>s02_f8</b:outgoing></b:receiveTask>
+    <b:endEvent id="s02_end_ok" name="Поездка с оценкой"><b:incoming>s02_f8</b:incoming></b:endEvent>
+    <b:endEvent id="s02_end_norate" name="Поездка завершена"><b:incoming>s02_f9</b:incoming></b:endEvent>
+    <b:endEvent id="s02_end_fail" name="Поездка не завершена"><b:incoming>s02_f10</b:incoming></b:endEvent>
+    <b:sequenceFlow id="s02_f1" sourceRef="s02_start" targetRef="s02_progress" />
+    <b:sequenceFlow id="s02_f2" sourceRef="s02_progress" targetRef="s02_xor_fail" />
+    <b:sequenceFlow id="s02_f3" sourceRef="s02_xor_fail" targetRef="s02_recv_done" name="Нет" />
+    <b:sequenceFlow id="s02_f4" sourceRef="s02_recv_done" targetRef="s02_complete" />
+    <b:sequenceFlow id="s02_f5" sourceRef="s02_complete" targetRef="s02_notify" />
+    <b:sequenceFlow id="s02_f6" sourceRef="s02_notify" targetRef="s02_xor_rate" />
+    <b:sequenceFlow id="s02_f7" sourceRef="s02_xor_rate" targetRef="s02_recv_rate" name="Да"><b:conditionExpression xsi:type="b:tFormalExpression">rating_expected = true</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="s02_f8" sourceRef="s02_recv_rate" targetRef="s02_end_ok" />
+    <b:sequenceFlow id="s02_f9" sourceRef="s02_xor_rate" targetRef="s02_end_norate" name="Нет" />
+    <b:sequenceFlow id="s02_f10" sourceRef="s02_xor_fail" targetRef="s02_end_fail" name="Да"><b:conditionExpression xsi:type="b:tFormalExpression">trip_disrupted = true</b:conditionExpression></b:sequenceFlow>
+  </b:process>
+  <b:process id="p_driver_02" name="Водитель" isExecutable="false">
+    <b:startEvent id="d02_start" name="Готов к поездке"><b:outgoing>d02_f1</b:outgoing></b:startEvent>
+    <b:userTask id="d02_begin" name="Начать поездку"><b:incoming>d02_f1</b:incoming><b:outgoing>d02_f2</b:outgoing></b:userTask>
+    <b:sendTask id="d02_send_start" name="Сообщить о старте" messageRef="msg02_started"><b:incoming>d02_f2</b:incoming><b:outgoing>d02_f3</b:outgoing></b:sendTask>
+    <b:userTask id="d02_finish" name="Завершить поездку"><b:incoming>d02_f3</b:incoming><b:outgoing>d02_f4</b:outgoing></b:userTask>
+    <b:sendTask id="d02_send_done" name="Сообщить о завершении" messageRef="msg02_completed"><b:incoming>d02_f4</b:incoming><b:outgoing>d02_f5</b:outgoing></b:sendTask>
+    <b:endEvent id="d02_end" name="Поездка окончена"><b:incoming>d02_f5</b:incoming></b:endEvent>
+    <b:sequenceFlow id="d02_f1" sourceRef="d02_start" targetRef="d02_begin" />
+    <b:sequenceFlow id="d02_f2" sourceRef="d02_begin" targetRef="d02_send_start" />
+    <b:sequenceFlow id="d02_f3" sourceRef="d02_send_start" targetRef="d02_finish" />
+    <b:sequenceFlow id="d02_f4" sourceRef="d02_finish" targetRef="d02_send_done" />
+    <b:sequenceFlow id="d02_f5" sourceRef="d02_send_done" targetRef="d02_end" />
+  </b:process>
+  <b:collaboration id="collab_trip_rating" name="Выполнение поездки и оценка">
+    <b:participant id="participant_passenger_02" name="Пассажир" processRef="p_passenger_02" />
+    <b:participant id="participant_system_02" name="Система заказа" processRef="p_system_02" />
+    <b:participant id="participant_driver_02" name="Водитель" processRef="p_driver_02" />
+    <b:messageFlow id="m02_started" name="Поездка начата" sourceRef="d02_send_start" targetRef="s02_start" messageRef="msg02_started" />
+    <b:messageFlow id="m02_completed" name="Поездка завершена" sourceRef="d02_send_done" targetRef="s02_recv_done" messageRef="msg02_completed" />
+    <b:messageFlow id="m02_notify" name="Уведомление о завершении" sourceRef="s02_notify" targetRef="p02_notify" messageRef="msg02_notify" />
+    <b:messageFlow id="m02_rating" name="Оценка поездки" sourceRef="p02_send" targetRef="s02_recv_rate" messageRef="msg02_rating" />
+  </b:collaboration>
+  <d:BPMNDiagram id="diagram_trip_rating">
+    <d:BPMNPlane id="plane_trip_rating" bpmnElement="collab_trip_rating">
+      <d:BPMNShape id="shape_participant_passenger_02" bpmnElement="participant_passenger_02" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="70" width="1920" height="280" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_participant_system_02" bpmnElement="participant_system_02" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="380" width="1920" height="400" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_participant_driver_02" bpmnElement="participant_driver_02" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="820" width="1920" height="220" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p02_notify" bpmnElement="p02_notify" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="160" y="160" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p02_xor" bpmnElement="p02_xor" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="280" y="155" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p02_rate" bpmnElement="p02_rate" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="420" y="140" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p02_send" bpmnElement="p02_send" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="660" y="140" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p02_end_rated" bpmnElement="p02_end_rated" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="900" y="160" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p02_end_skip" bpmnElement="p02_end_skip" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="280" y="270" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s02_start" bpmnElement="s02_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="160" y="500" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s02_progress" bpmnElement="s02_progress" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="260" y="480" width="200" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s02_xor_fail" bpmnElement="s02_xor_fail" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="520" y="492" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s02_recv_done" bpmnElement="s02_recv_done" isMarkerVisible="true" bioc:stroke="#6A1B9A" bioc:fill="#CE93D8" color:background-color="#CE93D8" color:border-color="#6A1B9A">
+        <dc:Bounds x="640" y="480" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s02_complete" bpmnElement="s02_complete" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="880" y="480" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s02_notify" bpmnElement="s02_notify" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1120" y="480" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s02_xor_rate" bpmnElement="s02_xor_rate" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="1380" y="492" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s02_recv_rate" bpmnElement="s02_recv_rate" isMarkerVisible="true" bioc:stroke="#6A1B9A" bioc:fill="#CE93D8" color:background-color="#CE93D8" color:border-color="#6A1B9A">
+        <dc:Bounds x="1500" y="460" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s02_end_ok" bpmnElement="s02_end_ok" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1740" y="480" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s02_end_norate" bpmnElement="s02_end_norate" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1380" y="620" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s02_end_fail" bpmnElement="s02_end_fail" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="520" y="650" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d02_start" bpmnElement="d02_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="160" y="900" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d02_begin" bpmnElement="d02_begin" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="260" y="880" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d02_send_start" bpmnElement="d02_send_start" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="500" y="880" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d02_finish" bpmnElement="d02_finish" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="740" y="880" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d02_send_done" bpmnElement="d02_send_done" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="980" y="880" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d02_end" bpmnElement="d02_end" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1220" y="900" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNEdge id="edge_p02_f1" bpmnElement="p02_f1">
+        <di:waypoint x="200" y="180" />
+        <di:waypoint x="280" y="180" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_p02_f2" bpmnElement="p02_f2">
+        <di:waypoint x="330" y="180" />
+        <di:waypoint x="420" y="177" />
+        <d:BPMNLabel>
+          <dc:Bounds x="347" y="164" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_p02_f3" bpmnElement="p02_f3">
+        <di:waypoint x="610" y="177" />
+        <di:waypoint x="660" y="177" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_p02_f4" bpmnElement="p02_f4">
+        <di:waypoint x="850" y="177" />
+        <di:waypoint x="900" y="180" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_p02_f5" bpmnElement="p02_f5">
+        <di:waypoint x="305" y="205" />
+        <di:waypoint x="305" y="290" />
+        <di:waypoint x="280" y="290" />
+        <d:BPMNLabel>
+          <dc:Bounds x="277" y="234" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s02_f1" bpmnElement="s02_f1">
+        <di:waypoint x="200" y="520" />
+        <di:waypoint x="260" y="517" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s02_f2" bpmnElement="s02_f2">
+        <di:waypoint x="460" y="517" />
+        <di:waypoint x="520" y="517" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s02_f3" bpmnElement="s02_f3">
+        <di:waypoint x="570" y="517" />
+        <di:waypoint x="640" y="517" />
+        <d:BPMNLabel>
+          <dc:Bounds x="577" y="503" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s02_f4" bpmnElement="s02_f4">
+        <di:waypoint x="830" y="517" />
+        <di:waypoint x="880" y="517" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s02_f5" bpmnElement="s02_f5">
+        <di:waypoint x="1070" y="517" />
+        <di:waypoint x="1120" y="517" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s02_f6" bpmnElement="s02_f6">
+        <di:waypoint x="1310" y="517" />
+        <di:waypoint x="1380" y="517" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s02_f7" bpmnElement="s02_f7">
+        <di:waypoint x="1430" y="517" />
+        <di:waypoint x="1465" y="517" />
+        <di:waypoint x="1465" y="497" />
+        <di:waypoint x="1500" y="497" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1420" y="503" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s02_f8" bpmnElement="s02_f8">
+        <di:waypoint x="1690" y="497" />
+        <di:waypoint x="1740" y="500" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s02_f9" bpmnElement="s02_f9">
+        <di:waypoint x="1405" y="542" />
+        <di:waypoint x="1405" y="640" />
+        <di:waypoint x="1380" y="640" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1377" y="577" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s02_f10" bpmnElement="s02_f10">
+        <di:waypoint x="545" y="542" />
+        <di:waypoint x="545" y="670" />
+        <di:waypoint x="520" y="670" />
+        <d:BPMNLabel>
+          <dc:Bounds x="517" y="592" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_d02_f1" bpmnElement="d02_f1">
+        <di:waypoint x="200" y="920" />
+        <di:waypoint x="260" y="917" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_d02_f2" bpmnElement="d02_f2">
+        <di:waypoint x="450" y="917" />
+        <di:waypoint x="500" y="917" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_d02_f3" bpmnElement="d02_f3">
+        <di:waypoint x="690" y="917" />
+        <di:waypoint x="740" y="917" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_d02_f4" bpmnElement="d02_f4">
+        <di:waypoint x="930" y="917" />
+        <di:waypoint x="980" y="917" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_d02_f5" bpmnElement="d02_f5">
+        <di:waypoint x="1170" y="917" />
+        <di:waypoint x="1220" y="920" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m02_started" bpmnElement="m02_started">
+        <di:waypoint x="595" y="880" />
+        <di:waypoint x="595" y="780" />
+        <di:waypoint x="180" y="780" />
+        <di:waypoint x="180" y="540" />
+        <d:BPMNLabel>
+          <dc:Bounds x="325" y="766" width="125" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m02_completed" bpmnElement="m02_completed">
+        <di:waypoint x="1075" y="880" />
+        <di:waypoint x="1075" y="800" />
+        <di:waypoint x="735" y="800" />
+        <di:waypoint x="735" y="554" />
+        <d:BPMNLabel>
+          <dc:Bounds x="831" y="786" width="148" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m02_notify" bpmnElement="m02_notify">
+        <di:waypoint x="1215" y="480" />
+        <di:waypoint x="1215" y="350" />
+        <di:waypoint x="180" y="350" />
+        <di:waypoint x="180" y="200" />
+        <d:BPMNLabel>
+          <dc:Bounds x="608" y="336" width="180" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m02_rating" bpmnElement="m02_rating">
+        <di:waypoint x="755" y="214" />
+        <di:waypoint x="755" y="370" />
+        <di:waypoint x="1595" y="370" />
+        <di:waypoint x="1595" y="460" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1112" y="356" width="125" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+    </d:BPMNPlane>
+  </d:BPMNDiagram>
+</b:definitions>

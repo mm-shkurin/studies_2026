@@ -257,3 +257,91 @@ bconvert --execute OK. /check-lab NLP 3 solution â **ÑÐ´Ð°Ð²Ð°Ñ
   - ПЗ 3: mlsum/ru subset 2500/500; LDA/NMF/SVD sklearn + LDA/NMF gensim; темы проинтерпретированы. nbconvert EXIT 0. Данные — ссылки архивной ЛР 5 (условия ЛР 5 2026 нет).
 - Решения: ПЗ «дистилляция» на вики без текста — не делали; вместо третьей со ссылкой взято тематическое моделирование. Для hh при 403 API — HTML JobPosting. Softmax по определению (`sum exp`), не опечатка методички.
 - Дальше: сдать ПЗ 1–3; при появлении текста — дистилляция/квантование; сдать ЛР 2–3.
+
+## 2026-12-11 19:31 — ДЗ dz2: память и rules как в AdaptiveTutor
+- Сделано: перестроен контур памяти в solution/dz2/ по образцу AdaptiveTutor/Delikat: always-on .gigacode/rules/, on-demand .gigacode/guidelines/session-memory.md, PROGRESS.md как план-чекбоксы, summaries/ + session-handoff как writer why/quirks, bootstrap .memory-bank/, entry CLAUDE.md. Имена docs/ai/* методички сохранены. DECISIONS дописан.
+- Результат: харнесс этапа 2 совпадает с привычным паттерном агента; [~] = спринт 0.
+- Решения: не копировать ProductSpecification/stories — укладка в docs/ai; учёт Studies (NLP/progress.md) отдельно от Memory Bank.
+- Дальше: спринт 0 (каркас /health / Compose).
+- Примечание: при сбое кодировки часть незакоммиченных записей NLP/log.md за декабрь могла потеряться (восстановлен HEAD); эта запись фиксирует текущее состояние dz2.
+
+## 2026-12-11 19:33 — ДЗ dz2: микс Skills + clear-session без push
+- Сделано: guideline skill-layers.md (слой A обязательные / слой B рабочий контур); skill clear-session по образцу AdaptiveTutor/Delikat (в absolute555 файла нет) с session-handoff и без git push. Обновлены CLAUDE.md, workflow, session-memory, README, PROGRESS, DECISIONS.
+- Результат: B вызывает A в точках API/security/handoff; clear-session не пушит.
+- Решения: push вырезан по просьбе пользователя; источник clear-session — AdaptiveTutor/Delikat.
+- Дальше: спринт 0.
+
+## 2026-12-11 19:38 — ДЗ dz2: clear-session + решение микс A/B
+- Сделано: session-handoff — DECISIONS «Микс Skills: два слоя, B вызывает A»; summary docs/ai/summaries/skill-mix-ab.md; PROGRESS обновлён; .memory-bank/index.md resume. Затем clear-session без push.
+- Результат: A = add-wiki-endpoint / security-review / session-handoff; B = delivery-loop (+ UI/check/skeptic/memory-bank), конец чата clear-session.
+- Дальше: New Chat → PROGRESS → спринт 0.
+
+## 2026-12-11 19:40 — ДЗ dz2: Memory Bank из условия + аудит репо
+- Сделано: наполнен solution/dz2/.memory-bank/ (MVP, приёмка, роли, спринты, харнесс, тесты, отчёт, known-traps из dz/GOTCHAS, карта 
+epo-sources.md); обновлены index/stack; стек методички подтверждён пользователем; закрыт открытый вопрос про стек в progress.md; панель README.
+- Результат: энциклопедия готова к спринту 0; текущий [~] не дублировался в MB.
+- Решения: стек без замен; грабли первой попытки — в MB как справочник, код dz/ не мёржить; lab4/WebDev/SE в MB не как эталон API.
+- Дальше: спринт 0 через delivery-loop.
+
+## 2026-12-11 19:54 — ДЗ dz2: спринт 0 каркас backend/frontend/infra
+- Сделано: layout solution/dz2/backend|frontend|infra; async FastAPI три слоя api→services→models; /health (+ /api/health); React/Vite SPA; Compose + nginx gateway; обновлены Rules/Skills/DECISIONS/PROJECT/PROGRESS/GOTCHAS/MB; pytest 2/2 в venv studies2026-miniwiki.
+- Результат: health-тесты зелёные; docker compose up --build не прогнан — Docker Desktop не запущен (GOTCHAS).
+- Решения: UI React вместо Jinja2 (допустимая замена); SQLite async; каталоги backend/frontend/infra.
+- Дальше: поднять Docker Desktop → compose из infra/; затем спринт 1.
+
+## 2026-12-11 20:22 — ДЗ dz2: спринт 1 CRUD + XSS (без Docker)
+- Сделано: модель Page/Tag; async CRUD /api/pages; markdown+nh3; XSS и CRUD тесты; UI список/создание/просмотр; security-review script → backend/frontend; спринт 0 Compose → [S]; auth отложен на спринт 3.
+- Результат: pytest 5/5; XSS <script>/javascript: срезаются; grep: ожидаемые hits (secret_key default, dangerouslySetInnerHTML после nh3).
+- Решения: открытый CRUD до спринта 3; продолжение без Compose по запросу.
+- Дальше: спринт 2 — поиск, теги в API/UI, дерево.
+
+## 2026-12-11 20:25 — ДЗ dz2: спринт 2 поиск/теги/дерево
+- Сделано: /api/search, /api/tags, /api/pages/tree; UI поиск+дерево+теги; тесты 	est_search.py.
+- Результат: pytest 7/7.
+- Дальше: спринт 3 — auth и роли admin/editor/reader.
+
+## 2026-12-11 20:36 — ДЗ dz2: спринт 3 auth/роли (без Docker)
+- Сделано: User + argon2; login/logout/me (cookie + Bearer itsdangerous); bootstrap admin из env и демо editor/reader; фильтрация list/get/search/tree/tags по `public` для reader/anon; запись только admin|editor; UI логин; `test_roles.py`; StaticPool для sqlite :memory:; Compose по-прежнему [S].
+- Результат: pytest 10/10; security-review: 2 ожидаемых hit (secret_key default, dangerouslySetInnerHTML после nh3).
+- Решения: тот же токен в cookie и Bearer (как в dz/); экспорт не трогали — спринт 4.
+- Дальше: спринт 4 — экспорт ZIP `.md` только admin.
+
+## 2026-12-11 20:43 — ДЗ dz2: спринт 4 экспорт ZIP (без Docker)
+- Сделано: `GET /api/export` → ZIP (`docs/nlp` → `docs/nlp.md` + front matter); только admin; `test_export.py`; кнопка «Экспорт ZIP» в UI; Compose [S].
+- Результат: pytest 11/11; security-review: 2 ожидаемых hit.
+- Решения: формат пути→файл как в первой попытке dz/; экспорт всех страниц (не только public).
+- Дальше: отчёт report.md/docx; при Docker — compose.
+
+## 2026-12-11 20:52 — ДЗ dz2: Docker Compose up + smoke
+- Сделано: `docker compose up --build` из `infra/`; из‑за занятых 8000/8080 (delikat) порты в `.env` → backend 8020, gateway 8088; smoke через gateway: health, login, CRUD, XSS strip, reader-only-public, search, export ZIP admin-only, UI 200.
+- Результат: backend healthy; gateway :8088; export `docs/nlp.md` + `private/notes.md`; editor export 403.
+- Решения: не останавливать чужие стеки — смена портов в `.env`.
+- Дальше: отчёт; скриншоты GigaIDE; сдача.
+
+## 2026-12-11 20:56 — ДЗ dz2: HTML-мокапы UI как wiki.pmifi
+- Сделано: эталон wiki.pmifi.ru (Wiki.js: чёрная шапка, сайдбар #1976D2); паттерн мокапов AdaptiveTutor; `docs/mockups/` — SCREEN-PLAN, assets/wiki-shell.css, desktop+mobile (login/home/page/edit/search); обновлён ui-conventions.
+- Результат: галерея `docs/mockups/index.html`; текущий React UI не трогали.
+- Дальше: согласовать макеты → `frontend-delivery` перенос в React.
+
+## 2026-12-11 21:04 — ДЗ dz2: design-process + mvp-skeptic по мокапам
+- Сделано: прогон design-process (Recommended B) и mvp-skeptic plan; закрыты HIGH — `03-page-admin` (+Export), `03-page-reader`, `04-edit-new`, title-first actions, compact mobile, без мёртвых Тегов; REVIEW + DECISIONS; SCREEN-PLAN обновлён.
+- Результат: первый вердикт iterate/доработать; после правок — готово к согласованию перед frontend-delivery.
+- Решения: направление B; экран фильтра тегов отложен (chips).
+- Дальше: ок пользователя → перенос в React.
+
+## 2026-12-11 21:06 — ДЗ dz2: логотип MiniWiki в мокапы
+- Сделано: SVG mark «открытая книга» (#1976D2, не butterfly Wiki.js); файлы `docs/mockups/assets/logos/` + `frontend/public/miniwiki-mark.svg`; заменены все brand-mark в desktop/mobile.
+- Результат: лого в шапке и на login.
+- Дальше: согласование UI → frontend-delivery.
+
+## 2026-12-11 21:15 — ДЗ dz2: React UI по мокапам (frontend-delivery)
+- Сделано: роутинг React (`Shell`/`Tree`, login/home/page/edit/search); стили `wiki.css` с `@media` ≤900px; Vite proxy → `:8020`; `npm run build`; rebuild gateway; `.dockerignore`; 403 на странице → «недоступна».
+- Результат: UI/login/health 200 на `:8088`; login admin + tree OK; prod-сборка ~281 kB JS.
+- Решения: Bearer в `localStorage`; предпросмотр редактора — исходный MD до сохранения (HTML после nh3 на сервере).
+- Дальше: отчёт `report.md`/`report.docx`; скриншоты GigaIDE; EduCab.
+
+## 2026-12-11 21:23 — ДЗ dz2: отчёт report.md → report.docx
+- Сделано: `report.md` по этапам ДЗ (введение, 4 подраздела, заключение с GOTCHAS, ГОСТ-список); рис. harness/skills/UI в `docs/img/`; конвертация md-to-docx (`fit-gost-bibliography-7.0.100-2018`).
+- Результат: `solution/dz2/report.docx` (~620 KB); титул ФИТ-242, Бугаенко И.Е.
+- Решения: скрины Skills — содержимое SKILL.md/scripts + схема слоёв (GigaIDE Desktop на машине нет); UI — с gateway :8088.
+- Дальше: студент подписывает и загружает в EduCab.

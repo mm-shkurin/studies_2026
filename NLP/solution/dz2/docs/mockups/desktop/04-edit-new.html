@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1400" />
+  <title>Новая страница — MiniWiki</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../assets/wiki-shell.css" />
+</head>
+<body class="desktop">
+  <header class="app-header">
+    <a class="brand" href="02-home.html">
+      <img class="brand-mark" src="../assets/logos/miniwiki-mark.svg" width="32" height="32" alt="MiniWiki" />
+      <span>MiniWiki</span>
+    </a>
+    <form class="search" action="05-search.html">
+      <i data-lucide="search" width="18" height="18"></i>
+      <input type="search" name="q" placeholder="Поиск..." />
+    </form>
+    <div class="header-actions">
+      <div class="user-chip">
+        <span class="avatar">E</span>
+        <span>editor</span>
+        <span class="role-pill">editor</span>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-actions">
+        <a class="side-btn icon-only" href="02-home.html" style="text-decoration:none"><i data-lucide="home" width="18" height="18"></i></a>
+        <button class="side-btn" type="button"><i data-lucide="list-tree" width="18" height="18"></i> Обзор</button>
+      </div>
+      <div class="side-sep"></div>
+      <ul class="tree">
+        <li>
+          <details open>
+            <summary><i class="chev" data-lucide="chevron-right" width="16" height="16"></i> docs</summary>
+            <a href="03-page.html">nlp</a>
+          </details>
+        </li>
+      </ul>
+    </aside>
+    <div class="main">
+      <nav class="breadcrumb">
+        <a href="02-home.html"><i data-lucide="home" width="14" height="14"></i></a>
+        <span>/</span>
+        <span class="here">новая страница</span>
+      </nav>
+      <main class="content">
+        <h1 class="page-title">Новая страница</h1>
+        <p class="page-meta">Пустая форма создания (не путать с правкой)</p>
+        <div class="page-actions">
+          <a class="btn btn-ghost" href="04-edit-preview.html"><i data-lucide="eye" width="16" height="16"></i> Предпросмотр</a>
+          <a class="btn btn-primary" href="03-page.html"><i data-lucide="save" width="16" height="16"></i> Создать</a>
+        </div>
+        <hr class="hr" />
+        <form class="editor-grid" action="03-page.html">
+          <label>Путь
+            <input name="path" placeholder="docs/new-topic" value="" />
+          </label>
+          <label>Заголовок
+            <input name="title" placeholder="Заголовок" value="" />
+          </label>
+          <label>Теги (через запятую)
+            <input name="tags" placeholder="public" value="public" />
+          </label>
+          <label>Markdown
+            <textarea name="body_md" placeholder="Текст страницы…"></textarea>
+          </label>
+        </form>
+      </main>
+    </div>
+  </div>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

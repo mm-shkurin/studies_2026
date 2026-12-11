@@ -1,6 +1,7 @@
 <!-- source: https://wiki.pmifi.ru/disciplines/nlp -->
-<!-- updated: 2026-11-06T05:01:48.386Z -->
-<!-- author: Михаил Гуненков -->
+<!-- updated: 2026-12-09T08:31:01.370Z -->
+<!-- author: Иван Бугаенко -->
+<!-- scraped: 2026-12-11 -->
 
 # Обработка естественного языка
 
@@ -38,6 +39,11 @@
 
 - [Основы LLM и RAG](disciplines__nlp__lectures__llms.md)
 - [Обучение и механизм рассуждений в LLM](disciplines__nlp__lectures__training-reasoning.md)
+- [Разработка AI-агентов на основе LLM V2](disciplines__nlp__lectures__agents-2.md)
+
+### Тематическое моделирование
+
+- [Введение в тематическое моделирование. EM-алгоритм. Регуляризаторы](disciplines__nlp__lectures__topic-modeling-2.md)
 
 ## Лабораторные работы (60 баллов)
 
@@ -46,14 +52,14 @@
 | 1 | [Python и введение NLP. Полносвязная нейронная сеть. Реализация Word2Vec](disciplines__nlp__laboratory-works__torch-w2v.md) | **12 баллов** |
 | 2 | [Классификация текстов с применением RNN](disciplines__nlp__laboratory-works__rnn.md) | **12 баллов** |
 | 3 | [Архитектура Трансформер. Обучение генеративного трансформера (GPT)](disciplines__nlp__laboratory-works__gpt.md) | **12 баллов** |
-| 4 | Решение прикладных задач NLP: суммаризация документов и вопросно-ответные системы | **12 баллов** |
-| 5 | Тонкая настройка больших языковых моделей с применением LoRA | **12 баллов** |
+| 4 | [Решение прикладных задач NLP: вопросно-ответные системы](disciplines__nlp__laboratory-works__rag.md) | **12 баллов** |
+| 5 | [Тонкая настройка больших языковых моделей с применением LoRA](disciplines__nlp__laboratory-works__lora.md) | **12 баллов** |
 
 ## Практические задачи (20 баллов, 5 баллов за задачу)
 
 - [Парсинг текстовых документов с использованием параллельных технологий](disciplines__nlp__laboratory-works__hh.md)
 - [Реализация внимания в классической RNN](disciplines__nlp__laboratory-works__attention.md)
-- Оптимизация весов больших языковых моделей (дистилляция и квантование)
+- [Оптимизация весов больших языковых моделей](disciplines__nlp__laboratory-works__distil.md)
 - [Тематическое моделирование средствами sklearn и gensim](disciplines__nlp__laboratory-works__gensim-sklearn-topic-modeling.md)
 
 ## Домашнее задание (20 баллов)

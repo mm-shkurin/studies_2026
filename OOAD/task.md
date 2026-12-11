@@ -103,9 +103,17 @@
 - [ ] Не копировать Game/квант из `lab3/05` (PR 2 уже сдан)
 - [ ] Вне: collision (ЛР 4), лобби/рейтинг/реплей, pipeline «пустой объект», duplex
 
-## ЛР 4 — коллизии (ориентир)
+## ЛР 4 — коллизии (карта по веткам, 07.12)
 
-- Ветка `lab4/collision`; спека 09
+Канона преподавателя **нет**. Режим: ориентир `lab4/collision` + спека 09 + шторминг D п.5. Полная карта — `progress.md` → «Карта ЛР 4».
+
+Краткий чек-лист (не бланк):
+- [ ] `ICollidable` / spatial index / precomputed checker + `CollisionData`
+- [ ] `CheckCollisionCommand` + `UpdateSpatialIndexCommand` + IoC
+- [ ] Уничтожение по правилу → repo; **не** матрица внутри `MoveCommand`
+- [ ] CODE_STYLE; **не** `IMovable`; Singleton/Composite запрещены
+- [ ] Тесты + `dotnet test`; coverage > 90% при внешней сдаче
+- [ ] Вне: астероиды, рейтинг, реплей, invent формата matrix без ASK
 
 ## Открыто
 

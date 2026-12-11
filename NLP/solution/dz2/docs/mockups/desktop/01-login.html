@@ -1,0 +1,32 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1400" />
+  <title>Вход — MiniWiki</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/wiki-shell.css" />
+</head>
+<body class="desktop">
+  <div class="auth-page">
+    <form class="auth-card" action="02-home.html">
+      <div style="display:flex;justify-content:center;margin-bottom:12px">
+        <img class="brand-mark lg" src="../assets/logos/miniwiki-mark.svg" width="48" height="48" alt="MiniWiki" />
+      </div>
+      <h1>MiniWiki</h1>
+      <p class="sub">Войдите, чтобы редактировать страницы</p>
+      <div class="field">
+        <label for="user">Логин</label>
+        <input id="user" name="username" autocomplete="username" placeholder="admin" />
+      </div>
+      <div class="field">
+        <label for="pass">Пароль</label>
+        <input id="pass" type="password" name="password" autocomplete="current-password" />
+      </div>
+      <button class="btn btn-primary" type="submit">Войти</button>
+      <p class="auth-hint">Демо: <code>admin/admin</code>, <code>editor/editor</code>, <code>reader/reader</code>.<br />Без входа доступны только страницы с тегом <code>public</code>.</p>
+    </form>
+  </div>
+</body>
+</html>

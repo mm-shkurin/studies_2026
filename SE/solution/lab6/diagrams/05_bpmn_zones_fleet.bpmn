@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<b:definitions xmlns:b="http://www.omg.org/spec/BPMN/20100524/MODEL"
+               xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI"
+               xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+               xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+               xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0"
+               xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               id="defs_zones_fleet"
+               targetNamespace="urn:omgtu:software-engineering:variant-10-taxipark"
+               exporter="Studies2026 lab6 generator">
+  <b:message id="msg05_draft" name="Черновик зон" />
+  <b:message id="msg05_decision" name="Решение по зонам" />
+  <b:process id="p_planner_05" name="Планировщик флота" isExecutable="false">
+    <b:startEvent id="pl05_start" name="Старт планирования"><b:outgoing>pl05_f1</b:outgoing></b:startEvent>
+    <b:serviceTask id="pl05_collect" name="Собрать данные флота"><b:incoming>pl05_f1</b:incoming><b:outgoing>pl05_f2</b:outgoing></b:serviceTask>
+    <b:userTask id="pl05_draft" name="Подготовить черновик зон"><b:incoming>pl05_f2</b:incoming><b:outgoing>pl05_f3</b:outgoing></b:userTask>
+    <b:exclusiveGateway id="pl05_join" name="Слияние" gatewayDirection="Converging">
+      <b:incoming>pl05_f3</b:incoming><b:incoming>pl05_f11</b:incoming><b:outgoing>pl05_f4</b:outgoing>
+    </b:exclusiveGateway>
+    <b:serviceTask id="pl05_check" name="Проверить ограничения"><b:incoming>pl05_f4</b:incoming><b:outgoing>pl05_f5</b:outgoing></b:serviceTask>
+    <b:sendTask id="pl05_send" name="Отправить на согласование" messageRef="msg05_draft"><b:incoming>pl05_f5</b:incoming><b:outgoing>pl05_f6</b:outgoing></b:sendTask>
+    <b:receiveTask id="pl05_recv" name="Получить решение" messageRef="msg05_decision"><b:incoming>pl05_f6</b:incoming><b:outgoing>pl05_f7</b:outgoing></b:receiveTask>
+    <b:exclusiveGateway id="pl05_xor" name="Утверждено?" gatewayDirection="Diverging" default="pl05_f10">
+      <b:incoming>pl05_f7</b:incoming>
+      <b:outgoing>pl05_f8</b:outgoing><b:outgoing>pl05_f10</b:outgoing><b:outgoing>pl05_f12</b:outgoing>
+    </b:exclusiveGateway>
+    <b:serviceTask id="pl05_publish" name="Опубликовать версию"><b:incoming>pl05_f8</b:incoming><b:outgoing>pl05_f9</b:outgoing></b:serviceTask>
+    <b:endEvent id="pl05_end_ok" name="Утверждено"><b:incoming>pl05_f9</b:incoming></b:endEvent>
+    <b:userTask id="pl05_fix" name="Исправить замечания"><b:incoming>pl05_f10</b:incoming><b:outgoing>pl05_f11</b:outgoing></b:userTask>
+    <b:endEvent id="pl05_end_reject" name="Не утверждено"><b:incoming>pl05_f12</b:incoming></b:endEvent>
+    <b:sequenceFlow id="pl05_f1" sourceRef="pl05_start" targetRef="pl05_collect" />
+    <b:sequenceFlow id="pl05_f2" sourceRef="pl05_collect" targetRef="pl05_draft" />
+    <b:sequenceFlow id="pl05_f3" sourceRef="pl05_draft" targetRef="pl05_join" />
+    <b:sequenceFlow id="pl05_f4" sourceRef="pl05_join" targetRef="pl05_check" />
+    <b:sequenceFlow id="pl05_f5" sourceRef="pl05_check" targetRef="pl05_send" />
+    <b:sequenceFlow id="pl05_f6" sourceRef="pl05_send" targetRef="pl05_recv" />
+    <b:sequenceFlow id="pl05_f7" sourceRef="pl05_recv" targetRef="pl05_xor" />
+    <b:sequenceFlow id="pl05_f8" sourceRef="pl05_xor" targetRef="pl05_publish" name="Да"><b:conditionExpression xsi:type="b:tFormalExpression">approved = true</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="pl05_f9" sourceRef="pl05_publish" targetRef="pl05_end_ok" />
+    <b:sequenceFlow id="pl05_f10" sourceRef="pl05_xor" targetRef="pl05_fix" name="Нет" />
+    <b:sequenceFlow id="pl05_f11" sourceRef="pl05_fix" targetRef="pl05_join" />
+    <b:sequenceFlow id="pl05_f12" sourceRef="pl05_xor" targetRef="pl05_end_reject" name="Отказ"><b:conditionExpression xsi:type="b:tFormalExpression">rejected = true</b:conditionExpression></b:sequenceFlow>
+  </b:process>
+  <b:process id="p_manager_05" name="Руководитель / согласующий" isExecutable="false">
+    <b:startEvent id="mg05_start" name="Черновик получен">
+      <b:outgoing>mg05_f1</b:outgoing>
+      <b:messageEventDefinition id="msgdef_mg05_start" messageRef="msg05_draft" />
+    </b:startEvent>
+    <b:userTask id="mg05_decide" name="Принять решение"><b:incoming>mg05_f1</b:incoming><b:outgoing>mg05_f2</b:outgoing></b:userTask>
+    <b:sendTask id="mg05_send" name="Отправить решение" messageRef="msg05_decision"><b:incoming>mg05_f2</b:incoming><b:outgoing>mg05_f3</b:outgoing></b:sendTask>
+    <b:endEvent id="mg05_end" name="Решение передано"><b:incoming>mg05_f3</b:incoming></b:endEvent>
+    <b:sequenceFlow id="mg05_f1" sourceRef="mg05_start" targetRef="mg05_decide" />
+    <b:sequenceFlow id="mg05_f2" sourceRef="mg05_decide" targetRef="mg05_send" />
+    <b:sequenceFlow id="mg05_f3" sourceRef="mg05_send" targetRef="mg05_end" />
+  </b:process>
+  <b:collaboration id="collab_zones_fleet" name="Планирование зон и флота">
+    <b:participant id="participant_planner_05" name="Планировщик флота" processRef="p_planner_05" />
+    <b:participant id="participant_manager_05" name="Руководитель / согласующий" processRef="p_manager_05" />
+    <b:messageFlow id="m05_draft" name="Черновик зон" sourceRef="pl05_send" targetRef="mg05_start" messageRef="msg05_draft" />
+    <b:messageFlow id="m05_decision" name="Решение по зонам" sourceRef="mg05_send" targetRef="pl05_recv" messageRef="msg05_decision" />
+  </b:collaboration>
+  <d:BPMNDiagram id="diagram_zones_fleet">
+    <d:BPMNPlane id="plane_zones_fleet" bpmnElement="collab_zones_fleet">
+      <d:BPMNShape id="shape_participant_planner_05" bpmnElement="participant_planner_05" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="70" width="1820" height="420" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_participant_manager_05" bpmnElement="participant_manager_05" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="530" width="1820" height="280" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pl05_start" bpmnElement="pl05_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="120" y="200" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pl05_collect" bpmnElement="pl05_collect" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="210" y="180" width="180" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pl05_draft" bpmnElement="pl05_draft" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="440" y="180" width="180" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pl05_join" bpmnElement="pl05_join" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="680" y="192" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pl05_check" bpmnElement="pl05_check" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="790" y="180" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pl05_send" bpmnElement="pl05_send" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1030" y="180" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pl05_recv" bpmnElement="pl05_recv" isMarkerVisible="true" bioc:stroke="#6A1B9A" bioc:fill="#CE93D8" color:background-color="#CE93D8" color:border-color="#6A1B9A">
+        <dc:Bounds x="1270" y="180" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pl05_xor" bpmnElement="pl05_xor" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="1520" y="192" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pl05_publish" bpmnElement="pl05_publish" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="1600" y="100" width="180" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pl05_end_ok" bpmnElement="pl05_end_ok" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1820" y="120" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pl05_fix" bpmnElement="pl05_fix" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="1270" y="320" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pl05_end_reject" bpmnElement="pl05_end_reject" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1600" y="340" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_mg05_start" bpmnElement="mg05_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="1030" y="640" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_mg05_decide" bpmnElement="mg05_decide" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="1130" y="620" width="200" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_mg05_send" bpmnElement="mg05_send" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1380" y="620" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_mg05_end" bpmnElement="mg05_end" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1620" y="640" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNEdge id="edge_pl05_f1" bpmnElement="pl05_f1">
+        <di:waypoint x="160" y="220" />
+        <di:waypoint x="210" y="217" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pl05_f2" bpmnElement="pl05_f2">
+        <di:waypoint x="390" y="217" />
+        <di:waypoint x="440" y="217" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pl05_f3" bpmnElement="pl05_f3">
+        <di:waypoint x="620" y="217" />
+        <di:waypoint x="680" y="217" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pl05_f4" bpmnElement="pl05_f4">
+        <di:waypoint x="730" y="217" />
+        <di:waypoint x="790" y="217" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pl05_f5" bpmnElement="pl05_f5">
+        <di:waypoint x="980" y="217" />
+        <di:waypoint x="1030" y="217" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pl05_f6" bpmnElement="pl05_f6">
+        <di:waypoint x="1220" y="217" />
+        <di:waypoint x="1270" y="217" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pl05_f7" bpmnElement="pl05_f7">
+        <di:waypoint x="1460" y="217" />
+        <di:waypoint x="1520" y="217" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pl05_f8" bpmnElement="pl05_f8">
+        <di:waypoint x="1545" y="192" />
+        <di:waypoint x="1545" y="137" />
+        <di:waypoint x="1600" y="137" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1517" y="150" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pl05_f9" bpmnElement="pl05_f9">
+        <di:waypoint x="1780" y="137" />
+        <di:waypoint x="1820" y="140" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pl05_f10" bpmnElement="pl05_f10">
+        <di:waypoint x="1545" y="242" />
+        <di:waypoint x="1545" y="357" />
+        <di:waypoint x="1460" y="357" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1517" y="286" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pl05_f11" bpmnElement="pl05_f11">
+        <di:waypoint x="1270" y="357" />
+        <di:waypoint x="705" y="357" />
+        <di:waypoint x="705" y="242" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pl05_f12" bpmnElement="pl05_f12">
+        <di:waypoint x="1545" y="242" />
+        <di:waypoint x="1582" y="242" />
+        <di:waypoint x="1582" y="340" />
+        <di:waypoint x="1620" y="340" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1554" y="277" width="58" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_mg05_f1" bpmnElement="mg05_f1">
+        <di:waypoint x="1070" y="660" />
+        <di:waypoint x="1130" y="657" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_mg05_f2" bpmnElement="mg05_f2">
+        <di:waypoint x="1330" y="657" />
+        <di:waypoint x="1380" y="657" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_mg05_f3" bpmnElement="mg05_f3">
+        <di:waypoint x="1570" y="657" />
+        <di:waypoint x="1620" y="660" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m05_draft" bpmnElement="m05_draft">
+        <di:waypoint x="1125" y="254" />
+        <di:waypoint x="1125" y="510" />
+        <di:waypoint x="1050" y="510" />
+        <di:waypoint x="1050" y="640" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1070" y="368" width="110" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m05_decision" bpmnElement="m05_decision">
+        <di:waypoint x="1475" y="620" />
+        <di:waypoint x="1475" y="530" />
+        <di:waypoint x="1365" y="530" />
+        <di:waypoint x="1365" y="254" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1295" y="378" width="140" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+    </d:BPMNPlane>
+  </d:BPMNDiagram>
+</b:definitions>

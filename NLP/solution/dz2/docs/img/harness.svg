@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440">
+  <rect width="960" height="440" fill="#f7f8fa"/>
+  <text x="480" y="36" text-anchor="middle" font-family="Segoe UI, Arial" font-size="20" fill="#1a1a1a">@E8B5:BC@0 035=BA:>3> E0@=5AA0 MiniWiki</text>
+
+  <rect x="40" y="70" width="190" height="100" rx="12" fill="#e3f2fd" stroke="#1976D2" stroke-width="2"/>
+  <text x="135" y="112" text-anchor="middle" font-family="Segoe UI, Arial" font-size="16" font-weight="600" fill="#0d47a1">Rules</text>
+  <text x="135" y="136" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" fill="#333">?>AB>O==K5</text>
+  <text x="135" y="154" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" fill="#333">>3@0=8G5=8O</text>
+
+  <rect x="270" y="70" width="190" height="100" rx="12" fill="#fff" stroke="#1976D2" stroke-width="2"/>
+  <text x="365" y="112" text-anchor="middle" font-family="Segoe UI, Arial" font-size="16" font-weight="600" fill="#0d47a1">Skills</text>
+  <text x="365" y="136" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" fill="#333">?@>F54C@K</text>
+  <text x="365" y="154" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" fill="#333">?> 70?@>AC (A+B)</text>
+
+  <rect x="500" y="70" width="190" height="100" rx="12" fill="#fff" stroke="#1976D2" stroke-width="2"/>
+  <text x="595" y="112" text-anchor="middle" font-family="Segoe UI, Arial" font-size="16" font-weight="600" fill="#0d47a1">docs/ai</text>
+  <text x="595" y="136" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" fill="#333">?0<OBL <564C</text>
+  <text x="595" y="154" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" fill="#333">A5AA8O<8</text>
+
+  <rect x="730" y="70" width="190" height="100" rx="12" fill="#fff" stroke="#1976D2" stroke-width="2"/>
+  <text x="825" y="112" text-anchor="middle" font-family="Segoe UI, Arial" font-size="16" font-weight="600" fill="#0d47a1">@>25@:8</text>
+  <text x="825" y="136" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" fill="#333">pytest</text>
+  <text x="825" y="154" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" fill="#333">security-review</text>
+
+  <rect x="230" y="230" width="500" height="100" rx="14" fill="#1976D2"/>
+  <text x="480" y="275" text-anchor="middle" font-family="Segoe UI, Arial" font-size="18" fill="#fff">LLM-035=B (GigaCode / IDE)</text>
+  <text x="480" y="302" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" fill="#bbdefb">Plan ’ @50;870F8O ’ B5ABK ’ handoff</text>
+
+  <rect x="230" y="360" width="500" height="50" rx="12" fill="#eceff1" stroke="#546e7a"/>
+  <text x="480" y="390" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" fill="#1a1a1a">MiniWiki (FastAPI + SQLite + React + Compose)</text>
+
+  <line x1="135" y1="170" x2="320" y2="230" stroke="#78909c" stroke-width="1.5"/>
+  <line x1="365" y1="170" x2="400" y2="230" stroke="#78909c" stroke-width="1.5"/>
+  <line x1="595" y1="170" x2="520" y2="230" stroke="#78909c" stroke-width="1.5"/>
+  <line x1="825" y1="170" x2="620" y2="230" stroke="#78909c" stroke-width="1.5"/>
+  <line x1="480" y1="330" x2="480" y2="360" stroke="#78909c" stroke-width="1.5"/>
+</svg>

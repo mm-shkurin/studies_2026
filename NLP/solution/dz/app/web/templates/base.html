@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MiniWiki{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><a href="/">MiniWiki</a></div>
+      <div class="userbox">
+        {% if user %}
+          {{ user.username }} · {{ user.role }}
+          <form action="/logout" method="post" style="display:inline">
+            <button class="secondary" type="submit">Выйти</button>
+          </form>
+        {% else %}
+          <a href="/login">Войти</a>
+        {% endif %}
+      </div>
+      <hr>
+      <nav class="nav-tree">
+        <strong>Дерево страниц</strong>
+        {% macro render_tree(nodes) -%}
+          <ul>
+          {% for node in nodes %}
+            <li>
+              {% if node.path %}
+                <a href="/w/{{ node.path }}">{{ node.title or node.name }}</a>
+              {% else %}
+                <span class="folder">{{ node.name }}/</span>
+              {% endif %}
+              {% if node.children %}{{ render_tree(node.children) }}{% endif %}
+            </li>
+          {% endfor %}
+          </ul>
+        {%- endmacro %}
+        {{ render_tree(tree) }}
+      </nav>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <form class="search-form" action="/search" method="get">
+          <input type="search" name="q" placeholder="Поиск по заголовку и тексту" value="{{ query or '' }}">
+          <button type="submit">Найти</button>
+        </form>
+        <div>
+          {% if can_write %}<a class="btn secondary" href="/pages/new">Новая страница</a>{% endif %}
+          {% if can_export %}<a class="btn secondary" href="/export">Экспорт .md</a>{% endif %}
+          <a class="btn secondary" href="/docs">API</a>
+        </div>
+      </div>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

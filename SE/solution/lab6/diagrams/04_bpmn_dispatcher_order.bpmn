@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<b:definitions xmlns:b="http://www.omg.org/spec/BPMN/20100524/MODEL"
+               xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI"
+               xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+               xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+               xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0"
+               xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               id="defs_dispatcher_order"
+               targetNamespace="urn:omgtu:software-engineering:variant-10-taxipark"
+               exporter="Studies2026 lab6 generator">
+  <b:message id="msg04_request" name="Запрос поездки" />
+  <b:message id="msg04_pay" name="Запрос оплаты" />
+  <b:message id="msg04_pay_res" name="Результат оплаты" />
+  <b:message id="msg04_notify" name="Уведомление диспетчеру" />
+  <b:process id="p_dispatcher_04" name="Диспетчер" isExecutable="false">
+    <b:startEvent id="d04_start" name="Звонок пассажира"><b:outgoing>d04_f1</b:outgoing></b:startEvent>
+    <b:userTask id="d04_route" name="Ввести маршрут"><b:incoming>d04_f1</b:incoming><b:outgoing>d04_f2</b:outgoing></b:userTask>
+    <b:sendTask id="d04_send" name="Передать запрос" messageRef="msg04_request"><b:incoming>d04_f2</b:incoming><b:outgoing>d04_f3</b:outgoing></b:sendTask>
+    <b:endEvent id="d04_end_sent" name="Запрос передан"><b:incoming>d04_f3</b:incoming></b:endEvent>
+    <b:startEvent id="d04_notify" name="Уведомление">
+      <b:outgoing>d04_f4</b:outgoing>
+      <b:messageEventDefinition id="msgdef_d04_notify" messageRef="msg04_notify" />
+    </b:startEvent>
+    <b:userTask id="d04_tell" name="Сообщить пассажиру"><b:incoming>d04_f4</b:incoming><b:outgoing>d04_f5</b:outgoing></b:userTask>
+    <b:endEvent id="d04_end" name="Пассажир уведомлён"><b:incoming>d04_f5</b:incoming></b:endEvent>
+    <b:sequenceFlow id="d04_f1" sourceRef="d04_start" targetRef="d04_route" />
+    <b:sequenceFlow id="d04_f2" sourceRef="d04_route" targetRef="d04_send" />
+    <b:sequenceFlow id="d04_f3" sourceRef="d04_send" targetRef="d04_end_sent" />
+    <b:sequenceFlow id="d04_f4" sourceRef="d04_notify" targetRef="d04_tell" />
+    <b:sequenceFlow id="d04_f5" sourceRef="d04_tell" targetRef="d04_end" />
+  </b:process>
+  <b:process id="p_system_04" name="Система заказа" isExecutable="false">
+    <b:startEvent id="s04_start" name="Запрос получен">
+      <b:outgoing>s04_f1</b:outgoing>
+      <b:messageEventDefinition id="msgdef_s04_start" messageRef="msg04_request" />
+    </b:startEvent>
+    <b:serviceTask id="s04_search" name="Найти свободных водителей"><b:incoming>s04_f1</b:incoming><b:outgoing>s04_f2</b:outgoing></b:serviceTask>
+    <b:exclusiveGateway id="s04_found" name="Водители найдены?" gatewayDirection="Diverging" default="s04_f11">
+      <b:incoming>s04_f2</b:incoming><b:outgoing>s04_f3</b:outgoing><b:outgoing>s04_f11</b:outgoing>
+    </b:exclusiveGateway>
+    <b:serviceTask id="s04_hold" name="Создать заказ и удержать водителя"><b:incoming>s04_f3</b:incoming><b:outgoing>s04_f4</b:outgoing></b:serviceTask>
+    <b:serviceTask id="s04_price" name="Рассчитать стоимость"><b:incoming>s04_f4</b:incoming><b:outgoing>s04_f5</b:outgoing></b:serviceTask>
+    <b:sendTask id="s04_pay_req" name="Запросить оплату" messageRef="msg04_pay"><b:incoming>s04_f5</b:incoming><b:outgoing>s04_f6</b:outgoing></b:sendTask>
+    <b:eventBasedGateway id="s04_ebg" name="Ждать ответ или TTL" gatewayDirection="Diverging">
+      <b:incoming>s04_f6</b:incoming><b:outgoing>s04_f6a</b:outgoing><b:outgoing>s04_f6b</b:outgoing>
+    </b:eventBasedGateway>
+    <b:receiveTask id="s04_pay_recv" name="Получить результат оплаты" messageRef="msg04_pay_res"><b:incoming>s04_f6a</b:incoming><b:outgoing>s04_f7</b:outgoing></b:receiveTask>
+    <b:intermediateCatchEvent id="s04_timeout" name="Истёк TTL hold">
+      <b:incoming>s04_f6b</b:incoming><b:outgoing>s04_f13t</b:outgoing>
+      <b:timerEventDefinition id="timer_s04_timeout" />
+    </b:intermediateCatchEvent>
+    <b:exclusiveGateway id="s04_paid" name="Оплата успешна?" gatewayDirection="Diverging" default="s04_f13">
+      <b:incoming>s04_f7</b:incoming><b:outgoing>s04_f8</b:outgoing><b:outgoing>s04_f13</b:outgoing>
+    </b:exclusiveGateway>
+    <b:serviceTask id="s04_assign" name="Назначить водителя"><b:incoming>s04_f8</b:incoming><b:outgoing>s04_f9</b:outgoing></b:serviceTask>
+    <b:sendTask id="s04_confirm" name="Подтвердить заказ" messageRef="msg04_notify"><b:incoming>s04_f9</b:incoming><b:outgoing>s04_f10</b:outgoing></b:sendTask>
+    <b:endEvent id="s04_ok" name="Заказ подтверждён"><b:incoming>s04_f10</b:incoming></b:endEvent>
+    <b:sendTask id="s04_refuse_search" name="Сообщить об отказе поиска" messageRef="msg04_notify"><b:incoming>s04_f11</b:incoming><b:outgoing>s04_f12</b:outgoing></b:sendTask>
+    <b:endEvent id="s04_end_search" name="Отказ поиска"><b:incoming>s04_f12</b:incoming></b:endEvent>
+    <b:serviceTask id="s04_release" name="Снять удержание водителя"><b:incoming>s04_f13</b:incoming><b:incoming>s04_f13t</b:incoming><b:outgoing>s04_f14</b:outgoing></b:serviceTask>
+    <b:sendTask id="s04_refuse_pay" name="Сообщить об отказе оплаты" messageRef="msg04_notify"><b:incoming>s04_f14</b:incoming><b:outgoing>s04_f15</b:outgoing></b:sendTask>
+    <b:endEvent id="s04_end_pay" name="Отказ оплаты"><b:incoming>s04_f15</b:incoming></b:endEvent>
+    <b:sequenceFlow id="s04_f1" sourceRef="s04_start" targetRef="s04_search" />
+    <b:sequenceFlow id="s04_f2" sourceRef="s04_search" targetRef="s04_found" />
+    <b:sequenceFlow id="s04_f3" sourceRef="s04_found" targetRef="s04_hold" name="Да"><b:conditionExpression xsi:type="b:tFormalExpression">drivers_found = true</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="s04_f4" sourceRef="s04_hold" targetRef="s04_price" />
+    <b:sequenceFlow id="s04_f5" sourceRef="s04_price" targetRef="s04_pay_req" />
+    <b:sequenceFlow id="s04_f6" sourceRef="s04_pay_req" targetRef="s04_ebg" />
+    <b:sequenceFlow id="s04_f6a" sourceRef="s04_ebg" targetRef="s04_pay_recv" name="ответ" />
+    <b:sequenceFlow id="s04_f6b" sourceRef="s04_ebg" targetRef="s04_timeout" name="TTL" />
+    <b:sequenceFlow id="s04_f7" sourceRef="s04_pay_recv" targetRef="s04_paid" />
+    <b:sequenceFlow id="s04_f8" sourceRef="s04_paid" targetRef="s04_assign" name="Да"><b:conditionExpression xsi:type="b:tFormalExpression">payment_ok = true</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="s04_f9" sourceRef="s04_assign" targetRef="s04_confirm" />
+    <b:sequenceFlow id="s04_f10" sourceRef="s04_confirm" targetRef="s04_ok" />
+    <b:sequenceFlow id="s04_f11" sourceRef="s04_found" targetRef="s04_refuse_search" name="Нет" />
+    <b:sequenceFlow id="s04_f12" sourceRef="s04_refuse_search" targetRef="s04_end_search" />
+    <b:sequenceFlow id="s04_f13" sourceRef="s04_paid" targetRef="s04_release" name="Нет" />
+    <b:sequenceFlow id="s04_f13t" sourceRef="s04_timeout" targetRef="s04_release" />
+    <b:sequenceFlow id="s04_f14" sourceRef="s04_release" targetRef="s04_refuse_pay" />
+    <b:sequenceFlow id="s04_f15" sourceRef="s04_refuse_pay" targetRef="s04_end_pay" />
+  </b:process>
+  <b:process id="p_payment_04" name="Платёжный провайдер" isExecutable="false">
+    <b:startEvent id="pay04_start" name="Запрос оплаты">
+      <b:outgoing>pay04_f1</b:outgoing>
+      <b:messageEventDefinition id="msgdef_pay04_start" messageRef="msg04_pay" />
+    </b:startEvent>
+    <b:serviceTask id="pay04_run" name="Провести платёж"><b:incoming>pay04_f1</b:incoming><b:outgoing>pay04_f2</b:outgoing></b:serviceTask>
+    <b:sendTask id="pay04_send" name="Вернуть результат" messageRef="msg04_pay_res"><b:incoming>pay04_f2</b:incoming><b:outgoing>pay04_f3</b:outgoing></b:sendTask>
+    <b:endEvent id="pay04_end" name="Платёж обработан"><b:incoming>pay04_f3</b:incoming></b:endEvent>
+    <b:sequenceFlow id="pay04_f1" sourceRef="pay04_start" targetRef="pay04_run" />
+    <b:sequenceFlow id="pay04_f2" sourceRef="pay04_run" targetRef="pay04_send" />
+    <b:sequenceFlow id="pay04_f3" sourceRef="pay04_send" targetRef="pay04_end" />
+  </b:process>
+  <b:collaboration id="collab_dispatcher_order" name="Диспетчерский заказ">
+    <b:participant id="participant_dispatcher_04" name="Диспетчер" processRef="p_dispatcher_04" />
+    <b:participant id="participant_system_04" name="Система заказа" processRef="p_system_04" />
+    <b:participant id="participant_payment_04" name="Платёжный провайдер" processRef="p_payment_04" />
+    <b:messageFlow id="m04_request" name="Запрос поездки" sourceRef="d04_send" targetRef="s04_start" messageRef="msg04_request" />
+    <b:messageFlow id="m04_pay" name="Запрос оплаты" sourceRef="s04_pay_req" targetRef="pay04_start" messageRef="msg04_pay" />
+    <b:messageFlow id="m04_pay_res" name="Результат оплаты" sourceRef="pay04_send" targetRef="s04_pay_recv" messageRef="msg04_pay_res" />
+    <b:messageFlow id="m04_notify" name="Уведомление" sourceRef="s04_confirm" targetRef="d04_notify" messageRef="msg04_notify" />
+    <b:messageFlow id="m04_refuse_search" name="Отказ поиска" sourceRef="s04_refuse_search" targetRef="d04_notify" messageRef="msg04_notify" />
+    <b:messageFlow id="m04_refuse_pay" name="Отказ оплаты" sourceRef="s04_refuse_pay" targetRef="d04_notify" messageRef="msg04_notify" />
+  </b:collaboration>
+  <d:BPMNDiagram id="diagram_dispatcher_order">
+    <d:BPMNPlane id="plane_dispatcher_order" bpmnElement="collab_dispatcher_order">
+      <d:BPMNShape id="shape_participant_dispatcher_04" bpmnElement="participant_dispatcher_04" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="80" width="2120" height="300" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_participant_system_04" bpmnElement="participant_system_04" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="420" width="2120" height="420" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_participant_payment_04" bpmnElement="participant_payment_04" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="880" width="2120" height="240" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d04_start" bpmnElement="d04_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="160" y="180" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d04_route" bpmnElement="d04_route" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="250" y="160" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d04_send" bpmnElement="d04_send" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="490" y="160" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d04_end_sent" bpmnElement="d04_end_sent" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="730" y="180" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d04_notify" bpmnElement="d04_notify" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="1180" y="180" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d04_tell" bpmnElement="d04_tell" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="1280" y="160" width="200" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_d04_end" bpmnElement="d04_end" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1540" y="180" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_start" bpmnElement="s04_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="250" y="560" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_search" bpmnElement="s04_search" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="340" y="540" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_found" bpmnElement="s04_found" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="580" y="552" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_hold" bpmnElement="s04_hold" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="700" y="520" width="200" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_price" bpmnElement="s04_price" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="950" y="520" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_pay_req" bpmnElement="s04_pay_req" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1190" y="520" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_ebg" bpmnElement="s04_ebg" isMarkerVisible="true" bioc:stroke="#FF8F00" bioc:fill="#FFE082" color:background-color="#FFE082" color:border-color="#FF8F00">
+        <dc:Bounds x="1410" y="532" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_pay_recv" bpmnElement="s04_pay_recv" isMarkerVisible="true" bioc:stroke="#6A1B9A" bioc:fill="#CE93D8" color:background-color="#CE93D8" color:border-color="#6A1B9A">
+        <dc:Bounds x="1520" y="500" width="180" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_timeout" bpmnElement="s04_timeout" isMarkerVisible="true" bioc:stroke="#827717" bioc:fill="#E6EE9C" color:background-color="#E6EE9C" color:border-color="#827717">
+        <dc:Bounds x="1520" y="620" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_paid" bpmnElement="s04_paid" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="1750" y="512" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_assign" bpmnElement="s04_assign" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="1860" y="480" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_confirm" bpmnElement="s04_confirm" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1860" y="590" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_ok" bpmnElement="s04_ok" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="2090" y="505" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_refuse_search" bpmnElement="s04_refuse_search" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="580" y="700" width="200" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_end_search" bpmnElement="s04_end_search" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="840" y="720" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_release" bpmnElement="s04_release" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="1690" y="700" width="200" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_refuse_pay" bpmnElement="s04_refuse_pay" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1940" y="700" width="160" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s04_end_pay" bpmnElement="s04_end_pay" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="2090" y="720" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pay04_start" bpmnElement="pay04_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="1190" y="970" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pay04_run" bpmnElement="pay04_run" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="1280" y="950" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pay04_send" bpmnElement="pay04_send" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1520" y="950" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pay04_end" bpmnElement="pay04_end" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1760" y="970" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNEdge id="edge_d04_f1" bpmnElement="d04_f1">
+        <di:waypoint x="200" y="200" />
+        <di:waypoint x="250" y="197" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_d04_f2" bpmnElement="d04_f2">
+        <di:waypoint x="440" y="197" />
+        <di:waypoint x="490" y="197" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_d04_f3" bpmnElement="d04_f3">
+        <di:waypoint x="680" y="197" />
+        <di:waypoint x="730" y="200" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_d04_f4" bpmnElement="d04_f4">
+        <di:waypoint x="1220" y="200" />
+        <di:waypoint x="1280" y="197" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_d04_f5" bpmnElement="d04_f5">
+        <di:waypoint x="1480" y="197" />
+        <di:waypoint x="1540" y="200" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f1" bpmnElement="s04_f1">
+        <di:waypoint x="290" y="580" />
+        <di:waypoint x="340" y="577" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f2" bpmnElement="s04_f2">
+        <di:waypoint x="530" y="577" />
+        <di:waypoint x="580" y="577" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f3" bpmnElement="s04_f3">
+        <di:waypoint x="630" y="577" />
+        <di:waypoint x="665" y="577" />
+        <di:waypoint x="665" y="557" />
+        <di:waypoint x="700" y="557" />
+        <d:BPMNLabel>
+          <dc:Bounds x="620" y="563" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f4" bpmnElement="s04_f4">
+        <di:waypoint x="900" y="557" />
+        <di:waypoint x="950" y="557" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f5" bpmnElement="s04_f5">
+        <di:waypoint x="1140" y="557" />
+        <di:waypoint x="1190" y="557" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f6" bpmnElement="s04_f6">
+        <di:waypoint x="1380" y="557" />
+        <di:waypoint x="1410" y="557" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f6a" bpmnElement="s04_f6a">
+        <di:waypoint x="1460" y="557" />
+        <di:waypoint x="1490" y="557" />
+        <di:waypoint x="1490" y="537" />
+        <di:waypoint x="1520" y="537" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1446" y="543" width="58" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f6b" bpmnElement="s04_f6b">
+        <di:waypoint x="1435" y="582" />
+        <di:waypoint x="1435" y="640" />
+        <di:waypoint x="1520" y="640" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1450" y="626" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f7" bpmnElement="s04_f7">
+        <di:waypoint x="1700" y="537" />
+        <di:waypoint x="1750" y="537" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f8" bpmnElement="s04_f8">
+        <di:waypoint x="1800" y="537" />
+        <di:waypoint x="1830" y="537" />
+        <di:waypoint x="1830" y="517" />
+        <di:waypoint x="1860" y="517" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1787" y="523" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f9" bpmnElement="s04_f9">
+        <di:waypoint x="1955" y="554" />
+        <di:waypoint x="1955" y="554" />
+        <di:waypoint x="1955" y="590" />
+        <di:waypoint x="1955" y="590" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f10" bpmnElement="s04_f10">
+        <di:waypoint x="2050" y="627" />
+        <di:waypoint x="2090" y="627" />
+        <di:waypoint x="2090" y="525" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f11" bpmnElement="s04_f11">
+        <di:waypoint x="605" y="602" />
+        <di:waypoint x="605" y="737" />
+        <di:waypoint x="580" y="737" />
+        <d:BPMNLabel>
+          <dc:Bounds x="577" y="656" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f12" bpmnElement="s04_f12">
+        <di:waypoint x="780" y="737" />
+        <di:waypoint x="840" y="740" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f13" bpmnElement="s04_f13">
+        <di:waypoint x="1775" y="562" />
+        <di:waypoint x="1775" y="737" />
+        <di:waypoint x="1690" y="737" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1747" y="636" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f13t" bpmnElement="s04_f13t">
+        <di:waypoint x="1560" y="640" />
+        <di:waypoint x="1790" y="640" />
+        <di:waypoint x="1790" y="700" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f14" bpmnElement="s04_f14">
+        <di:waypoint x="1890" y="737" />
+        <di:waypoint x="1940" y="737" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s04_f15" bpmnElement="s04_f15">
+        <di:waypoint x="2100" y="737" />
+        <di:waypoint x="2090" y="740" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pay04_f1" bpmnElement="pay04_f1">
+        <di:waypoint x="1230" y="990" />
+        <di:waypoint x="1280" y="987" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pay04_f2" bpmnElement="pay04_f2">
+        <di:waypoint x="1470" y="987" />
+        <di:waypoint x="1520" y="987" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pay04_f3" bpmnElement="pay04_f3">
+        <di:waypoint x="1710" y="987" />
+        <di:waypoint x="1760" y="990" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m04_request" bpmnElement="m04_request">
+        <di:waypoint x="585" y="234" />
+        <di:waypoint x="585" y="400" />
+        <di:waypoint x="270" y="400" />
+        <di:waypoint x="270" y="560" />
+        <d:BPMNLabel>
+          <dc:Bounds x="365" y="386" width="125" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m04_pay" bpmnElement="m04_pay">
+        <di:waypoint x="1285" y="594" />
+        <di:waypoint x="1285" y="860" />
+        <di:waypoint x="1210" y="860" />
+        <di:waypoint x="1210" y="970" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1226" y="713" width="118" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m04_pay_res" bpmnElement="m04_pay_res">
+        <di:waypoint x="1615" y="950" />
+        <di:waypoint x="1615" y="880" />
+        <di:waypoint x="1610" y="880" />
+        <di:waypoint x="1610" y="574" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1540" y="713" width="140" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m04_notify" bpmnElement="m04_notify">
+        <di:waypoint x="1955" y="590" />
+        <di:waypoint x="1955" y="380" />
+        <di:waypoint x="1200" y="380" />
+        <di:waypoint x="1200" y="220" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1526" y="366" width="102" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m04_refuse_search" bpmnElement="m04_refuse_search">
+        <di:waypoint x="680" y="700" />
+        <di:waypoint x="680" y="400" />
+        <di:waypoint x="1200" y="400" />
+        <di:waypoint x="1200" y="220" />
+        <d:BPMNLabel>
+          <dc:Bounds x="885" y="386" width="110" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m04_refuse_pay" bpmnElement="m04_refuse_pay">
+        <di:waypoint x="2020" y="700" />
+        <di:waypoint x="2020" y="420" />
+        <di:waypoint x="1200" y="420" />
+        <di:waypoint x="1200" y="220" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1555" y="406" width="110" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+    </d:BPMNPlane>
+  </d:BPMNDiagram>
+</b:definitions>
