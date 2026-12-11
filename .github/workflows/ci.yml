@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [main, dev]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: Repo hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Subject folders have tracking files
+        run: |
+          set -euo pipefail
+          subjects=(DiffEq MathSec NLP OOAD ProgPractice SE DBMS WebDev)
+          for s in "${subjects[@]}"; do
+            for f in task.md progress.md log.md; do
+              test -f "$s/$f" || { echo "::error::missing $s/$f"; exit 1; }
+            done
+            test -f "$s/materials/INDEX.md" || { echo "::error::missing $s/materials/INDEX.md"; exit 1; }
+          done
+          echo "OK: all subjects tracked"
+
+      - name: No secrets tracked
+        run: |
+          set -euo pipefail
+          bad=$(git ls-files | grep -E '(^|/)\.env$' | grep -v '\.env\.example$' || true)
+          if [[ -n "$bad" ]]; then
+            echo "::error::Tracked .env files found:"
+            echo "$bad"
+            exit 1
+          fi
+          echo "OK: no .env tracked"
+
+      - name: No oversized blobs in git
+        run: |
+          set -euo pipefail
+          # Soft guard: warn on >25MB, fail on >95MB (GitHub hard limit is 100MB)
+          mapfile -t big < <(git ls-files -z | xargs -0 -I{} bash -c 's=$(wc -c <"$1" 2>/dev/null || echo 0); if (( s > 25000000 )); then echo "$s $1"; fi' _ {})
+          fail=0
+          for line in "${big[@]:-}"; do
+            [[ -z "$line" ]] && continue
+            size=${line%% *}
+            path=${line#* }
+            mb=$(awk -v s="$size" 'BEGIN{printf "%.1f", s/1048576}')
+            if (( size > 95000000 )); then
+              echo "::error::${path} is ${mb}MB (>95MB)"
+              fail=1
+            else
+              echo "::warning::${path} is ${mb}MB"
+            fi
+          done
+          exit "$fail"
+
+  ooad:
+    name: OOAD tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Lab2 (spaceship / collisions)
+        working-directory: OOAD/solution/lab2
+        run: |
+          dotnet restore Lab2.sln
+          dotnet test Lab2.sln --no-restore --verbosity minimal
+
+      - name: Deferred matrix
+        working-directory: OOAD/solution/deferred-matrix
+        run: |
+          dotnet restore DeferredMatrixClassic.sln
+          dotnet test DeferredMatrixClassic.sln --no-restore --verbosity minimal
+
+  python-smoke:
+    name: Python syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile tracked solution/*.py
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(
+            git ls-files '*.py' \
+              | grep -E '^(MathSec|NLP|ProgPractice|DBMS|DiffEq)/solution/' \
+              || true
+          )
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "No Python solution files to check"
+            exit 0
+          fi
+          echo "Checking ${#files[@]} files"
+          python -m py_compile "${files[@]}"
+          echo "OK: py_compile passed"
+
+  webdev:
+    name: WebDev build (lab${{ matrix.lab }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [2, 3, 4, 5]
+    defaults:
+      run:
+        working-directory: WebDev/solution/lab${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: WebDev/solution/lab${{ matrix.lab }}/package-lock.json
+
+      - run: npm ci
+      - run: npm run build
+
+  ci-ok:
+    name: All checks
+    needs: [hygiene, ooad, python-smoke, webdev]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Require green jobs
+        run: |
+          set -euo pipefail
+          results=(
+            "${{ needs.hygiene.result }}"
+            "${{ needs.ooad.result }}"
+            "${{ needs.python-smoke.result }}"
+            "${{ needs.webdev.result }}"
+          )
+          for r in "${results[@]}"; do
+            echo "job result: $r"
+            [[ "$r" == "success" ]] || exit 1
+          done
+          echo "All CI jobs green"

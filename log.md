@@ -72,3 +72,9 @@
 - Результат: веб-PR и merge на GitHub.
 - Дальше: работать на dev.
 
+
+## 2026-12-11 23:45 — chore(repo): GitHub Actions CI
+- Сделано: .github/workflows/ci.yml — hygiene, OOAD tests (lab2 + deferred-matrix), Python py_compile, WebDev build lab2–5, сводка All checks; бейдж в README.
+- Результат: галочки на push/PR в Actions.
+- Дальше: push + PR в main, дождаться green.
+
