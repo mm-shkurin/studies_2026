@@ -1,5 +1,7 @@
 # Studies 2026
 
+[![CI](https://github.com/mm-shkurin/studies_2026/actions/workflows/ci.yml/badge.svg)](https://github.com/mm-shkurin/studies_2026/actions/workflows/ci.yml)
+
 Лабораторные работы по предметам.
 
 ## Структура
