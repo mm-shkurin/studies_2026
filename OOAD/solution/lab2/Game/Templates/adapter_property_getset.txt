@@ -1,0 +1,5 @@
+    public global::{{PropertyType}} {{PropertyName}}
+    {
+        get => App.Ioc.Resolve<global::{{PropertyType}}>("Properties.{{PropertyName}}", _item);
+        set => App.Ioc.Resolve<App.ICommand>("Properties.{{PropertyName}}.Set", _item, value).Execute();
+    }

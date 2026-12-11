@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'create' %}Создание{% else %}Редактирование{% endif %} — MiniWiki{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>{% if mode == 'create' %}Новая страница{% else %}Редактирование{% endif %}</h1>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="post">
+    <p><label>Путь (например <code>docs/nlp</code>)<br>
+      <input name="{% if mode == 'create' %}path{% else %}new_path{% endif %}" value="{{ path }}" required>
+    </label></p>
+    <p><label>Заголовок<br><input name="title" value="{{ title }}" required></label></p>
+    <p><label>Теги через запятую (<code>public</code> — доступно reader)<br>
+      <input name="tags" value="{{ tags }}">
+    </label></p>
+    <div class="editor-grid">
+      <p><label>Markdown<br><textarea name="body_md" rows="18">{{ body_md }}</textarea></label></p>
+      <div>
+        <div class="meta">Предпросмотр</div>
+        <div class="preview">{{ preview_html | safe }}</div>
+      </div>
+    </div>
+    <p>
+      <button type="submit" name="action" value="preview" class="secondary">Предпросмотр</button>
+      <button type="submit" name="action" value="save">Сохранить</button>
+    </p>
+  </form>
+</section>
+{% endblock %}

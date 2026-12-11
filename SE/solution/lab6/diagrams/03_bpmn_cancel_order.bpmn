@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<b:definitions xmlns:b="http://www.omg.org/spec/BPMN/20100524/MODEL"
+               xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI"
+               xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+               xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+               xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0"
+               xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               id="defs_cancel_order"
+               targetNamespace="urn:omgtu:software-engineering:variant-10-taxipark"
+               exporter="Studies2026 lab6 generator">
+  <b:message id="msg03_cancel" name="Запрос отмены" />
+  <b:message id="msg03_refund" name="Запрос возврата" />
+  <b:message id="msg03_refund_res" name="Результат возврата" />
+  <b:message id="msg03_notify" name="Уведомление пассажиру" />
+  <b:process id="p_passenger_03" name="Пассажир" isExecutable="false">
+    <b:startEvent id="p03_start" name="Обращение"><b:outgoing>p03_f1</b:outgoing></b:startEvent>
+    <b:userTask id="p03_cancel" name="Запросить отмену"><b:incoming>p03_f1</b:incoming><b:outgoing>p03_f2</b:outgoing></b:userTask>
+    <b:sendTask id="p03_send" name="Передать запрос отмены" messageRef="msg03_cancel"><b:incoming>p03_f2</b:incoming><b:outgoing>p03_f3</b:outgoing></b:sendTask>
+    <b:endEvent id="p03_end_wait" name="Ожидание ответа"><b:incoming>p03_f3</b:incoming></b:endEvent>
+    <b:startEvent id="p03_notify" name="Уведомление">
+      <b:outgoing>p03_f4</b:outgoing>
+      <b:messageEventDefinition id="msgdef_p03_notify" messageRef="msg03_notify" />
+    </b:startEvent>
+    <b:userTask id="p03_read" name="Ознакомиться с результатом"><b:incoming>p03_f4</b:incoming><b:outgoing>p03_f5</b:outgoing></b:userTask>
+    <b:endEvent id="p03_end" name="Отмена обработана"><b:incoming>p03_f5</b:incoming></b:endEvent>
+    <b:sequenceFlow id="p03_f1" sourceRef="p03_start" targetRef="p03_cancel" />
+    <b:sequenceFlow id="p03_f2" sourceRef="p03_cancel" targetRef="p03_send" />
+    <b:sequenceFlow id="p03_f3" sourceRef="p03_send" targetRef="p03_end_wait" />
+    <b:sequenceFlow id="p03_f4" sourceRef="p03_notify" targetRef="p03_read" />
+    <b:sequenceFlow id="p03_f5" sourceRef="p03_read" targetRef="p03_end" />
+  </b:process>
+  <b:process id="p_system_03" name="Система заказа" isExecutable="false">
+    <b:startEvent id="s03_start" name="Запрос отмены получен">
+      <b:outgoing>s03_f1</b:outgoing>
+      <b:messageEventDefinition id="msgdef_s03_start" messageRef="msg03_cancel" />
+    </b:startEvent>
+    <b:serviceTask id="s03_status" name="Определить статус заказа"><b:incoming>s03_f1</b:incoming><b:outgoing>s03_f2</b:outgoing></b:serviceTask>
+    <b:exclusiveGateway id="s03_xor_status" name="Статус заказа?" gatewayDirection="Diverging" default="s03_f15">
+      <b:incoming>s03_f2</b:incoming>
+      <b:outgoing>s03_f3</b:outgoing><b:outgoing>s03_f6</b:outgoing><b:outgoing>s03_f15</b:outgoing>
+    </b:exclusiveGateway>
+    <b:serviceTask id="s03_rel_hold" name="Снять удержание водителя"><b:incoming>s03_f3</b:incoming><b:outgoing>s03_f4</b:outgoing></b:serviceTask>
+    <b:sendTask id="s03_notify_hold" name="Уведомить об отмене" messageRef="msg03_notify"><b:incoming>s03_f4</b:incoming><b:outgoing>s03_f5</b:outgoing></b:sendTask>
+    <b:endEvent id="s03_end_hold" name="CANCELLED_EXPIRED"><b:incoming>s03_f5</b:incoming></b:endEvent>
+    <b:exclusiveGateway id="s03_xor_refund" name="Возможен возврат?" gatewayDirection="Diverging" default="s03_f12">
+      <b:incoming>s03_f6</b:incoming><b:outgoing>s03_f7</b:outgoing><b:outgoing>s03_f12</b:outgoing>
+    </b:exclusiveGateway>
+    <b:sendTask id="s03_refund_req" name="Запросить возврат" messageRef="msg03_refund"><b:incoming>s03_f7</b:incoming><b:outgoing>s03_f8</b:outgoing></b:sendTask>
+    <b:receiveTask id="s03_refund_recv" name="Получить результат возврата" messageRef="msg03_refund_res"><b:incoming>s03_f8</b:incoming><b:outgoing>s03_f9</b:outgoing></b:receiveTask>
+    <b:serviceTask id="s03_rel_paid" name="Освободить водителя"><b:incoming>s03_f9</b:incoming><b:outgoing>s03_f10</b:outgoing></b:serviceTask>
+    <b:sendTask id="s03_notify_paid" name="Уведомить об отмене" messageRef="msg03_notify"><b:incoming>s03_f10</b:incoming><b:outgoing>s03_f11</b:outgoing></b:sendTask>
+    <b:endEvent id="s03_end_refunded" name="REFUNDED"><b:incoming>s03_f11</b:incoming></b:endEvent>
+    <b:sendTask id="s03_refuse" name="Отказать в отмене" messageRef="msg03_notify"><b:incoming>s03_f12</b:incoming><b:incoming>s03_f15</b:incoming><b:outgoing>s03_f16</b:outgoing></b:sendTask>
+    <b:endEvent id="s03_end_refuse" name="Отказ в отмене"><b:incoming>s03_f16</b:incoming></b:endEvent>
+    <b:sequenceFlow id="s03_f1" sourceRef="s03_start" targetRef="s03_status" />
+    <b:sequenceFlow id="s03_f2" sourceRef="s03_status" targetRef="s03_xor_status" />
+    <b:sequenceFlow id="s03_f3" sourceRef="s03_xor_status" targetRef="s03_rel_hold" name="DRIVER_HELD"><b:conditionExpression xsi:type="b:tFormalExpression">status = DRIVER_HELD</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="s03_f4" sourceRef="s03_rel_hold" targetRef="s03_notify_hold" />
+    <b:sequenceFlow id="s03_f5" sourceRef="s03_notify_hold" targetRef="s03_end_hold" />
+    <b:sequenceFlow id="s03_f6" sourceRef="s03_xor_status" targetRef="s03_xor_refund" name="PAID_ASSIGNED"><b:conditionExpression xsi:type="b:tFormalExpression">status = PAID_ASSIGNED</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="s03_f7" sourceRef="s03_xor_refund" targetRef="s03_refund_req" name="Да"><b:conditionExpression xsi:type="b:tFormalExpression">can_refund = true</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="s03_f8" sourceRef="s03_refund_req" targetRef="s03_refund_recv" />
+    <b:sequenceFlow id="s03_f9" sourceRef="s03_refund_recv" targetRef="s03_rel_paid" />
+    <b:sequenceFlow id="s03_f10" sourceRef="s03_rel_paid" targetRef="s03_notify_paid" />
+    <b:sequenceFlow id="s03_f11" sourceRef="s03_notify_paid" targetRef="s03_end_refunded" />
+    <b:sequenceFlow id="s03_f12" sourceRef="s03_xor_refund" targetRef="s03_refuse" name="Нет" />
+    <b:sequenceFlow id="s03_f15" sourceRef="s03_xor_status" targetRef="s03_refuse" name="иначе" />
+    <b:sequenceFlow id="s03_f16" sourceRef="s03_refuse" targetRef="s03_end_refuse" />
+  </b:process>
+  <b:process id="p_payment_03" name="Платёжный провайдер" isExecutable="false">
+    <b:startEvent id="pay03_start" name="Запрос возврата">
+      <b:outgoing>pay03_f1</b:outgoing>
+      <b:messageEventDefinition id="msgdef_pay03_start" messageRef="msg03_refund" />
+    </b:startEvent>
+    <b:serviceTask id="pay03_run" name="Выполнить возврат"><b:incoming>pay03_f1</b:incoming><b:outgoing>pay03_f2</b:outgoing></b:serviceTask>
+    <b:sendTask id="pay03_send" name="Вернуть результат" messageRef="msg03_refund_res"><b:incoming>pay03_f2</b:incoming><b:outgoing>pay03_f3</b:outgoing></b:sendTask>
+    <b:endEvent id="pay03_end" name="Возврат обработан"><b:incoming>pay03_f3</b:incoming></b:endEvent>
+    <b:sequenceFlow id="pay03_f1" sourceRef="pay03_start" targetRef="pay03_run" />
+    <b:sequenceFlow id="pay03_f2" sourceRef="pay03_run" targetRef="pay03_send" />
+    <b:sequenceFlow id="pay03_f3" sourceRef="pay03_send" targetRef="pay03_end" />
+  </b:process>
+  <b:collaboration id="collab_cancel_order" name="Отмена заказа">
+    <b:participant id="participant_passenger_03" name="Пассажир" processRef="p_passenger_03" />
+    <b:participant id="participant_system_03" name="Система заказа" processRef="p_system_03" />
+    <b:participant id="participant_payment_03" name="Платёжный провайдер" processRef="p_payment_03" />
+    <b:messageFlow id="m03_cancel" name="Запрос отмены" sourceRef="p03_send" targetRef="s03_start" messageRef="msg03_cancel" />
+    <b:messageFlow id="m03_refund" name="Запрос возврата" sourceRef="s03_refund_req" targetRef="pay03_start" messageRef="msg03_refund" />
+    <b:messageFlow id="m03_refund_res" name="Результат возврата" sourceRef="pay03_send" targetRef="s03_refund_recv" messageRef="msg03_refund_res" />
+    <b:messageFlow id="m03_notify_hold" name="Уведомление об отмене" sourceRef="s03_notify_hold" targetRef="p03_notify" messageRef="msg03_notify" />
+    <b:messageFlow id="m03_notify_paid" name="Уведомление об отмене" sourceRef="s03_notify_paid" targetRef="p03_notify" messageRef="msg03_notify" />
+    <b:messageFlow id="m03_refuse" name="Отказ в отмене" sourceRef="s03_refuse" targetRef="p03_notify" messageRef="msg03_notify" />
+  </b:collaboration>
+  <d:BPMNDiagram id="diagram_cancel_order">
+    <d:BPMNPlane id="plane_cancel_order" bpmnElement="collab_cancel_order">
+      <d:BPMNShape id="shape_participant_passenger_03" bpmnElement="participant_passenger_03" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="70" width="2220" height="260" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_participant_system_03" bpmnElement="participant_system_03" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="360" width="2220" height="520" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_participant_payment_03" bpmnElement="participant_payment_03" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="920" width="2220" height="220" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p03_start" bpmnElement="p03_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="160" y="150" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p03_cancel" bpmnElement="p03_cancel" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="260" y="130" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p03_send" bpmnElement="p03_send" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="500" y="130" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p03_end_wait" bpmnElement="p03_end_wait" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="740" y="150" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p03_notify" bpmnElement="p03_notify" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="1180" y="150" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p03_read" bpmnElement="p03_read" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="1280" y="130" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p03_end" bpmnElement="p03_end" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1540" y="150" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_start" bpmnElement="s03_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="260" y="480" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_status" bpmnElement="s03_status" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="360" y="460" width="200" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_xor_status" bpmnElement="s03_xor_status" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="620" y="472" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_rel_hold" bpmnElement="s03_rel_hold" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="740" y="400" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_notify_hold" bpmnElement="s03_notify_hold" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="980" y="400" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_end_hold" bpmnElement="s03_end_hold" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1220" y="420" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_xor_refund" bpmnElement="s03_xor_refund" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="740" y="560" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_refund_req" bpmnElement="s03_refund_req" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="860" y="540" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_refund_recv" bpmnElement="s03_refund_recv" isMarkerVisible="true" bioc:stroke="#6A1B9A" bioc:fill="#CE93D8" color:background-color="#CE93D8" color:border-color="#6A1B9A">
+        <dc:Bounds x="1100" y="540" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_rel_paid" bpmnElement="s03_rel_paid" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="1340" y="540" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_notify_paid" bpmnElement="s03_notify_paid" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1580" y="540" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_end_refunded" bpmnElement="s03_end_refunded" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1820" y="560" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_refuse" bpmnElement="s03_refuse" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="740" y="720" width="200" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s03_end_refuse" bpmnElement="s03_end_refuse" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1000" y="740" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pay03_start" bpmnElement="pay03_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="860" y="1000" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pay03_run" bpmnElement="pay03_run" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="960" y="980" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pay03_send" bpmnElement="pay03_send" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1200" y="980" width="190" height="74" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_pay03_end" bpmnElement="pay03_end" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1440" y="1000" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNEdge id="edge_p03_f1" bpmnElement="p03_f1">
+        <di:waypoint x="200" y="170" />
+        <di:waypoint x="260" y="167" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_p03_f2" bpmnElement="p03_f2">
+        <di:waypoint x="450" y="167" />
+        <di:waypoint x="500" y="167" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_p03_f3" bpmnElement="p03_f3">
+        <di:waypoint x="690" y="167" />
+        <di:waypoint x="740" y="170" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_p03_f4" bpmnElement="p03_f4">
+        <di:waypoint x="1220" y="170" />
+        <di:waypoint x="1280" y="167" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_p03_f5" bpmnElement="p03_f5">
+        <di:waypoint x="1470" y="167" />
+        <di:waypoint x="1540" y="170" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f1" bpmnElement="s03_f1">
+        <di:waypoint x="300" y="500" />
+        <di:waypoint x="360" y="497" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f2" bpmnElement="s03_f2">
+        <di:waypoint x="560" y="497" />
+        <di:waypoint x="620" y="497" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f3" bpmnElement="s03_f3">
+        <di:waypoint x="645" y="472" />
+        <di:waypoint x="645" y="437" />
+        <di:waypoint x="740" y="437" />
+        <d:BPMNLabel>
+          <dc:Bounds x="641" y="423" width="102" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f4" bpmnElement="s03_f4">
+        <di:waypoint x="930" y="437" />
+        <di:waypoint x="980" y="437" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f5" bpmnElement="s03_f5">
+        <di:waypoint x="1170" y="437" />
+        <di:waypoint x="1220" y="440" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f6" bpmnElement="s03_f6">
+        <di:waypoint x="670" y="497" />
+        <di:waypoint x="705" y="497" />
+        <di:waypoint x="705" y="585" />
+        <di:waypoint x="740" y="585" />
+        <d:BPMNLabel>
+          <dc:Bounds x="646" y="527" width="118" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f7" bpmnElement="s03_f7">
+        <di:waypoint x="790" y="585" />
+        <di:waypoint x="825" y="585" />
+        <di:waypoint x="825" y="577" />
+        <di:waypoint x="860" y="577" />
+        <d:BPMNLabel>
+          <dc:Bounds x="780" y="571" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f8" bpmnElement="s03_f8">
+        <di:waypoint x="1050" y="577" />
+        <di:waypoint x="1100" y="577" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f9" bpmnElement="s03_f9">
+        <di:waypoint x="1290" y="577" />
+        <di:waypoint x="1340" y="577" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f10" bpmnElement="s03_f10">
+        <di:waypoint x="1530" y="577" />
+        <di:waypoint x="1580" y="577" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f11" bpmnElement="s03_f11">
+        <di:waypoint x="1770" y="577" />
+        <di:waypoint x="1820" y="580" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f12" bpmnElement="s03_f12">
+        <di:waypoint x="765" y="610" />
+        <di:waypoint x="765" y="757" />
+        <di:waypoint x="740" y="757" />
+        <d:BPMNLabel>
+          <dc:Bounds x="737" y="670" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f15" bpmnElement="s03_f15">
+        <di:waypoint x="645" y="522" />
+        <di:waypoint x="645" y="757" />
+        <di:waypoint x="740" y="757" />
+        <d:BPMNLabel>
+          <dc:Bounds x="616" y="626" width="58" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s03_f16" bpmnElement="s03_f16">
+        <di:waypoint x="940" y="757" />
+        <di:waypoint x="1000" y="760" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pay03_f1" bpmnElement="pay03_f1">
+        <di:waypoint x="900" y="1020" />
+        <di:waypoint x="960" y="1017" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pay03_f2" bpmnElement="pay03_f2">
+        <di:waypoint x="1150" y="1017" />
+        <di:waypoint x="1200" y="1017" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_pay03_f3" bpmnElement="pay03_f3">
+        <di:waypoint x="1390" y="1017" />
+        <di:waypoint x="1440" y="1020" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m03_cancel" bpmnElement="m03_cancel">
+        <di:waypoint x="595" y="204" />
+        <di:waypoint x="595" y="340" />
+        <di:waypoint x="280" y="340" />
+        <di:waypoint x="280" y="480" />
+        <d:BPMNLabel>
+          <dc:Bounds x="379" y="326" width="118" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m03_refund" bpmnElement="m03_refund">
+        <di:waypoint x="955" y="614" />
+        <di:waypoint x="955" y="900" />
+        <di:waypoint x="880" y="900" />
+        <di:waypoint x="880" y="1000" />
+        <d:BPMNLabel>
+          <dc:Bounds x="889" y="743" width="132" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m03_refund_res" bpmnElement="m03_refund_res">
+        <di:waypoint x="1295" y="980" />
+        <di:waypoint x="1295" y="920" />
+        <di:waypoint x="1195" y="920" />
+        <di:waypoint x="1195" y="614" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1118" y="753" width="155" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m03_notify_hold" bpmnElement="m03_notify_hold">
+        <di:waypoint x="1075" y="400" />
+        <di:waypoint x="1075" y="320" />
+        <di:waypoint x="1200" y="320" />
+        <di:waypoint x="1200" y="190" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1111" y="241" width="178" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m03_notify_paid" bpmnElement="m03_notify_paid">
+        <di:waypoint x="1675" y="540" />
+        <di:waypoint x="1675" y="340" />
+        <di:waypoint x="1200" y="340" />
+        <di:waypoint x="1200" y="190" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1349" y="326" width="178" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m03_refuse" bpmnElement="m03_refuse">
+        <di:waypoint x="840" y="720" />
+        <di:waypoint x="840" y="360" />
+        <di:waypoint x="1200" y="360" />
+        <di:waypoint x="1200" y="190" />
+        <d:BPMNLabel>
+          <dc:Bounds x="778" y="526" width="125" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+    </d:BPMNPlane>
+  </d:BPMNDiagram>
+</b:definitions>

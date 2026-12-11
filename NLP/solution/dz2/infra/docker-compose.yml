@@ -1,0 +1,43 @@
+# Run from infra/:
+#   cp .env.example .env
+#   docker compose up --build
+#
+# Or from repo root (one command):
+#   docker compose -f infra/docker-compose.yml --env-file infra/.env up --build
+
+name: miniwiki
+
+services:
+  backend:
+    image: miniwiki-backend:local
+    build:
+      context: ..
+      dockerfile: infra/docker/backend.Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite+aiosqlite:////data/miniwiki.db}
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me-please}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://127.0.0.1:8080,http://localhost:8080}
+    volumes:
+      - miniwiki-data:/data
+    ports:
+      - "127.0.0.1:${BACKEND_HOST_PORT:-8000}:8000"
+
+  gateway:
+    image: miniwiki-gateway:local
+    build:
+      context: ..
+      dockerfile: infra/docker/gateway.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${GATEWAY_HOST_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  miniwiki-data:

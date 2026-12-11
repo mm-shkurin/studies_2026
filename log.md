@@ -42,3 +42,33 @@
 - Результат: хук проверен вручную — изменение `SE/solution/` без `SE/log.md` → код 2 с сообщением; с правкой `log.md` → предмет не упоминается; `stop_hook_active: true` → код 0. `docx2txt.py` проверен на титуле РГР SE.
 - Решения: репозиторий остаётся публичным и в OneDrive (решение пользователя); сдача отмечается тегом (решение пользователя). venv — вне OneDrive, чтобы не синхронизировать тысячи файлов. Вместо отдельного скилла для UML/BPMN/ER — раздел «Ручные шаги» (черновик PlantUML/Mermaid).
 - Дальше: перезапустить Claude Code (подхватить агентов и хук); первая ЛР — через `/start-lab`.
+
+## 2026-12-06 15:32 — Учёт сдачи по предметам
+- Сделано: обновлены progress/log WebDev, ProgPractice, NLP, SE, DBMS, MathSec; Панель README.
+- Результат: WebDev 5/5, ProgPractice 4/5, NLP ЛР 3, SE Таксопарк 1–5, DBMS 9/10, MathSec 3/3 сданы.
+- Дальше: ProgPractice ЛР 5; SE ЛР 6+РГР; NLP ПЗ; DBMS 10; OOAD check-lab; DiffEq — задания.
+
+## 2026-12-11 21:33 — Скилл digest-lectures + агенты Speakr
+- Сделано: `.claude/skills/digest-lectures/` (SKILL + templates/digest.md); агенты `lecture-digester`, `lecture-skeptic`, `lecture-code-mapper`; строка в README; smoke на OOAD 14/17 (см. `OOAD/log.md`).
+- Результат: пайплайн digester → skeptic → code-map работает; Speakr не поднимается в бланк ЛР.
+- Дальше: при новых id — `/digest-lectures OOAD <ids>`; коммит по просьбе.
+
+## 2026-12-11 21:40 — digest-lectures: папка work/ на расшифровку + BEST_PRACTICES
+- Сделано: вывод скилла = `notes/speakr/work/NN-slug/` (8 файлов); BEST_PRACTICES; обновлены агенты/SKILL; см. `OOAD/log.md`.
+- Дальше: коммит по просьбе.
+
+## 2026-12-11 21:43 — digest-lectures: batch-nonstop
+- Сделано: в `.claude/skills/digest-lectures/SKILL.md` — режим batch-nonstop (дефолт при ≥2 id / all-pending): волны ≤3, без пауз и вопросов посреди; early exit только на `блок`; `interactive` отключает. README + speakr README.
+- Дальше: `/digest-lectures OOAD <ids>` или `all-pending`.
+
+## 2026-12-11 21:45 — digest-lectures: флаг handoff
+- Сделано: флаг/режим `handoff` в SKILL + template `templates/HANDOFF.md`; файл `OOAD/materials/notes/speakr/work/HANDOFF.md`; блок «Speakr digests» и правка Handoff в `OOAD/progress.md`; README.
+- Результат: новая сессия читает HANDOFF (done 14/17, волна A = 15,6,11); `/digest-lectures OOAD handoff` только обновляет снимок.
+- Дальше: ответы ASK ЛР 4 или `/digest-lectures OOAD 15,6,11 handoff`.
+
+
+## 2026-12-11 23:40 — sync: commit all subjects + PR to main
+- Сделано: собраны незакоммиченные изменения по предметам (NLP, MathSec, SE, ProgPractice, WebDev, DBMS, OOAD digests/skill); .gitignore — .env, catboost_info, nbconvert logs, vpp.bak/lck; push dev → PR → merge в main.
+- Результат: веб-PR и merge на GitHub.
+- Дальше: работать на dev.
+

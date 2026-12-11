@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MiniWiki — мокапы</title>
+  <link rel="stylesheet" href="assets/wiki-shell.css" />
+  <style>
+    body { padding: 32px 24px 64px; max-width: 720px; margin: 0 auto; background: #fff; }
+    h1 { font-weight: 400; margin-bottom: 8px; }
+    p { color: var(--muted); margin-bottom: 24px; }
+    h2 { font-size: 1rem; color: var(--accent); margin: 24px 0 10px; }
+    ul { list-style: none; display: grid; gap: 8px; }
+    li a {
+      display: block;
+      padding: 12px 14px;
+      background: #f5f5f5;
+      border-radius: 6px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    li a:hover { background: #e3f2fd; text-decoration: none; }
+    .badge { font-size: 11px; color: var(--accent); font-weight: 600; }
+    .note { font-size: 13px; margin-top: 32px; }
+  </style>
+</head>
+<body>
+  <p style="margin-bottom:16px">
+    <img src="assets/logos/miniwiki-mark.svg" width="48" height="48" alt="MiniWiki" style="vertical-align:middle;margin-right:10px" />
+    <img src="assets/logos/miniwiki-wordmark.svg" height="40" alt="MiniWiki wordmark" style="vertical-align:middle" />
+  </p>
+  <h1>MiniWiki — HTML-мокапы</h1>
+  <p>Визуальный язык <a href="https://wiki.pmifi.ru">wiki.pmifi.ru</a>. После design-process + mvp-skeptic: направление B (document-first + роли).</p>
+
+  <h2>Desktop</h2>
+  <ul>
+    <li><a href="desktop/01-login.html">01 Login</a></li>
+    <li><a href="desktop/01-login-error.html">01 Login — ошибка</a></li>
+    <li><a href="desktop/02-home.html">02 Home / дерево (editor)</a></li>
+    <li><a href="desktop/03-page.html">03 Page — editor</a></li>
+    <li><a href="desktop/03-page-admin.html">03 Page — admin + Export <span class="badge">NEW</span></a></li>
+    <li><a href="desktop/03-page-reader.html">03 Page — reader/guest <span class="badge">NEW</span></a></li>
+    <li><a href="desktop/03-page-forbidden.html">03 Нет доступа</a></li>
+    <li><a href="desktop/04-edit.html">04 Edit</a></li>
+    <li><a href="desktop/04-edit-new.html">04 Новая страница <span class="badge">NEW</span></a></li>
+    <li><a href="desktop/04-edit-preview.html">04 Предпросмотр</a></li>
+    <li><a href="desktop/05-search.html">05 Поиск</a></li>
+    <li><a href="desktop/05-search-empty.html">05 Поиск — пусто</a></li>
+  </ul>
+
+  <h2>Mobile</h2>
+  <ul>
+    <li><a href="mobile/01-login.html">01 Login</a></li>
+    <li><a href="mobile/02-home.html">02 Home</a></li>
+    <li><a href="mobile/03-page.html">03 Page editor</a></li>
+    <li><a href="mobile/03-page-admin.html">03 Page admin</a></li>
+    <li><a href="mobile/03-page-reader.html">03 Page reader</a></li>
+    <li><a href="mobile/03-page-forbidden.html">03 Forbidden</a></li>
+    <li><a href="mobile/04-edit-new.html">04 Новая</a></li>
+    <li><a href="mobile/05-search.html">05 Поиск</a></li>
+  </ul>
+
+  <p class="note">План: <code>SCREEN-PLAN.md</code>. Ревью: <code>REVIEW-design-skeptic.md</code>.</p>
+</body>
+</html>

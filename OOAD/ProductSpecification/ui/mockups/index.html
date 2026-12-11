@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Кораблики — мокап (event storming)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">SPACE<span>SHIP</span></div>
+      <nav class="flow-nav" aria-label="Экраны шторминга">
+        <button type="button" data-go="login" class="chip">A Вход</button>
+        <button type="button" data-go="matches" class="chip">B Матчи</button>
+        <button type="button" data-go="hub" class="chip">C Входы</button>
+        <button type="button" data-go="game" class="chip">D Игра</button>
+        <button type="button" data-go="result" class="chip">E Итог</button>
+        <button type="button" data-go="replay" class="chip">F Реплей</button>
+      </nav>
+    </header>
+
+    <!-- A: Login -->
+    <section id="login" class="screen active">
+      <div class="panel panel-md">
+        <h1>Вход</h1>
+        <p class="hint">Шторминг A: войти → проверка → токен</p>
+        <label class="field">Логин<input type="text" value="pilot_42" readonly /></label>
+        <label class="field">Пароль<input type="password" value="••••••••" readonly /></label>
+        <div class="row">
+          <button type="button" class="btn primary" data-go="settings">Войти</button>
+          <button type="button" class="btn ghost" data-go="matches">Уже с токеном →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- A: Settings -->
+    <section id="settings" class="screen">
+      <div class="panel panel-md">
+        <h1>Настройки</h1>
+        <p class="hint">Шторминг A: задать настройки</p>
+        <label class="field">Ник<input type="text" value="Космолётчик" readonly /></label>
+        <label class="field">Громкость
+          <input type="range" min="0" max="100" value="70" />
+        </label>
+        <label class="check"><input type="checkbox" checked disabled /> Показывать FPS</label>
+        <div class="row">
+          <button type="button" class="btn primary" data-go="matches">Сохранить</button>
+          <button type="button" class="btn" data-go="login">Назад</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- B: Match list -->
+    <section id="matches" class="screen">
+      <div class="panel panel-lg">
+        <h1>Список матчей</h1>
+        <p class="hint">Шторминг B: read model «Список матчей» + статистика</p>
+        <table class="pixel-table">
+          <thead>
+            <tr><th>Матч</th><th>Игроки</th><th>Статус</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Арена #104</td><td>2/4</td><td><span class="tag green">live</span></td>
+              <td><button type="button" class="btn tiny" data-go="hub">Выбрать</button></td>
+            </tr>
+            <tr>
+              <td>Дуэль #88</td><td>1/2</td><td><span class="tag yellow">ожидание</span></td>
+              <td><button type="button" class="btn tiny" data-go="hub">Выбрать</button></td>
+            </tr>
+            <tr>
+              <td>Реплей #12</td><td>—</td><td><span class="tag blue">архив</span></td>
+              <td><button type="button" class="btn tiny" data-go="replay">Смотреть</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="stat-box">
+          <div>Побед: <b>14</b></div>
+          <div>Рейтинг: <b>1280</b></div>
+          <div>K/D: <b>1.4</b></div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary" data-go="hub">Дальше → входы в игру</button>
+          <button type="button" class="btn" data-go="settings">Настройки</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- C: Hub -->
+    <section id="hub" class="screen">
+      <div class="panel panel-lg">
+        <h1>Как войти в игру</h1>
+        <p class="hint">Шторминг C: три параллельные ветки</p>
+        <div class="card-grid">
+          <button type="button" class="card" data-go="search">
+            <div class="card-icon search-icon"></div>
+            <strong>Поиск игры</strong>
+            <span>Найти соперников → стратегии</span>
+          </button>
+          <button type="button" class="card" data-go="lobby">
+            <div class="card-icon lobby-icon"></div>
+            <strong>Приватное лобби</strong>
+            <span>Создать комнату, кик, лидер</span>
+          </button>
+          <button type="button" class="card" data-go="join">
+            <div class="card-icon join-icon"></div>
+            <strong>По коду</strong>
+            <span>Присоединиться к приватному</span>
+          </button>
+          <button type="button" class="card" data-go="replay">
+            <div class="card-icon replay-icon"></div>
+            <strong>Реплей</strong>
+            <span>Ветка F</span>
+          </button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn" data-go="matches">← Матчи</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- C: Search -->
+    <section id="search" class="screen">
+      <div class="panel panel-md">
+        <h1>Поиск игры</h1>
+        <p class="hint">Поиск начат → игроки найдены</p>
+        <div class="pulse-box">
+          <div class="pulse"></div>
+          <p>Ищем пилотов… <span id="search-count">1</span>/4</p>
+        </div>
+        <ul class="player-list">
+          <li class="you">Вы — Космолётчик</li>
+          <li>NovaFox</li>
+          <li class="dim">… слот</li>
+          <li class="dim">… слот</li>
+        </ul>
+        <div class="row">
+          <button type="button" class="btn primary" data-go="strategy">Игроки найдены →</button>
+          <button type="button" class="btn" data-go="hub">Отмена</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- C: Join by code -->
+    <section id="join" class="screen">
+      <div class="panel panel-md">
+        <h1>Код лобби</h1>
+        <p class="hint">Присоединиться к приватному матчу</p>
+        <label class="field">Код<input type="text" value="ORB-7K" readonly /></label>
+        <div class="row">
+          <button type="button" class="btn primary" data-go="lobby">Войти в лобби</button>
+          <button type="button" class="btn" data-go="hub">Назад</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- C: Lobby -->
+    <section id="lobby" class="screen">
+      <div class="panel panel-lg">
+        <h1>Приватное лобби</h1>
+        <p class="hint">Кик / сделать лидером / запуск</p>
+        <p class="code-line">Код комнаты: <b>ORB-7K</b></p>
+        <table class="pixel-table">
+          <thead><tr><th>Игрок</th><th>Роль</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Космолётчик</td>
+              <td><span class="tag yellow">лидер</span></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>NovaFox</td>
+              <td>игрок</td>
+              <td>
+                <button type="button" class="btn tiny danger">Кик</button>
+                <button type="button" class="btn tiny">Лидер</button>
+              </td>
+            </tr>
+            <tr>
+              <td>AshPilot</td>
+              <td>игрок</td>
+              <td>
+                <button type="button" class="btn tiny danger">Кик</button>
+                <button type="button" class="btn tiny">Лидер</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="row">
+          <button type="button" class="btn primary" data-go="strategy">Запустить → стратегии</button>
+          <button type="button" class="btn" data-go="hub">Выйти</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- C: Strategy -->
+    <section id="strategy" class="screen">
+      <div class="panel panel-lg">
+        <h1>Выбор стратегии</h1>
+        <p class="hint">Стратегия выбрана → создать/начать игру</p>
+        <div class="card-grid three">
+          <button type="button" class="card selectable selected">
+            <strong>Штурм</strong>
+            <span>Больше урона, меньше брони</span>
+          </button>
+          <button type="button" class="card selectable">
+            <strong>Танк</strong>
+            <span>Броня и топливо</span>
+          </button>
+          <button type="button" class="card selectable">
+            <strong>Снайпер</strong>
+            <span>Дальние ракеты</span>
+          </button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary" data-go="game">Начать игру</button>
+          <button type="button" class="btn" data-go="lobby">Назад</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- D: Game top-down fullscreen -->
+    <section id="game" class="screen game-screen">
+      <div class="game-stage">
+        <canvas id="arena" width="1280" height="720" aria-label="Поле боя сверху" tabindex="0"></canvas>
+
+        <div class="hud-overlay">
+          <div class="hud-bars">
+            <div class="obar"><i class="ico heart"></i><div class="otrack"><div class="ofill hp" id="bar-hp"></div></div></div>
+            <div class="obar"><i class="ico fuel"></i><div class="otrack"><div class="ofill fuel" id="bar-fuel"></div></div></div>
+            <div class="obar"><i class="ico ammo"></i><div class="otrack"><div class="ofill ammo" id="bar-ammo"></div></div></div>
+          </div>
+          <p class="game-log" id="game-log">Матч · WASD / стрелки · пробел — выстрел</p>
+        </div>
+
+        <div class="keys-help" id="keys-help">
+          <div class="keys-title">Клавиши</div>
+          <div><kbd>W</kbd> / <kbd>↑</kbd> вперёд</div>
+          <div><kbd>S</kbd> / <kbd>↓</kbd> назад</div>
+          <div><kbd>A</kbd> / <kbd>←</kbd> влево</div>
+          <div><kbd>D</kbd> / <kbd>→</kbd> вправо</div>
+          <div><kbd>Space</kbd> выстрел</div>
+          <div><kbd>R</kbd> заправка</div>
+          <div><kbd>Esc</kbd> сдаться / выход</div>
+          <div><kbd>H</kbd> скрыть подсказку</div>
+        </div>
+
+        <button type="button" class="exit-fab" data-go="result" title="Esc">✕</button>
+      </div>
+    </section>
+
+    <!-- E: Result -->
+    <section id="result" class="screen">
+      <div class="panel panel-md">
+        <h1>Матч закончен</h1>
+        <p class="hint">Шторминг E: рейтинг → закрыть матч</p>
+        <div class="result-banner win">Победа</div>
+        <div class="stat-box">
+          <div>Было: <b>1280</b></div>
+          <div>Δ: <b class="up">+24</b></div>
+          <div>Стало: <b>1304</b></div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary" data-go="matches">К списку матчей</button>
+          <button type="button" class="btn" data-go="replay">Реплей</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- F: Replay -->
+    <section id="replay" class="screen game-screen">
+      <div class="game-wrap">
+        <aside class="hud panel">
+          <h1>Реплей</h1>
+          <p class="hint">Шторминг F: пауза / скорость / камера</p>
+          <label class="field">Скорость
+            <select>
+              <option>0.5×</option>
+              <option selected>1×</option>
+              <option>2×</option>
+              <option>4×</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" checked disabled /> Камера за игроком</label>
+          <div class="row tight">
+            <button type="button" class="btn tiny">⏸ Пауза</button>
+            <button type="button" class="btn tiny">⏹ Стоп</button>
+          </div>
+          <div class="row">
+            <button type="button" class="btn" data-go="matches">Закрыть</button>
+            <button type="button" class="btn ghost" data-go="result">К итогу</button>
+          </div>
+        </aside>
+        <div class="arena-frame">
+          <canvas id="replay-arena" width="640" height="480"></canvas>
+          <div class="arena-caption">Реплей · те же спрайты</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="mockup.js"></script>
+</body>
+</html>

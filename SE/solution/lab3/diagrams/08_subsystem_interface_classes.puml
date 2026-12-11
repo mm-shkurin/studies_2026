@@ -1,0 +1,36 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title Интерфейс и реализация подсистемы каталога флота
+interface IFleetCatalog {
+  +getAvailableDrivers(pickup: Location, radius: double): List<Driver>
+  +getDriver(id: UUID): Driver
+  +initialize(): void
+}
+class FleetCatalogBoundary <<boundary>> {
+  -source: LegacyFleetCatalogBoundary
+  +getAvailableDrivers(pickup: Location, radius: double): List<Driver>
+  +getDriver(id: UUID): Driver
+  +initialize(): void
+}
+class LegacyFleetCatalogBoundary <<boundary>> {
+  +checkReadOnlyConnection(): ConnectionStatus
+  +queryDrivers(pickup: Location, radius: double): List<DriverRow>
+  +queryDriver(id: UUID): DriverRow
+}
+class DriverMapper <<control>> {
+  +fromRow(row: DriverRow): Driver
+}
+class Driver <<entity>>
+IFleetCatalog <|.. FleetCatalogBoundary
+FleetCatalogBoundary --> LegacyFleetCatalogBoundary : read only
+FleetCatalogBoundary --> DriverMapper
+DriverMapper --> Driver
+note bottom of IFleetCatalog
+  Назначение водителя на заказ не входит
+  в контракт чтения; запись состояния —
+  в подсистеме диспетчеризации.
+end note
+@enduml

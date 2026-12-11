@@ -1,0 +1,94 @@
+@startuml VOPCDiagram
+skinparam style strictuml
+
+class RideUI <<Boundary>> {
+  + searchVehicles(pickup: Location, dropoff: Location)
+  + selectDriver(driver: Driver)
+  + confirmRide()
+  + cancelRide()
+  + rateRide(score: int, comment: String)
+}
+
+class RideController <<Control>> {
+  + findAvailableDrivers(pickup: Location): List<Driver>
+  + createRide(passenger: Passenger, driver: Driver, pickup: Location, dropoff: Location): Ride
+  + calculateCost(ride: Ride): Money
+  + processPayment(ride: Ride, payment: Payment): boolean
+  + startRide(ride: Ride)
+  + completeRide(ride: Ride)
+  + submitRating(ride: Ride, score: int, comment: String)
+}
+
+class Ride <<Entity>> {
+  - id: String
+  - passenger: Passenger
+  - driver: Driver
+  - pickup: Location
+  - dropoff: Location
+  - status: RideStatus
+  - cost: Money
+  - startTime: DateTime
+  - endTime: DateTime
+  + cancel()
+  + complete()
+}
+
+class Driver <<Entity>> {
+  - id: String
+  - name: String
+  - vehicle: Vehicle
+  - status: DriverStatus
+  - currentLocation: Location
+  + isAvailable(): boolean
+  + findNearby(pickup: Location, radius: double): List<Driver>
+}
+
+class Vehicle <<Entity>> {
+  - id: String
+  - model: String
+  - licensePlate: String
+  - capacity: int
+}
+
+class Location <<Entity>> {
+  - address: String
+  - latitude: double
+  - longitude: double
+}
+
+class Payment <<Entity>> {
+  - id: String
+  - amount: Money
+  - method: PaymentMethod
+  - status: PaymentStatus
+  + process(): boolean
+}
+
+class Rating <<Entity>> {
+  - id: String
+  - score: int
+  - comment: String
+  + submit()
+}
+
+class Passenger <<Entity>> {
+  - id: String
+  - name: String
+  - phone: String
+  - rating: double
+}
+
+RideUI --> RideController
+RideController --> Ride
+RideController --> Driver
+RideController --> Payment
+RideController --> Rating
+Ride --> Passenger
+Ride --> Driver
+Ride --> Location : pickup
+Ride --> Location : dropoff
+Ride --> Payment
+Ride --> Rating
+Driver --> Vehicle
+Driver --> Location : currentLocation
+@enduml

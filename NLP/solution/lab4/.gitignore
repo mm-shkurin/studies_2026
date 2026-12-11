@@ -1,0 +1,6 @@
+﻿last_smoke.json
+last_prompt_test.json
+ingest_report.json
+__pycache__/
+*.pyc
+.pytest_cache/

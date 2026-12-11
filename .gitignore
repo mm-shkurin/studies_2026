@@ -13,6 +13,9 @@ build/
 # Claude local
 .claude/settings.local.json
 
+# Local-only notes (never push — peer audits, scratch)
+_local/
+
 # OS / editors
 desktop.ini
 Thumbs.db
@@ -22,3 +25,21 @@ Thumbs.db
 
 # Office temp files
 ~$*
+
+# GitHub 100MB limit — keep local only
+OOAD/materials/ООАиП кораблики.pdf
+
+# Secrets / local runtime
+.env
+**/.env
+**/catboost_info/
+**/_nbconvert.log
+**/*.vpp.bak*
+**/.*.lck
+**/coverage/
+**/bin/
+**/obj/
+
+**/.~lock.*
+**/Thumbs.db
+

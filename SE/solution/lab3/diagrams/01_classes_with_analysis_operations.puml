@@ -1,0 +1,60 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title Операции классов анализа из сообщений Order Ride
+class RideUI <<boundary>> {
+  +searchVehicles(pickup, dropoff)
+  +selectDriver(driver)
+  +showCost(cost)
+  +showPaymentResult(result)
+  +rateRide(score, comment)
+}
+class RideController <<control>> {
+  +findAvailableDrivers(pickup)
+  +createRide(passenger, driver, pickup, dropoff)
+  +calculateCost(ride)
+  +processPayment(ride, payment)
+  +startRide(ride)
+  +completeRide(ride)
+  +submitRating(ride, score, comment)
+}
+class FleetCatalogBoundary <<boundary>> {
+  +getAvailableDrivers(pickup, radius)
+}
+class PaymentGatewayBoundary <<boundary>> {
+  +charge(amount, operationId)
+}
+class NotificationBoundary <<boundary>> {
+  +notifyDriverAssigned(rideId, driverId)
+  +notifyRideCompleted(rideId)
+}
+class Driver <<entity>> {
+  +isAvailable()
+  +assign(ride)
+  +release()
+}
+class Ride <<entity>> {
+  +setCost(cost)
+  +setStatus(status)
+  +cancel()
+  +complete()
+}
+class Payment <<entity>> {
+  +process()
+}
+class Rating <<entity>> {
+  +submit()
+}
+RideUI --> RideController
+RideController --> FleetCatalogBoundary
+RideController --> PaymentGatewayBoundary
+RideController --> NotificationBoundary
+RideController --> Driver
+RideController --> Ride
+RideController --> Payment
+RideController --> Rating
+Ride --> Payment
+Ride --> Rating
+@enduml

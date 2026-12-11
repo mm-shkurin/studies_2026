@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DeferredMatrix.Tests/DeferredMatrix.Tests.csproj" />
+  <Project Path="DeferredMatrix/DeferredMatrix.csproj" />
+</Solution>

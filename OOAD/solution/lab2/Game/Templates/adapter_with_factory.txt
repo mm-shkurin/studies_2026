@@ -1,0 +1,23 @@
+{{Usings}}
+
+namespace Game.Generated
+{
+public sealed class {{AdapterClassName}} : global::{{InterfaceFullName}}
+{
+    private readonly object _item;
+
+    public {{AdapterClassName}}(object item)
+    {
+        _item = item;
+    }
+{{Properties}}
+}
+
+public static class {{FactoryClassName}}
+{
+    public static object Create(object[] args)
+    {
+        return new {{AdapterClassName}}(args[0]);
+    }
+}
+}

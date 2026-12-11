@@ -1,0 +1,19 @@
+@startuml SequencePhase1
+skinparam style strictuml
+skinparam maxMessageSize 150
+
+actor "Пассажир" as passenger
+participant "RideUI" as ui <<Boundary>>
+participant "RideController" as controller <<Control>>
+participant "Driver" as driver <<Entity>>
+participant "Location" as location <<Entity>>
+
+passenger -> ui: searchVehicles(pickup, dropoff)
+ui -> controller: findAvailableDrivers(pickup)
+controller -> location: resolve(pickup)
+location --> controller: pickupLocation
+controller -> driver: findNearby(pickupLocation, radius)
+driver --> controller: availableDrivers
+controller --> ui: availableDrivers
+ui --> passenger: showDrivers(availableDrivers)
+@enduml

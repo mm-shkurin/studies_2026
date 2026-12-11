@@ -1,0 +1,23 @@
+@startuml
+skinparam defaultFontName Arial
+title ЛР 4 – жизненный цикл заказа поездки (Ride)
+[*] --> DRIVER_HELD : holdDriver [водитель свободен в зоне] / holdDriverInRedis
+DRIVER_HELD : entry / установить срок удержания TTL
+DRIVER_HELD --> PAID_ASSIGNED : paymentConfirmed [holdValid && transactionIdValid] / savePayment, assignDriver
+DRIVER_HELD --> CANCELLED_EXPIRED : cancel / releaseDriver
+DRIVER_HELD --> CANCELLED_EXPIRED : holdExpired / releaseDriver
+PAID_ASSIGNED --> IN_PROGRESS : startRide [driverAssigned && paid] / recordStart
+PAID_ASSIGNED --> REFUNDED : refund [beforeStart && notUsed] / saveRefund, releaseDriver
+IN_PROGRESS --> COMPLETED : complete / recordEnd
+COMPLETED --> [*]
+REFUNDED --> [*]
+CANCELLED_EXPIRED --> [*]
+note bottom of PAID_ASSIGNED
+ Повторное подтверждение с тем же ID оплаты идемпотентно:
+ состояние и финансовая операция не дублируются.
+ При опоздавшей оплате после TTL заказ не возобновляется:
+ платёж передаётся в отдельный сценарий возврата.
+ Назначение водителя выполняется только здесь,
+ после устойчивой фиксации оплаты.
+end note
+@enduml

@@ -1,0 +1,32 @@
+@startuml SequencePhase4
+skinparam style strictuml
+skinparam maxMessageSize 150
+
+actor "Водитель" as driverActor
+actor "Пассажир" as passenger
+participant "RideUI" as ui <<Boundary>>
+participant "RideController" as controller <<Control>>
+participant "Ride" as ride <<Entity>>
+participant "Rating" as rating <<Entity>>
+
+driverActor -> ui: startRide(rideId)
+ui -> controller: startRide(rideId)
+controller -> ride: setStatus(IN_PROGRESS)
+controller -> ride: recordStartTime()
+controller --> ui: rideStarted
+ui --> driverActor: showRideStarted()
+
+driverActor -> ui: completeRide(rideId)
+ui -> controller: completeRide(rideId)
+controller -> ride: setStatus(COMPLETED)
+controller -> ride: recordEndTime()
+controller --> ui: rideCompleted
+ui --> driverActor: showRideCompleted()
+
+passenger -> ui: rateRide(rideId, score, comment)
+ui -> controller: submitRating(rideId, score, comment)
+controller -> rating: create(ride, score, comment)
+controller -> ride: addRating(rating)
+controller --> ui: ratingSubmitted
+ui --> passenger: showRatingAccepted()
+@enduml

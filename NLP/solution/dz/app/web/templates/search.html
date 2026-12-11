@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Поиск — MiniWiki{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Поиск</h1>
+  <p class="meta">Запрос: «{{ query }}»</p>
+  {% if results %}
+    <ul>
+      {% for page in results %}
+        <li><a href="/w/{{ page.path }}">{{ page.title }}</a> <span class="meta">/{{ page.path }}</span></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Ничего не найдено.</p>
+  {% endif %}
+</section>
+{% endblock %}

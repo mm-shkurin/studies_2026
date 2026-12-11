@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+title Зависимости подсистем
+package "Taxi Booking System" {
+  [Booking Subsystem] as Booking
+  [Dispatch Subsystem] as Dispatch
+  [Ride Lifecycle Subsystem] as RideLife
+  [Payment Integration] as Payment
+  [Notification Integration] as Notify
+  [Fleet Catalog Proxy] as Catalog
+}
+cloud "Legacy Fleet Catalog\n(read-only)" as Legacy
+database "Taxi OLTP" as DB
+Booking --> Dispatch : getDrivers, hold
+Booking --> RideLife : create, pay, cancel
+Booking --> Payment : charge/refund
+Booking --> Notify : deliver
+Dispatch --> Catalog : getAvailableDrivers
+Catalog --> Legacy : read only
+Booking --> DB : transactional writes
+Dispatch --> DB : driver state writes
+RideLife --> DB : ride state
+@enduml

@@ -25,14 +25,14 @@
 
 | Предмет | Ближайший срок | Следующий шаг |
 |---|---|---|
-| ProgPractice | ЛР 1–5 — последнее ПЗ (дат нет) | выбрать вариант датасета и подгруппу |
-| SE | 01.09–30.12.26 (методика старая) | заполнить `task.md` |
-| DBMS | не найдено | перенести текст ЛР 1 в `task.md` |
-| WebDev | не найдено | ЛР 1: две HTML-страницы с таблицами |
-| OOAD | — | получить задания |
-| NLP | — | получить задания |
+| ProgPractice | демоэкзамен 20.12.26 10:00; ДЗ ФИТ-242 — 30.12 | ЛР 1–4 сданы; ЛР 5 в работе |
+| SE | 01.09–30.12.26 (методика старая) | ЛР 1–5 сданы; сдать ЛР 6; далее РГР |
+| DBMS | ЛР 10 — неделя 17 | ЛР 1–9 сданы; ЛР 10 — текст EduCab |
+| WebDev | — | ЛР 1–5 сданы (курс ЛР закрыт в учёте) |
+| OOAD | — | ЛР 4 сдана ([PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5), CI green) |
+| NLP | — | Сдать ЛР 4; ДЗ dz2: подписать отчёт → EduCab; ПЗ 3 |
 | DiffEq | — | получить задания |
-| MathSec | — | получить задания |
+| MathSec | — | ЛР 4–6 готовы (вар. 22) — сдать |
 
 ## Скиллы Claude (`.claude/skills/`)
 
@@ -44,6 +44,7 @@
 | `check-lab` | скептик: атака на карту ЛР (`plan`) и проверка решения перед сдачей (`solution`) | все, обязательно перед `готова` |
 | `debug` | поиск причины ошибки в решении | все |
 | `add-material` | новый файл → `notes/` + `INDEX.md` + журнал + коммит | все |
+| `digest-lectures` | Speakr: digester→skeptic→code-map; `work/NN-*/`; **batch-nonstop**; **handoff** (`work/HANDOFF.md` + блок в progress) | OOAD; A–G done; pending нет — `HANDOFF.md` |
 | `defense` | тренировка защиты: вопросы по одному, оценка ответов | все, перед защитой |
 | `plain` | переобъяснить простыми словами (`/plain`) | защита ЛР |
 | `non-functional-requirements-elicitation` | нефункциональные требования; числа (время отклика и т.п.) помечать как условные | SE (РГР, раздел 1) |
@@ -51,7 +52,7 @@
 | `modern-web-app-architecture` | структура SPA, состояние. Уклон в React/Next.js, SSR, Core Web Vitals — задание этого не требует; PWA и service worker не покрывает | только WebDev ЛР 2–3 |
 | `software-architecture` | Clean Architecture, SOLID — **не использовать**, пока нет материалов OOAD (курс, судя по пособиям, про UML-модели, а не код) | отложен |
 
-Агенты (`.claude/agents/`): `lab-skeptic` (только чтение), `debugger`. Хук `.claude/hooks/check-log.sh` — не даёт закончить ход, если решение изменено без записи в `log.md`.
+Агенты (`.claude/agents/`): `lab-skeptic` (только чтение), `debugger`, `lecture-digester`, `lecture-skeptic`, `lecture-code-mapper` (пайплайн `/digest-lectures`). Хук `.claude/hooks/check-log.sh` — не даёт закончить ход, если решение изменено без записи в `log.md`.
 
 ## Сокращения предметов
 

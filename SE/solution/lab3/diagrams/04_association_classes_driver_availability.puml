@@ -1,0 +1,31 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title Класс-ассоциация доступности водителя в зоне
+class ServiceZone {
+  +id: UUID
+  +name: String
+  +center: Location
+  +radiusKm: double
+}
+class Driver {
+  +id: UUID
+  +name: String
+}
+class DriverAvailability <<association class>> {
+  +state: DriverState
+  +heldUntil: DateTime [0..1]
+  +rideId: UUID [0..1]
+  +lock(ttl): bool
+  +release(): void
+}
+ServiceZone "0..*" -- "1..*" Driver : available drivers
+(ServiceZone, Driver) .. DriverAvailability
+note right of DriverAvailability
+  FREE, HELD и BUSY относятся к паре
+  (зона обслуживания, водитель), а не к
+  водителю независимо от района заказа.
+end note
+@enduml

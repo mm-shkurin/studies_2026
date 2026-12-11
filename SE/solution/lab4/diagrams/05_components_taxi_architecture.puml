@@ -1,0 +1,48 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam componentStyle uml2
+title ЛР 4 – компонентная архитектура таксопарка
+component "Passenger App / Dispatcher UI" as UI
+component "Booking Service" as Booking
+component "Dispatch Service" as Dispatch
+component "DriverHold Service" as Hold
+component "PaymentGatewayBoundary" as Payment
+component "Notification Worker" as Notify
+component "RabbitMQ" as Queue
+component "PersistenceBoundary" as Persistence
+component "FleetCatalogBoundary" as Catalog
+interface IBooking
+interface IDispatch
+interface IDriverHold
+interface IPayment
+interface INotificationQueue
+interface IPersistence
+interface IFleetCatalog
+Queue - INotificationQueue
+Booking - IBooking
+UI ..> IBooking : uses
+Dispatch - IDispatch
+UI ..> IDispatch : uses
+Hold - IDriverHold
+Booking ..> IDriverHold : uses
+Payment - IPayment
+Booking ..> IPayment : uses
+Notify ..> INotificationQueue : consumes
+Booking ..> INotificationQueue : publishes
+Persistence - IPersistence
+Booking ..> IPersistence : uses
+Dispatch ..> IPersistence : uses
+Catalog - IFleetCatalog
+Booking ..> IFleetCatalog : uses
+Booking ..> IDispatch : uses
+Dispatch ..> IDriverHold : uses
+Dispatch ..> IPersistence : uses
+note bottom of Booking
+ Компоненты предоставляют и используют явные интерфейсы.
+ Размещение и протоколы заданы отдельными deployment-схемами.
+ Изменение провайдера ограничено граничным компонентом.
+ IFleetCatalog — только чтение свободных водителей.
+ После markPaid Booking вызывает IDispatch;
+ Dispatch пишет назначение через IPersistence и DriverHold.
+end note
+@enduml

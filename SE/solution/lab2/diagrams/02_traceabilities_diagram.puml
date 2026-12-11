@@ -1,0 +1,35 @@
+@startuml 02_traceabilities_diagram
+allowmixing
+skinparam style strictuml
+
+package "Use Cases" {
+  usecase "Заказать такси" as uc_order
+  usecase "Выполнить поездку" as uc_execute
+}
+
+package "Use-Case Realizations" {
+  class "OrderRideRealization" as r_order <<use-case realization>>
+  class "ExecuteRideRealization" as r_execute <<use-case realization>>
+}
+
+package "Design Model" {
+  class RideController
+  class Ride
+  class Driver
+  class Vehicle
+  class Payment
+  class Rating
+}
+
+r_order ..> uc_order : <<trace>>
+r_execute ..> uc_execute : <<trace>>
+
+r_order ..> RideController
+r_order ..> Ride
+r_order ..> Driver
+r_order ..> Vehicle
+r_order ..> Payment
+r_execute ..> RideController
+r_execute ..> Ride
+r_execute ..> Rating
+@enduml
