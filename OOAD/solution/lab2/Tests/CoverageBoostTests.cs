@@ -1,7 +1,11 @@
 using App;
 using App.Scopes;
+using Game.Commands;
 using Game.Infrastructure;
+using Game.Interfaces;
+using Game.IoC;
 using Game.Models;
+using Moq;
 
 namespace Tests;
 
@@ -228,6 +232,100 @@ public class CoverageBoostTests
         var nested = AutoRegistrar.FormatType(typeof(NestedSample));
         Assert.DoesNotContain('+', nested);
         Assert.Contains("NestedSample", nested, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void GameCatalog_DuplicateAdd_And_MissingGet_Throw()
+    {
+        var catalog = new GameCatalog();
+        using var game = new GameInstance("g1");
+        var placement = new GamePlacement
+        {
+            GameId = "g1",
+            Game = game,
+            WorkerIndex = 0,
+            Scheduler = new SchedulerState { Quantum = 1 },
+        };
+        catalog.Add(placement);
+        Assert.Throws<InvalidOperationException>(() => catalog.Add(placement));
+        Assert.Throws<KeyNotFoundException>(() => catalog.GetRequired("missing"));
+    }
+
+    [Fact]
+    public void AuthorizedCommand_ExplicitDenied_IsSelectedOnDeny()
+    {
+        IAuthorizer authorizer = new TreeAuthorizer();
+        var allowed = new Mock<ICommand>();
+        var denied = new Mock<ICommand>();
+
+        new AuthorizedCommand(
+            authorizer,
+            "u",
+            "o",
+            GamePermissions.Move,
+            allowed.Object,
+            denied.Object).Execute();
+
+        denied.Verify(c => c.Execute(), Times.Once);
+        allowed.Verify(c => c.Execute(), Times.Never);
+    }
+
+    [Fact]
+    public void SoftStop_DefaultJoinTimeout_CompletesWithoutHardKill()
+    {
+        var options = WorkerOptions.FromJson("""{ "WorkerCount": 2, "QueueCapacity": 8 }""");
+        using var server = new GameServer(options);
+        server.Start();
+
+        using (server.Scope.Activate())
+            Ioc.Resolve<ICommand>("Commands.CreateGame", """{ "GameId": "soft-default", "Quantum": 5 }""").Execute();
+
+        new SoftStopCommand(server).Execute();
+
+        Assert.False(server.Pool.IsHardKilled);
+        Assert.False(server.IsAccepting);
+    }
+
+    [Fact]
+    public void SoftStop_IoC_WithoutTimeoutArg_UsesNullTimeoutBranch()
+    {
+        var options = WorkerOptions.FromJson("""{ "WorkerCount": 2, "QueueCapacity": 8 }""");
+        using var server = new GameServer(options);
+        server.Start();
+
+        using (server.Scope.Activate())
+        {
+            Ioc.Resolve<ICommand>("Commands.CreateGame", """{ "GameId": "soft-null", "Quantum": 5 }""").Execute();
+            Ioc.Resolve<ICommand>("Commands.SoftStop").Execute();
+        }
+
+        Assert.False(server.Pool.IsHardKilled);
+        Assert.False(server.IsAccepting);
+    }
+
+    [Fact]
+    public void AllowAllGreenFlag_Allows_ReturnsTrue()
+    {
+        Assert.True(new AllowAllGreenFlagPolicy().Allows(new EmptyCommand()));
+    }
+
+    [Fact]
+    public void GameQuantum_Register_WithExplicitFlagAndHandler_CanContinueFalse()
+    {
+        using var game = new GameInstance("q");
+        var state = new SchedulerState { Quantum = 10 }; // budget ok, очередь пуста → false
+        var flag = new AllowAllGreenFlagPolicy();
+        var handler = new TraceExceptionHandler();
+
+        using (game.Scope.Activate())
+        {
+            new RegisterIoCDependencyGameQuantum(game, state, flag, handler).Execute();
+            var canContinue = Ioc.Resolve<object>("Game.Scheduler.CanContinue");
+            Assert.False((bool)canContinue);
+
+            state.CurrentDate = state.StartDate + state.Quantum;
+            Assert.False((bool)Ioc.Resolve<object>("Game.Scheduler.CanContinue"));
+        }
     }
 
     // Типы в тестовой сборке: AutoRegistrar их увидит, но пропустит (не интерфейс / не *Command).

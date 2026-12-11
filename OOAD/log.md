@@ -2529,3 +2529,9 @@ otes/speakr/README.md.
 - Сделано: проверка `gh pr checks` / Actions run 48831612839 на mm-shkurin/ooand_spaceship PR #5; progress + README; тег `ooad-lab4-submitted` запушен.
 - Результат: CI **success** (test-and-coverage pass, ~50s).
 - Дальше: `/defense OOAD 4` перед защитой.
+
+## 2026-12-11 23:26 — ЛР 4: поднять branch coverage Game
+
+- Сделано: тесты веток collision (Outcome Left/Right, trie cache/miss, FileFacade empty/#, negative FloorDiv, SoftStop IoC без timeout) в OOAnD_course + sync в `solution/lab2/Tests`; push `lab4/collision` → PR #5.
+- Результат: локально Game line **96.8%** / branch **95.2%** (217/228); порог CI 90/90.
+- Дальше: дождаться CI на обновлённом PR #5.

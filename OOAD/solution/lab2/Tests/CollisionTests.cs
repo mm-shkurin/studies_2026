@@ -251,6 +251,87 @@ public class CollisionTests
         Assert.ThrowsAny<Exception>(() => repository.Get("t1"));
     }
 
+    [Fact]
+    public void OutcomeTable_DestroyLeftRight_AndReversedTypeOrder()
+    {
+        var ship = new CollidableBody("shp", CollisionTypes.Ship, new Vector(0, 0), new Vector(0, 0));
+        var torpedo = new CollidableBody("torp", CollisionTypes.Torpedo, new Vector(0, 0), new Vector(0, 0));
+
+        var destroyLeft = new CollisionOutcomeTable();
+        destroyLeft.SetDestroyLeft(CollisionTypes.Ship, CollisionTypes.Torpedo);
+        Assert.Equal(["shp"], destroyLeft.ObjectsToDestroy(ship, torpedo));
+        Assert.Equal(["shp"], destroyLeft.ObjectsToDestroy(torpedo, ship)); // Align reverse
+
+        var destroyRight = new CollisionOutcomeTable();
+        destroyRight.SetDestroyRight(CollisionTypes.Ship, CollisionTypes.Torpedo);
+        Assert.Equal(["torp"], destroyRight.ObjectsToDestroy(ship, torpedo));
+        Assert.Equal(["torp"], destroyRight.ObjectsToDestroy(torpedo, ship));
+    }
+
+    [Fact]
+    public void Checker_CachesTrie_Misses_AndReversedPairKey()
+    {
+        var data = new InMemoryCollisionDataSource();
+        data.Add(CollisionTypes.Ship, CollisionTypes.Torpedo, 1, 2, 3, 4);
+        data.Add(CollisionTypes.Ship, CollisionTypes.Torpedo, 1, 2, 3, 5); // same x,y,dx → existing dx branch
+        data.Add(CollisionTypes.Torpedo, CollisionTypes.Ship, -1, -2, -3, -4); // reverse relative
+        var checker = new PrecomputedCollisionChecker(data);
+
+        var ship = new CollidableBody("s", CollisionTypes.Ship, new Vector(0, 0), new Vector(0, 0));
+        var torpedo = new Torpedo("t", new Vector(1, 2), new Vector(3, 4), new Angle(0));
+
+        Assert.True(checker.Collides(ship, torpedo));
+        Assert.True(checker.Collides(ship, torpedo)); // cache hit
+        Assert.True(checker.Collides(torpedo, ship)); // reverse args + PairKey order
+        Assert.False(checker.Collides(
+            ship,
+            new Torpedo("miss", new Vector(9, 9), new Vector(0, 0), new Angle(0))));
+    }
+
+    [Fact]
+    public void InMemory_EmptyKey_AndReversedTypes()
+    {
+        var data = new InMemoryCollisionDataSource();
+        Assert.Empty(data.LoadSituations(CollisionTypes.Point, CollisionTypes.Ship));
+        data.Add(CollisionTypes.Torpedo, CollisionTypes.Ship, 0, 0, 0, 0);
+        Assert.Single(data.LoadSituations(CollisionTypes.Ship, CollisionTypes.Torpedo));
+    }
+
+    [Fact]
+    public void FileFacade_EmptyLines_ReversedTypes_FallbackSameFile()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "collision-facade-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            File.WriteAllText(
+                Path.Combine(dir, "point.txt"),
+                "# comment\n\n  \n0 0 0 0\n");
+            var facade = new FileCollisionDataFacade(dir);
+            Assert.Single(facade.LoadSituations(CollisionTypes.Point, CollisionTypes.Point));
+            // no point_ship.txt → fallback point.txt; reverse type order
+            Assert.Single(facade.LoadSituations(CollisionTypes.Ship, CollisionTypes.Point));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void SpatialIndex_NegativeCoords_AndReversedIdPairKey()
+    {
+        var index = new UniformGridSpatialIndex(10, new Vector(5, 5));
+        var a = new CollidableBody("z-id", CollisionTypes.Ship, new Vector(-3, -4), new Vector(0, 0));
+        var b = new CollidableBody("a-id", CollisionTypes.Ship, new Vector(-3, -4), new Vector(0, 0));
+        index.Insert(a);
+        index.Insert(b);
+        var pairs = index.CandidatePairs();
+        Assert.Contains(pairs, p =>
+            (p.Left.Id == "z-id" && p.Right.Id == "a-id") ||
+            (p.Left.Id == "a-id" && p.Right.Id == "z-id"));
+    }
+
     private static string FindCollisionDataDir()
     {
         var start = new DirectoryInfo(AppContext.BaseDirectory);
