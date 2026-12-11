@@ -2523,3 +2523,9 @@ otes/speakr/README.md.
 - Результат: локально `dotnet test` **154/154** (Studies и OOAnD_course). PR: https://github.com/mm-shkurin/ooand_spaceship/pull/5 ; issue: https://github.com/mm-shkurin/ooand_spaceship/issues/4 . CI net10.0.x — запущен.
 - Решения: CI = net10 (как PR1/ЛР3); `сдана` после внешнего PR; ForEach оставлен как у MacroCommand.
 - Дальше: дождаться зелёного CI на PR #5.
+
+## 2026-12-11 23:03 — ЛР 4: CI зелёный на PR #5
+
+- Сделано: проверка `gh pr checks` / Actions run 48831612839 на mm-shkurin/ooand_spaceship PR #5; progress + README; тег `ooad-lab4-submitted` запушен.
+- Результат: CI **success** (test-and-coverage pass, ~50s).
+- Дальше: `/defense OOAD 4` перед защитой.

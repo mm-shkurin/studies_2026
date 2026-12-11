@@ -29,7 +29,7 @@
 | SE | 01.09–30.12.26 (методика старая) | ЛР 1–5 сданы; сдать ЛР 6; далее РГР |
 | DBMS | ЛР 10 — неделя 17 | ЛР 1–9 сданы; ЛР 10 — текст EduCab |
 | WebDev | — | ЛР 1–5 сданы (курс ЛР закрыт в учёте) |
-| OOAD | — | ЛР 4 сдана ([PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5)); ждать CI |
+| OOAD | — | ЛР 4 сдана ([PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5), CI green) |
 | NLP | — | Сдать ЛР 4; ДЗ dz2: подписать отчёт → EduCab; ПЗ 3 |
 | DiffEq | — | получить задания |
 | MathSec | — | ЛР 4–6 готовы (вар. 22) — сдать |

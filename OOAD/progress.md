@@ -7,12 +7,12 @@
 Читать первым после `README.md`. ЛР 4 **сдана** (PR #5, 11.12).
 
 1. **Сейчас:** ЛР 4 **сдана** — [issue #4](https://github.com/mm-shkurin/ooand_spaceship/issues/4), [PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5), ветка `lab4/collision`.
-2. **Сделать:** дождаться зелёного CI на PR #5; при защите — `/defense OOAD 4`. Опционально MED CODE_STYLE if/ForEach.
+2. **Сделать:** CI PR #5 **зелёный**; перед защитой — `/defense OOAD 4`. Опционально MED CODE_STYLE if/ForEach.
 3. **Канон:** «Карта ЛР 4» + ASK/MED + solution **сдавать**.
 4. **База:** ЛР 3 сдана (PR #3).
 5. **Не делать:** врезка в `MoveCommand`; подмена `Commands.Move`; обязательный `Ship`; планета из `point.txt`.
 
-Фраза студенту: «ЛР 4 сдана — жди CI на PR #5».
+Фраза студенту: «ЛР 4 сдана, CI зелёный — PR #5».
 
 ## Speakr digests
 
@@ -36,12 +36,12 @@
 
 ## Текущий фокус
 
-ЛР 4 сдана; ждём CI PR #5. Дальше — защита / долги аудита.
+ЛР 4 сдана; CI PR #5 зелёный. Дальше — защита / долги аудита.
 
 ## Следующий шаг
 
-1. Дождаться зелёного CI на [PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5).
-2. Опционально: MED CODE_STYLE if/ForEach; `/defense OOAD 4` перед защитой.
+1. `/defense OOAD 4` перед защитой.
+2. Опционально: MED CODE_STYLE if/ForEach; чеклист AUDIT_PR_vs_Speakr.
 
 ## Решения
 
@@ -353,7 +353,7 @@ LOW: property-bag тест IShooter; ammo до Create без 2PC; TFM net10 vs C
 - [x] coverage > 90% локально (~95.6%); формальный `/check-lab … solution` → **сдавать**
 
 Делает студент руками:
-- [x] issue → ветка → PR во внешний репо — [#4](https://github.com/mm-shkurin/ooand_spaceship/issues/4) / [#5](https://github.com/mm-shkurin/ooand_spaceship/pull/5), ветка `lab4/collision`, net10 — 11.12; CI — дождаться
+- [x] issue → ветка → PR во внешний репо — [#4](https://github.com/mm-shkurin/ooand_spaceship/issues/4) / [#5](https://github.com/mm-shkurin/ooand_spaceship/pull/5), ветка `lab4/collision`, net10 — 11.12; CI **success** (run 48831612839)
 
 Отчёт: нет (сдача через GitHub issue → PR → CI).
 
