@@ -83,3 +83,8 @@
 - Сделано: заглушка DiffEq/materials/INDEX.md после падения hygiene в Actions.
 - Дальше: green CI → merge PR #2.
 
+
+## 2026-12-11 23:50 — chore(repo): CI merged to main
+- Сделано: PR #2 merged; Actions green (hygiene, OOAD, Python, WebDev lab2–5, All checks).
+- Дальше: работать на dev.
+
