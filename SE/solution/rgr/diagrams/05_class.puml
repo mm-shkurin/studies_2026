@@ -1,0 +1,157 @@
+@startuml 05_class
+skinparam style strictuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title Диаграмма классов — служба доставки цветов (BCE)
+
+package "Граница (boundary)" {
+  class CatalogUI <<boundary>> {
+    +showCatalog()
+    +filterByCategory(category)
+  }
+  class OrderUI <<boundary>> {
+    +startCheckout()
+    +confirmPayment()
+    +showTracking(orderId)
+    +requestCancel(orderId)
+  }
+  class FloristUI <<boundary>> {
+    +showAssemblyQueue()
+    +markAssembled(orderId)
+  }
+  class CourierUI <<boundary>> {
+    +showAssignedOrders()
+    +startDelivery(orderId)
+    +confirmDelivery(orderId)
+    +reportFailure(orderId)
+  }
+  class ManagerUI <<boundary>> {
+    +editCatalog()
+    +assignCourier(orderId, courierId)
+  }
+}
+
+package "Управление (control)" {
+  class OrderController <<control>> {
+    +createOrder(clientId, lines, slot)
+    +processPayment(orderId)
+    +cancelOrder(orderId)
+    +assignCourier(orderId, courierId)
+    +markAssembled(orderId)
+    +markDelivered(orderId)
+  }
+  class NotificationService <<control>> {
+    +notifyClient(order, message)
+    +notifyStaff(order, message)
+  }
+}
+
+package "Сущности (entity)" {
+  class Client <<entity>> {
+    -id: UUID
+    -name: String
+    -phone: String
+    -email: String
+  }
+  class Manager <<entity>> {
+    -id: UUID
+    -name: String
+  }
+  class Florist <<entity>> {
+    -id: UUID
+    -name: String
+  }
+  class Courier <<entity>> {
+    -id: UUID
+    -name: String
+    -phone: String
+    -isAvailable: Boolean
+  }
+  class Catalog <<entity>> {
+    -id: UUID
+    +getAvailableProducts()
+    +reserveStock(lines)
+    +releaseStock(lines)
+  }
+  class Product <<entity>> {
+    -id: UUID
+    -name: String
+    -category: String
+    -price: Money
+    -stockQty: Integer
+  }
+  class BouquetLine <<entity>> {
+    -quantity: Integer
+    -unitPrice: Money
+    +lineTotal(): Money
+  }
+  class Order <<entity>> {
+    -id: UUID
+    -status: OrderStatus
+    -totalAmount: Money
+    -recipientAddress: String
+    -createdAt: DateTime
+    +addLines(lines)
+    +calculateTotal()
+    +setStatus(status)
+    +canCancel(): Boolean
+  }
+  class DeliverySlot <<entity>> {
+    -id: UUID
+    -date: Date
+    -windowFrom: Time
+    -windowTo: Time
+    -zone: String
+  }
+  class Payment <<entity>> {
+    -id: UUID
+    -amount: Money
+    -status: PaymentStatus
+    -providerRef: String
+    +setStatus(status)
+  }
+  enum OrderStatus {
+    DRAFT
+    AWAITING_PAYMENT
+    PAID
+    ASSEMBLING
+    READY
+    ASSIGNED
+    IN_DELIVERY
+    DELIVERED
+    CANCELLED
+    PAYMENT_FAILED
+    FAILED_DELIVERY
+  }
+  enum PaymentStatus {
+    PENDING
+    SUCCEEDED
+    FAILED
+    REFUNDED
+  }
+}
+
+CatalogUI --> Catalog
+OrderUI --> OrderController
+FloristUI --> OrderController
+CourierUI --> OrderController
+ManagerUI --> OrderController
+ManagerUI --> Catalog
+OrderController --> Order
+OrderController --> Catalog
+OrderController --> Payment
+OrderController --> NotificationService
+OrderController --> Courier
+OrderController --> Florist
+
+Client "1" -- "0..*" Order
+Catalog "1" *-- "0..*" Product
+Order "1" *-- "1..*" BouquetLine
+BouquetLine "*" --> "1" Product
+Order "1" --> "1" DeliverySlot
+Order "1" o-- "0..1" Payment
+Order "*" --> "0..1" Courier : назначен
+Order "*" --> "0..1" Florist : собирает
+Manager --> Catalog : управляет
+@enduml
+

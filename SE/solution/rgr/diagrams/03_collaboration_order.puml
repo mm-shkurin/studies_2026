@@ -1,0 +1,41 @@
+@startuml 03_collaboration_order
+skinparam style strictuml
+skinparam shadowing false
+title Диаграмма кооперации — C1 «Оформить заказ»
+
+object "Клиент" as Client
+object "OrderUI\n<<boundary>>" as ui
+object "CatalogUI\n<<boundary>>" as catUi
+object "OrderController\n<<control>>" as ctrl
+object "Catalog\n<<entity>>" as catalog
+object "Order\n<<entity>>" as order
+object "Payment\n<<entity>>" as payment
+object "NotificationService\n<<control>>" as notify
+object "Платёжный\nпровайдер" as gateway
+
+Client - ui : 1: открыть оформление
+ui - catUi : 2: показать каталог()
+catUi - catalog : 2.1: getAvailableProducts()
+Client - ui : 3: выбрать позиции и слот
+ui - ctrl : 4: createOrder(...)
+ctrl - order : 4.1: new / addLines / setSlot
+ctrl - catalog : 4.2: reserveStock()
+ctrl - order : 4.3: calculateTotal()\nsetStatus(AWAITING_PAYMENT)
+Client - ui : 5: подтвердить оплату
+ui - ctrl : 6: processPayment()
+ctrl - payment : 6.1: create()
+ctrl - gateway : 6.2: charge()
+ctrl - payment : 6.3: setStatus(SUCCEEDED|FAILED)
+ctrl - order : 6.4: setStatus(PAID|PAYMENT_FAILED)
+ctrl - notify : 6.5: notifyStaff()\n(при успехе)
+ctrl - catalog : 6.6: releaseStock()\n(при отказе)
+
+note bottom of ctrl
+  Управляющий объект координирует
+  резерв склада, расчёт суммы,
+  оплату и уведомление персонала.
+  Статусы заказа: DRAFT →
+  AWAITING_PAYMENT → PAID
+  либо PAYMENT_FAILED.
+end note
+@enduml

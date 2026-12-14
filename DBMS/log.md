@@ -175,3 +175,22 @@ esult_select и таблицы may_results добавлены короткие �
 - Сделано: статусы в progress.md по факту сдачи (студент).
 - Результат: ЛР 1–9 → сдана; ЛР 10 заблокирована.
 - Дальше: по «Следующий шаг» в progress.md.
+
+## 2026-12-13 12:18 — Синхронизация с EduCab (контактная работа)
+
+- Сделано: сверка ленты заданий EduCab ФИТ-242 со снимком в `_educab_sync/`; актуализированы progress/task/INDEX/панель README где были расхождения.
+- Результат: см. корневой `log.md` и `_educab_sync/SUMMARY.md`.
+- Дальше: по «Следующий шаг» в progress.md предмета.
+
+## 2026-12-13 12:58 — Moodle: ЛР 10 и РГР
+
+- Сделано: скачаны из edu2.omgtu.ru (курс id=261) `materials/Лабораторная_работа_10.pdf`, `РГР_СУБД_Задание.pdf`, `Темы_РГР_СУБД.pdf`; выжимки в `materials/notes/`; обновлены INDEX/task/progress/панель README. Написано решение `solution/lab10/` (БД `books_fts`, учебный срез, FTS/GIN/rank, `import_goodreads.py`).
+- Результат: ЛР 10 разблокирована, статус `в работе`. РГР: содержание и 26 тем зафиксированы; номер темы студента неизвестен. Docker не запущен — прогон не делался.
+- Решения: ЛР 10 — отдельная БД Books (не formula1), как в Moodle PDF; полный Goodreads заменён срезом (PDF допускает свой набор). SQL сверен со статьёй Schibsted–Vend.
+- Дальше: Docker → прогон lab10; скриншоты/отчёт; номер темы РГР у студента.
+
+## 2026-12-13 13:02 — ЛР 10: прогон в Docker
+
+- Сделано: запущен Docker Desktop и контейнер `dbms-pg` (postgres:15); выполнены `solution/lab10/01`…`06`; вывод в `solution/lab10/check_output.txt`. В `05_gin_index.sql` добавлен `EXPLAIN` с `enable_seqscan=off`. Обновлены progress/панель README.
+- Результат: БД `books_fts`, 100 строк; Harry Potter hits = 71; кастомный топ — Sorcerer's Stone ~0.88; GIN — Bitmap Index Scan при seqscan off. Без этого на срезе Seq Scan (ожидаемо).
+- Дальше: скриншоты `img/`, отчёт; `/check-lab DBMS 10 solution`.

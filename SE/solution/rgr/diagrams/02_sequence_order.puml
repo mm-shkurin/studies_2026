@@ -1,0 +1,55 @@
+@startuml 02_sequence_order
+skinparam style strictuml
+skinparam shadowing false
+skinparam maxMessageSize 180
+title Диаграмма последовательности — C1 «Оформить заказ»
+
+actor "Клиент" as Client
+participant "OrderUI" as ui <<boundary>>
+participant "CatalogUI" as catUi <<boundary>>
+participant "OrderController" as ctrl <<control>>
+participant "Catalog" as catalog <<entity>>
+participant "Order" as order <<entity>>
+participant "Payment" as payment <<entity>>
+participant "NotificationService" as notify <<control>>
+participant "Платёжный\nпровайдер" as gateway
+
+Client -> ui : открыть оформление заказа
+ui -> catUi : показать каталог()
+catUi -> catalog : getAvailableProducts()
+catalog --> catUi : список позиций
+catUi --> Client : каталог букетов и товаров
+
+Client -> ui : выбрать позиции и слот доставки
+ui -> ctrl : createOrder(clientId, lines, slot)
+ctrl -> order : new Order(DRAFT)
+ctrl -> catalog : reserveStock(lines)
+catalog --> ctrl : ок / дефицит
+ctrl -> order : addLines(lines)
+ctrl -> order : setDeliverySlot(slot)
+ctrl -> order : calculateTotal()
+order --> ctrl : totalAmount
+ctrl -> order : setStatus(AWAITING_PAYMENT)
+ctrl --> ui : заказ создан, сумма
+ui --> Client : показать сумму к оплате
+
+Client -> ui : подтвердить оплату
+ui -> ctrl : processPayment(orderId)
+ctrl -> payment : create(order, amount)
+ctrl -> gateway : charge(amount, paymentId)
+alt оплата успешна
+  gateway --> ctrl : success
+  ctrl -> payment : setStatus(SUCCEEDED)
+  ctrl -> order : setStatus(PAID)
+  ctrl -> notify : notifyStaff(order, "новый оплаченный заказ")
+  ctrl --> ui : заказ оплачен
+  ui --> Client : подтверждение (статус PAID)
+else оплата отклонена
+  gateway --> ctrl : declined
+  ctrl -> payment : setStatus(FAILED)
+  ctrl -> order : setStatus(PAYMENT_FAILED)
+  ctrl -> catalog : releaseStock(lines)
+  ctrl --> ui : ошибка оплаты
+  ui --> Client : отказ, заказ не принят
+end
+@enduml

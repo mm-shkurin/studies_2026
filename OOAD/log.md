@@ -2535,3 +2535,30 @@ otes/speakr/README.md.
 - Сделано: тесты веток collision (Outcome Left/Right, trie cache/miss, FileFacade empty/#, negative FloorDiv, SoftStop IoC без timeout) в OOAnD_course + sync в `solution/lab2/Tests`; push `lab4/collision` → PR #5.
 - Результат: локально Game line **96.8%** / branch **95.2%** (217/228); порог CI 90/90.
 - Дальше: дождаться CI на обновлённом PR #5.
+
+## 2026-12-12 10:28 — ЛР 3: чистый PR без сервера ЛР 2
+
+- Сделано: в `ooand_spaceship` выделен сервер ЛР 2 в ветку `lab2/server-stack` (77 файлов от `main`); поверх неё ветка `lab3/auth-shoot-only` только с файлами ЛР 3 (repo/Authorizer/Shoot/login); открыт PR #6 base=`lab2/server-stack`. Обновлены `OOAD/progress.md` (ссылки PR #6 / #3).
+- Результат: [PR #6](https://github.com/mm-shkurin/ooand_spaceship/pull/6) — **57** файлов (+2036/−37); локально `dotnet test` **145/145**. Старый [PR #3](https://github.com/mm-shkurin/ooand_spaceship/pull/3) в `main` — 132 файла (ЛР 3 + накопленный сервер).
+- Решения: сервер SoftStop/квант/Endpoint/Rotate не входит в diff ЛР 3 — для преподавателя смотреть PR #6, не #3.
+- Дальше: скинуть URL PR #6; при необходимости закрыть/прокомментировать PR #3; дождаться CI на #6.
+
+## 2026-12-12 10:30 — ЛР 3: PR сервера + комментарии
+
+- Сделано: открыт [PR #7](https://github.com/mm-shkurin/ooand_spaceship/pull/7) `lab2/server-stack` → `main` (77 файлов, без ЛР 3); комментарии на PR #3 (указатель на #6) и #6 (про CI только на `main`); панель README обновлена.
+- Результат: открыты #7 (сервер), #6 (чистая ЛР 3, 57 файлов), старый #3 (132 файла) и #5 (ЛР 4).
+- Решения: CI workflow срабатывает только на `pull_request` → `main`; чтобы #6 получил CI — сначала merge #7, затем сменить base #6 на `main`.
+- Дальше: merge #7 → retarget #6 на `main` → CI; преподавателю ссылка на #6 (или на #7+#6 по порядку).
+
+## 2026-12-12 10:35 — ЛР 4: чистый PR без ЛР 3/сервера
+
+- Сделано: ветка `lab4/collision-only` от `lab3/auth-shoot-only` только с файлами коллизий (32); [PR #8](https://github.com/mm-shkurin/ooand_spaceship/pull/8); комментарий на старом [PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5); progress/README.
+- Результат: PR #8 — **32** файла (+1014/−14); локально `dotnet test` **160/160**. Старый PR #5 в `main` — 155 файлов.
+- Решения: тот же стек, что у ЛР 3 — база = предыдущая чистая ветка, не `main`.
+- Дальше: после merge #7→#6 сменить base #8 на `main` для CI; преподавателю URL #8.
+
+## 2026-12-13 12:18 — Синхронизация с EduCab (контактная работа)
+
+- Сделано: сверка ленты заданий EduCab ФИТ-242 со снимком в `_educab_sync/`; актуализированы progress/task/INDEX/панель README где были расхождения.
+- Результат: см. корневой `log.md` и `_educab_sync/SUMMARY.md`.
+- Дальше: по «Следующий шаг» в progress.md предмета.
