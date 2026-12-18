@@ -7,40 +7,46 @@
 | Путь | Назначение |
 |---|---|
 | `report.md` | Исходник отчёта (md-to-docx) |
-| `report.docx` | Собранный документ |
-| `diagrams/*.puml` | UML-исходники PlantUML |
-| `diagrams/*.png` | Сгенерированные UML/BPMN изображения |
-| `diagrams/01_bpmn_order_delivery.bpmn` | BPMN 2.0 XML |
-| `img/` | Копии PNG для ссылок из `report.md` |
+| `report_v4.docx` / `report.docx` | Актуальная сборка (оформление + TOC-поле; в Word: Ctrl+A, F9) |
+| `configs/fit-rgr-gost.json` | Профиль оформления: титул ФИТ + Times 14 / интервал 1,5 / поля Л30 П15 |
+| `diagrams/*.puml` | UML-исходники (нотация UML, PlantUML `strictuml`) |
+| `diagrams/*.png` / `*.svg` | Растровые и векторные UML |
+| `diagrams/drawio/*.drawio` | Исходники draw.io: BPMN (редактируемый) + UML (экспорт PNG) |
+| `diagrams/01_bpmn_order_delivery.bpmn` | BPMN 2.0 XML (программный генератор, запасной) |
+| `img/` | PNG для ссылок из `report.md` |
 | `scripts/generate_bpmn.py` | Генератор BPMN XML + PNG |
+| `scripts/build_drawio_bpmn.py` | Сборка BPMN в draw.io |
+
+## Диаграммы (как у образца одногруппника)
+
+Два полных прецедента:
+
+| UC | Sequence | Communication | Activity |
+|---|---|---|---|
+| C1 Оформить заказ | `02_sequence_order` | `03_collaboration_order` | `04_activity_order` |
+| K1 Доставить заказ | `05_sequence_delivery` | `06_collaboration_delivery` | `07_activity_delivery` |
+
+Также: акторы, UC, классы (`08_class`), пакеты (`09_packages`), BPMN в draw.io.
 
 ## Пересборка UML (PlantUML)
 
-Из корня репозитория:
-
 ```powershell
-java -jar plantuml.jar -tpng SE\solution\rgr\diagrams\*.puml
+java -jar $env:USERPROFILE\.tools\plantuml.jar -tpng -charset UTF-8 SE\solution\rgr\diagrams\*.puml
 ```
 
-Затем скопировать PNG в `img/` (имена с русскими подписями в отчёте):
+Скопировать PNG в `img/` по именам из `report.md` (см. файлы `img/*`).
 
-```powershell
-Copy-Item SE\solution\rgr\diagrams\00_actors.png SE\solution\rgr\img\00_aktory.png -Force
-Copy-Item SE\solution\rgr\diagrams\01_use_case.png SE\solution\rgr\img\01_pretsedenty.png -Force
-Copy-Item SE\solution\rgr\diagrams\02_sequence_order.png SE\solution\rgr\img\02_posledovatelnost_oformit_zakaz.png -Force
-Copy-Item SE\solution\rgr\diagrams\03_collaboration_order.png SE\solution\rgr\img\03_kooperaciya_oformit_zakaz.png -Force
-Copy-Item SE\solution\rgr\diagrams\04_activity_order.png SE\solution\rgr\img\04_deyatelnost.png -Force
-Copy-Item SE\solution\rgr\diagrams\05_class.png SE\solution\rgr\img\05_klassy.png -Force
-```
-
-## Пересборка BPMN
+## BPMN в draw.io
 
 ```powershell
 $py = "$env:USERPROFILE\.venvs\studies2026-progpractice\Scripts\python.exe"
-& $py SE\solution\rgr\scripts\generate_bpmn.py
+& $py SE\solution\rgr\scripts\build_drawio_bpmn.py
+& "$env:LOCALAPPDATA\Programs\draw.io\draw.io.exe" -x -f png --crop `
+  -o SE\solution\rgr\diagrams\drawio\01_bpmn_order_delivery.png `
+  SE\solution\rgr\diagrams\drawio\01_bpmn_order_delivery.drawio
+Copy-Item SE\solution\rgr\diagrams\drawio\01_bpmn_order_delivery.png `
+  SE\solution\rgr\img\01_bpmn_oformlenie_dostavka.png -Force
 ```
-
-Скрипт импортирует `bpmn_kit` из `SE/solution/lab6/scripts/` и пишет `diagrams/01_bpmn_order_delivery.{bpmn,png}` плюс копию в `img/01_bpmn_oformlenie_dostavka.png`.
 
 ## Сборка DOCX
 
@@ -48,7 +54,7 @@ $py = "$env:USERPROFILE\.venvs\studies2026-progpractice\Scripts\python.exe"
 cd c:\Users\trape\OneDrive\Desktop\Studies_2026
 $py = "$env:USERPROFILE\.venvs\studies2026-progpractice\Scripts\python.exe"
 $env:PYTHONPATH = ".claude\skills\md-to-docx"
-& $py -m md2docx SE\solution\rgr\report.md --config .claude\skills\md-to-docx\configs\fit-academic.json -o SE\solution\rgr\report.docx
+& $py -m md2docx SE\solution\rgr\report.md --config SE\solution\rgr\configs\fit-rgr-gost.json -o SE\solution\rgr\report.docx
 ```
 
-Если оглавление в Word пустое: открыть документ, `Ctrl+A`, `F9`.
+Если файл занят Word — собрать в `report_new.docx`, затем закрыть Word и заменить. Оглавление: `Ctrl+A`, `F9`.

@@ -28,7 +28,7 @@
 | Предмет | Ближайший срок | Следующий шаг |
 |---|---|---|
 | ProgPractice | демоэкзамен 20.12.26 10:00; ДЗ ФИТ-242 — 30.12 | ДЗ: глянуть draft_tables → в основную презу; ЛР 5 сдать; SHAP → слайд 9 |
-| SE | РГР на emorar@mail.ru до 25.12 | РГР: `report_v3.docx` → F9 и отправить |
+| SE | РГР на emorar@mail.ru до 25.12 | РГР: `report_v4.docx` → Ctrl+A, F9 → отправить |
 | DBMS | РГР — 30.12; ЛР 10 — неделя 17 | РГР 22: сверка оформления с samples + F9 + check-lab; ЛР 10 — скрины |
 | WebDev | — | ЛР 1–5 сданы; методика 5×20 в materials |
 | OOAD | — | Чистые PR: ЛР 3 [#6](https://github.com/mm-shkurin/ooand_spaceship/pull/6) (57), ЛР 4 [#8](https://github.com/mm-shkurin/ooand_spaceship/pull/8) (32); сервер [#7](https://github.com/mm-shkurin/ooand_spaceship/pull/7) |
