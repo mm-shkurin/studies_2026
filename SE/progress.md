@@ -23,7 +23,7 @@
 
 ## Текущий фокус
 
-РГР (тема 20) оформлена по образцу Шатилова: жирные заголовки, page break у структурных разделов, подписи «Рисунок/Таблица N – …», поле оглавления. Актуальный файл: `solution/rgr/report_v4.docx` (копия `report.docx`). Перед отправкой на **emorar@mail.ru до 25.12** — закрыть старый Word и **Ctrl+A, F9** в `report_v4.docx`.
+РГР (тема 20): `report_v5.docx` — жёсткие разрывы страниц + кликабельное оглавление (гиперссылки). Перед отправкой на **emorar@mail.ru до 25.12**: открыть `report_v5.docx` → Ctrl+A, F9 (номера страниц) → проверить клики → отправить.
 
 ## Карта РГР (ЛР 7–8)
 
@@ -51,11 +51,11 @@
 - [ ] Вердикт `/check-lab SE rgr solution` после доработки 18.12 — при необходимости повторить
 
 Делает студент руками:
-- [ ] Закрыть `report_v3.docx` в Word (файл был занят)
-- [ ] Открыть `report_v4.docx` → Ctrl+A → F9 (оглавление со страницами) → сохранить
+- [ ] Закрыть старые `report_v3`/`report_v4` в Word
+- [ ] Открыть `report_v5.docx` → Ctrl+A → F9 → проверить клики по оглавлению
 - [ ] Отправить на emorar@mail.ru до 25.12
 
-Отчёт: `solution/rgr/report_v4.docx` (из `report.md`, профиль `configs/fit-rgr-gost.json`); титул ФИТ-242; BPMN — draw.io swimlane; классы — 2 рисунка
+Отчёт: `solution/rgr/report_v5.docx` (из `report.md`, профиль `configs/fit-rgr-gost.json`); титул ФИТ-242; BPMN — draw.io swimlane; классы — 2 рисунка
 
 Проверка запуском: `java -jar plantuml.jar -tpng SE/solution/rgr/diagrams/*.puml`; draw.io export BPMN; md2docx с `fit-rgr-gost.json`
 
