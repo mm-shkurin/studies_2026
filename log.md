@@ -130,3 +130,8 @@
 ## 2026-12-19 20:57 — docs(repo): шпаргалка синтаксиса комплекта экзамена
 - Сделано: в `ProgPractice/solution/exam-kit/` добавлен `snippets.md`. По запросу пользователя изменение готовится к пушу в `exam_kit` и в `studies_2026`.
 - Дальше: коммит на `dev`, пуш `origin/dev`, слияние в `main`, пуш `exam_kit`.
+
+## 2026-12-19 20:58 — docs(repo): snippets.md запушен в exam_kit и studies_2026
+- Сделано: шпаргалка синтаксиса комплекта экзамена отправлена в `exam_kit` и в `studies_2026`.
+- Результат: `exam_kit` `origin/main` = `7c70268`; `studies_2026` `origin/dev` = `64d5ad3`; `studies_2026` `origin/main` = `dc3bb30`.
+- Дальше: работать на `dev`.
