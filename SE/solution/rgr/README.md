@@ -7,8 +7,8 @@
 | Путь | Назначение |
 |---|---|
 | `report.md` | Исходник отчёта (md-to-docx) |
-| `report_v4.docx` / `report.docx` | Актуальная сборка (оформление + TOC-поле; в Word: Ctrl+A, F9) |
-| `configs/fit-rgr-gost.json` | Профиль оформления: титул ФИТ + Times 14 / интервал 1,5 / поля Л30 П15 |
+| `report_v6.docx` / `report.docx` | Актуальная сборка профилем скилла `fit-rgr-gost.json` (в Word: Ctrl+A, F9 для номеров страниц) |
+| `configs/fit-rgr-gost.json` | Алиас профиля скилла `.claude/skills/md-to-docx/configs/fit-rgr-gost.json` |
 | `diagrams/*.puml` | UML-исходники (нотация UML, PlantUML `strictuml`) |
 | `diagrams/*.png` / `*.svg` | Растровые и векторные UML |
 | `diagrams/drawio/*.drawio` | Исходники draw.io: BPMN (редактируемый) + UML (экспорт PNG) |
@@ -54,7 +54,7 @@ Copy-Item SE\solution\rgr\diagrams\drawio\01_bpmn_order_delivery.png `
 cd c:\Users\trape\OneDrive\Desktop\Studies_2026
 $py = "$env:USERPROFILE\.venvs\studies2026-progpractice\Scripts\python.exe"
 $env:PYTHONPATH = ".claude\skills\md-to-docx"
-& $py -m md2docx SE\solution\rgr\report.md --config SE\solution\rgr\configs\fit-rgr-gost.json -o SE\solution\rgr\report.docx
+& $py -m md2docx SE\solution\rgr\report.md --config .claude\skills\md-to-docx\configs\fit-rgr-gost.json -o SE\solution\rgr\report.docx
 ```
 
-Если файл занят Word — собрать в `report_new.docx`, затем закрыть Word и заменить. Оглавление: `Ctrl+A`, `F9`.
+Профиль скилла сам ставит разрывы, снимает жирный, курсивит латиницу и собирает кликабельное оглавление. Если файл занят Word — собрать в `report_vN.docx`. Номера страниц в содержании: `Ctrl+A`, `F9`.

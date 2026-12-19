@@ -1,6 +1,6 @@
 ﻿# Прогресс — Программная инженерия
 
-Обновлено: 2026-12-18 23:06
+Обновлено: 2026-12-19 12:11
 
 ## Работы
 
@@ -23,7 +23,7 @@
 
 ## Текущий фокус
 
-РГР (тема 20): `report_v5.docx` по чек-листу (род. падеж, капс структурных, курсив латиницы, без жирного, тире —, отступ 1,25, пункты с новой стр., нумерованный список источников). Перед отправкой: Ctrl+A, F9 → emorar@mail.ru до 25.12.
+РГР (тема 20): `report_v6.docx` собран профилем скилла `md-to-docx` (`fit-rgr-gost.json`): разрывы страниц, без жирного, курсив латиницы, нумерованные источники, кликабельное оглавление. Перед отправкой: Ctrl+A, F9 → emorar@mail.ru до 25.12.
 
 ## Карта РГР (ЛР 7–8)
 
@@ -51,13 +51,13 @@
 - [ ] Вердикт `/check-lab SE rgr solution` после доработки 18.12 — при необходимости повторить
 
 Делает студент руками:
-- [ ] Закрыть старые `report_v3`/`report_v4` в Word
-- [ ] Открыть `report_v5.docx` → Ctrl+A → F9 → проверить клики по оглавлению
+- [ ] Закрыть старые `report_v3`/`report_v4`/`report_v5` в Word
+- [ ] Открыть `report_v6.docx` → Ctrl+A → F9 → проверить клики по оглавлению
 - [ ] Отправить на emorar@mail.ru до 25.12
 
-Отчёт: `solution/rgr/report_v5.docx` (из `report.md`, профиль `configs/fit-rgr-gost.json`); титул ФИТ-242; BPMN — draw.io swimlane; классы — 2 рисунка
+Отчёт: `solution/rgr/report_v6.docx` (из `report.md`, профиль скилла `.claude/skills/md-to-docx/configs/fit-rgr-gost.json`); титул ФИТ-242; BPMN — draw.io swimlane; классы — 2 рисунка
 
-Проверка запуском: `java -jar plantuml.jar -tpng SE/solution/rgr/diagrams/*.puml`; draw.io export BPMN; md2docx с `fit-rgr-gost.json`
+Проверка запуском: `java -jar plantuml.jar -tpng SE/solution/rgr/diagrams/*.puml`; draw.io export BPMN; `PYTHONPATH=.claude\skills\md-to-docx` и `python -m md2docx` с `fit-rgr-gost.json`
 
 Вне курса: числовые NFR (условные ориентиры); PlantUML для UML (нотация UML/`strictuml`); BPMN в draw.io как у одногруппника
 
@@ -370,7 +370,7 @@ MED (закрыты / допустимы):
 
 ## Следующий шаг
 
-Студент: открыть `report_v3.docx` → Ctrl+A → F9 → отправить на emorar@mail.ru до 25.12.
+Студент: открыть `report_v6.docx` → Ctrl+A → F9 → отправить на emorar@mail.ru до 25.12.
 
 ## Открытые вопросы
 
