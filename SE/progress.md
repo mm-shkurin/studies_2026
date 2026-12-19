@@ -1,6 +1,6 @@
 ﻿# Прогресс — Программная инженерия
 
-Обновлено: 2026-12-19 12:11
+Обновлено: 2026-12-19 12:18
 
 ## Работы
 
@@ -23,7 +23,7 @@
 
 ## Текущий фокус
 
-РГР (тема 20): `report_v6.docx` собран профилем скилла `md-to-docx` (`fit-rgr-gost.json`): разрывы страниц, без жирного, курсив латиницы, нумерованные источники, кликабельное оглавление. Перед отправкой: Ctrl+A, F9 → emorar@mail.ru до 25.12.
+РГР (тема 20): `report_v8.docx` собран профилем скилла: структурные и нумерованные заголовки капсом, без жирного. Перед отправкой: Ctrl+A, F9 → emorar@mail.ru до 25.12.
 
 ## Карта РГР (ЛР 7–8)
 
@@ -51,11 +51,11 @@
 - [ ] Вердикт `/check-lab SE rgr solution` после доработки 18.12 — при необходимости повторить
 
 Делает студент руками:
-- [ ] Закрыть старые `report_v3`/`report_v4`/`report_v5` в Word
-- [ ] Открыть `report_v6.docx` → Ctrl+A → F9 → проверить клики по оглавлению
+- [ ] Закрыть старые `report_v3`…`report_v7` в Word
+- [ ] Открыть `report_v8.docx` → Ctrl+A → F9 → проверить клики по оглавлению
 - [ ] Отправить на emorar@mail.ru до 25.12
 
-Отчёт: `solution/rgr/report_v6.docx` (из `report.md`, профиль скилла `.claude/skills/md-to-docx/configs/fit-rgr-gost.json`); титул ФИТ-242; BPMN — draw.io swimlane; классы — 2 рисунка
+Отчёт: `solution/rgr/report_v8.docx` (из `report.md`, профиль скилла `fit-rgr-gost.json`: пункты и подпункты капсом); титул ФИТ-242; BPMN — draw.io swimlane; классы — 2 рисунка
 
 Проверка запуском: `java -jar plantuml.jar -tpng SE/solution/rgr/diagrams/*.puml`; draw.io export BPMN; `PYTHONPATH=.claude\skills\md-to-docx` и `python -m md2docx` с `fit-rgr-gost.json`
 
@@ -370,7 +370,7 @@ MED (закрыты / допустимы):
 
 ## Следующий шаг
 
-Студент: открыть `report_v6.docx` → Ctrl+A → F9 → отправить на emorar@mail.ru до 25.12.
+Студент: открыть `report_v8.docx` → Ctrl+A → F9 → отправить на emorar@mail.ru до 25.12.
 
 ## Открытые вопросы
 

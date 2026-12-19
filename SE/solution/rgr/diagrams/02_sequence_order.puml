@@ -1,7 +1,9 @@
 @startuml 02_sequence_order
 skinparam style strictuml
 skinparam shadowing false
-skinparam maxMessageSize 180
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 200
+skinparam responseMessageBelowArrow true
 title Диаграмма последовательности — C1 «Оформить заказ»
 
 actor "Клиент" as Client
@@ -15,41 +17,65 @@ participant "NotificationService" as notify <<control>>
 participant "Платёжный\nпровайдер" as gateway
 
 Client -> ui : открыть оформление заказа
+activate ui
 ui -> catUi : показать каталог()
+activate catUi
 catUi -> catalog : getAvailableProducts()
+activate catalog
 catalog --> catUi : список позиций
+deactivate catalog
 catUi --> Client : каталог букетов и товаров
+deactivate catUi
 
 Client -> ui : выбрать позиции и слот доставки
 ui -> ctrl : createOrder(clientId, lines, slot)
-ctrl -> order : new Order(DRAFT)
+activate ctrl
+ctrl -> order : «create» Order(DRAFT)
+activate order
 ctrl -> catalog : reserveStock(lines)
+activate catalog
 catalog --> ctrl : ок / дефицит
+deactivate catalog
 ctrl -> order : addLines(lines)
 ctrl -> order : setDeliverySlot(slot)
 ctrl -> order : calculateTotal()
 order --> ctrl : totalAmount
 ctrl -> order : setStatus(AWAITING_PAYMENT)
+deactivate order
 ctrl --> ui : заказ создан, сумма
+deactivate ctrl
 ui --> Client : показать сумму к оплате
 
 Client -> ui : подтвердить оплату
 ui -> ctrl : processPayment(orderId)
-ctrl -> payment : create(order, amount)
+activate ctrl
+ctrl -> payment : «create» Payment(order, amount)
+activate payment
 ctrl -> gateway : charge(amount, paymentId)
+activate gateway
 alt оплата успешна
   gateway --> ctrl : success
+  deactivate gateway
   ctrl -> payment : setStatus(SUCCEEDED)
+  deactivate payment
   ctrl -> order : setStatus(PAID)
   ctrl -> notify : notifyStaff(order, "новый оплаченный заказ")
+  activate notify
+  notify --> ctrl
+  deactivate notify
   ctrl --> ui : заказ оплачен
   ui --> Client : подтверждение (статус PAID)
 else оплата отклонена
   gateway --> ctrl : declined
+  deactivate gateway
   ctrl -> payment : setStatus(FAILED)
+  deactivate payment
   ctrl -> order : setStatus(PAYMENT_FAILED)
   ctrl -> catalog : releaseStock(lines)
   ctrl --> ui : ошибка оплаты
-  ui --> Client : отказ, заказ не принят
+  ui --> Client : заказ не принят
 end
+deactivate ctrl
+deactivate ui
 @enduml
+

@@ -1,114 +1,123 @@
-@startuml 05_class
+@startuml 08_class
 skinparam style strictuml
 skinparam shadowing false
 skinparam classAttributeIconSize 0
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam classFontSize 14
+skinparam classAttributeFontSize 13
+skinparam classStereotypeFontSize 12
+skinparam packageFontSize 15
+skinparam ArrowThickness 1.2
+skinparam dpi 200
+skinparam nodesep 60
+skinparam ranksep 55
 title Диаграмма классов — служба доставки цветов (BCE)
 
-package "Граница (boundary)" {
+package "Граница (boundary)" as PBound {
   class CatalogUI <<boundary>> {
     +showCatalog()
-    +filterByCategory(category)
+    +filterByCategory()
   }
   class OrderUI <<boundary>> {
     +startCheckout()
     +confirmPayment()
-    +showTracking(orderId)
-    +requestCancel(orderId)
+    +showTracking()
+    +requestCancel()
   }
   class FloristUI <<boundary>> {
     +showAssemblyQueue()
-    +markAssembled(orderId)
+    +markAssembled()
   }
   class CourierUI <<boundary>> {
     +showAssignedOrders()
-    +startDelivery(orderId)
-    +confirmDelivery(orderId)
-    +reportFailure(orderId)
+    +startDelivery()
+    +confirmDelivery()
+    +reportFailure()
   }
   class ManagerUI <<boundary>> {
     +editCatalog()
-    +assignCourier(orderId, courierId)
+    +assignCourier()
   }
 }
 
-package "Управление (control)" {
+package "Управление (control)" as PCtrl {
   class OrderController <<control>> {
-    +createOrder(clientId, lines, slot)
-    +processPayment(orderId)
-    +cancelOrder(orderId)
-    +assignCourier(orderId, courierId)
-    +markAssembled(orderId)
-    +markDelivered(orderId)
+    +createOrder()
+    +processPayment()
+    +cancelOrder()
+    +assignCourier()
+    +markAssembled()
+    +listAssigned()
+    +startDelivery()
+    +markDelivered()
+    +reportFailure()
   }
   class NotificationService <<control>> {
-    +notifyClient(order, message)
-    +notifyStaff(order, message)
+    +notifyClient()
+    +notifyStaff()
   }
 }
 
-package "Сущности (entity)" {
+package "Сущности (entity)" as PEnt {
   class Client <<entity>> {
-    -id: UUID
-    -name: String
-    -phone: String
-    -email: String
+    -id
+    -name
+    -phone
+    -email
   }
   class Manager <<entity>> {
-    -id: UUID
-    -name: String
+    -id
+    -name
   }
   class Florist <<entity>> {
-    -id: UUID
-    -name: String
+    -id
+    -name
   }
   class Courier <<entity>> {
-    -id: UUID
-    -name: String
-    -phone: String
-    -isAvailable: Boolean
+    -id
+    -name
+    -isAvailable
   }
   class Catalog <<entity>> {
-    -id: UUID
+    -id
     +getAvailableProducts()
-    +reserveStock(lines)
-    +releaseStock(lines)
+    +reserveStock()
+    +releaseStock()
   }
   class Product <<entity>> {
-    -id: UUID
-    -name: String
-    -category: String
-    -price: Money
-    -stockQty: Integer
+    -id
+    -name
+    -price
+    -stockQty
   }
   class BouquetLine <<entity>> {
-    -quantity: Integer
-    -unitPrice: Money
-    +lineTotal(): Money
+    -quantity
+    -unitPrice
+    +lineTotal()
   }
   class Order <<entity>> {
-    -id: UUID
-    -status: OrderStatus
-    -totalAmount: Money
-    -recipientAddress: String
-    -createdAt: DateTime
-    +addLines(lines)
+    -id
+    -status
+    -totalAmount
+    -recipientAddress
+    +addLines()
     +calculateTotal()
-    +setStatus(status)
-    +canCancel(): Boolean
+    +setStatus()
+    +canCancel()
+    +canStartDelivery()
   }
   class DeliverySlot <<entity>> {
-    -id: UUID
-    -date: Date
-    -windowFrom: Time
-    -windowTo: Time
-    -zone: String
+    -date
+    -windowFrom
+    -windowTo
+    -zone
   }
   class Payment <<entity>> {
-    -id: UUID
-    -amount: Money
-    -status: PaymentStatus
-    -providerRef: String
-    +setStatus(status)
+    -id
+    -amount
+    -status
+    +setStatus()
   }
   enum OrderStatus {
     DRAFT
@@ -153,5 +162,6 @@ Order "1" o-- "0..1" Payment
 Order "*" --> "0..1" Courier : назначен
 Order "*" --> "0..1" Florist : собирает
 Manager --> Catalog : управляет
+Order --> OrderStatus
+Payment --> PaymentStatus
 @enduml
-

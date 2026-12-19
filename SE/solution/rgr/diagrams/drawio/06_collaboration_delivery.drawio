@@ -1,0 +1,66 @@
+<mxfile host="app.diagrams.net" agent="studies2026-rgr-clean" version="22.1.0">
+  <diagram id="06_collaboration_delivery" name="06_collaboration_delivery">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1140" pageHeight="380" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="cour" value="Курьер" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="60" y="80" width="100" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="cui" value="CourierUI
+«boundary»" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="240" y="80" width="120" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="ctrl" value="OrderController
+«control»" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="440" y="80" width="140" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="ord" value="Order
+«entity»" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="660" y="80" width="110" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="ntf" value="NotificationService
+«control»" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="440" y="260" width="150" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli" value="Клиент" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="660" y="260" width="100" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="1, 3, 5a/5b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="cour" target="cui">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" x="0" y="-14"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="2, 4, 6a/6b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="cui" target="ctrl">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" x="0" y="-14"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="2.1, 4.1, 6.1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="ctrl" target="ord">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" x="0" y="-14"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="6.2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="ctrl" target="ntf">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" x="0" y="0"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="6.3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="ntf" target="cli">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" x="0" y="-14"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="leg" value="&lt;b&gt;Легенда сообщений&lt;/b&gt;&lt;br&gt;1 — открыть назначенные заказы&lt;br&gt;2 — listAssigned(courierId)&lt;br&gt;2.1 — findByCourier(ASSIGNED)&lt;br&gt;3 — начать доставку&lt;br&gt;4 — startDelivery(orderId)&lt;br&gt;4.1 — setStatus(IN_DELIVERY)&lt;br&gt;5a — подтвердить вручение&lt;br&gt;5b — зафиксировать срыв&lt;br&gt;6a — markDelivered()&lt;br&gt;6b — reportFailure()&lt;br&gt;6.1 — setStatus(DELIVERED|FAILED_DELIVERY)&lt;br&gt;6.2 — notifyClient(...)&lt;br&gt;6.3 — уведомление клиенту" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;align=left;verticalAlign=top;fontFamily=Times New Roman;fontSize=11;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="820" y="40" width="280" height="260" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="Курьер работает только через CourierUI.
+Смена статуса и уведомление — контроллер.
+Предусловие: заказ ASSIGNED." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#ffffcc;strokeColor=#000000;fontFamily=Times New Roman;fontSize=11;align=left;verticalAlign=top;spacingLeft=4;" vertex="1" parent="1">
+          <mxGeometry x="60" y="260" width="280" height="80" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

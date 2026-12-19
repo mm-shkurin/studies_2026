@@ -1,0 +1,70 @@
+@startuml 05_sequence_delivery
+skinparam style strictuml
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 200
+skinparam responseMessageBelowArrow true
+title Диаграмма последовательности — K1 «Доставить заказ»
+
+actor "Курьер" as Courier
+participant "CourierUI" as ui <<boundary>>
+participant "OrderController" as ctrl <<control>>
+participant "Order" as order <<entity>>
+participant "NotificationService" as notify <<control>>
+actor "Клиент" as Client
+
+Courier -> ui : открыть назначенные заказы
+activate ui
+ui -> ctrl : listAssigned(courierId)
+activate ctrl
+ctrl -> order : findByCourierAndStatus(ASSIGNED)
+activate order
+order --> ctrl : список заказов
+deactivate order
+ctrl --> ui : заказы к доставке
+deactivate ctrl
+ui --> Courier : адрес, состав, слот
+
+Courier -> ui : начать доставку(orderId)
+ui -> ctrl : startDelivery(orderId)
+activate ctrl
+ctrl -> order : canStartDelivery()?
+activate order
+order --> ctrl : да (статус ASSIGNED)
+ctrl -> order : setStatus(IN_DELIVERY)
+deactivate order
+ctrl --> ui : доставка начата
+deactivate ctrl
+ui --> Courier : маршрут активен
+
+alt доставка выполнена
+  Courier -> ui : подтвердить вручение
+  ui -> ctrl : markDelivered(orderId)
+  activate ctrl
+  ctrl -> order : setStatus(DELIVERED)
+  activate order
+  deactivate order
+  ctrl -> notify : notifyClient(order, "заказ доставлен")
+  activate notify
+  notify -> Client : уведомление о доставке
+  deactivate notify
+  ctrl --> ui : заказ DELIVERED
+  deactivate ctrl
+  ui --> Courier : результат зафиксирован
+else срыв доставки
+  Courier -> ui : зафиксировать срыв
+  ui -> ctrl : reportFailure(orderId, reason)
+  activate ctrl
+  ctrl -> order : setStatus(FAILED_DELIVERY)
+  activate order
+  deactivate order
+  ctrl -> notify : notifyClient(order, "срыв доставки")
+  activate notify
+  notify -> Client : уведомление о срыве
+  deactivate notify
+  ctrl --> ui : заказ FAILED_DELIVERY
+  deactivate ctrl
+  ui --> Courier : срыв зафиксирован
+end
+deactivate ui
+@enduml

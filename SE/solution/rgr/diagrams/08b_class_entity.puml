@@ -1,0 +1,113 @@
+@startuml 08b_class_entity
+skinparam style strictuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam classFontSize 16
+skinparam classAttributeFontSize 14
+skinparam packageFontSize 18
+skinparam dpi 220
+skinparam nodesep 65
+skinparam ranksep 65
+title Диаграмма классов (часть 2) — сущности
+
+package "Сущности (entity)" {
+  class Client <<entity>> {
+    -id: UUID
+    -name: String
+    -phone: String
+    -email: String
+  }
+  class Manager <<entity>> {
+    -id: UUID
+    -name: String
+  }
+  class Florist <<entity>> {
+    -id: UUID
+    -name: String
+  }
+  class Courier <<entity>> {
+    -id: UUID
+    -name: String
+    -isAvailable: Boolean
+  }
+  class Catalog <<entity>> {
+    -id: UUID
+    +getAvailableProducts()
+    +reserveStock(lines)
+    +releaseStock(lines)
+  }
+  class Product <<entity>> {
+    -id: UUID
+    -name: String
+    -price: Money
+    -stockQty: Integer
+  }
+  class BouquetLine <<entity>> {
+    -quantity: Integer
+    -unitPrice: Money
+    +lineTotal(): Money
+  }
+  class Order <<entity>> {
+    -id: UUID
+    -status: OrderStatus
+    -totalAmount: Money
+    -recipientAddress: String
+    +addLines(lines)
+    +calculateTotal()
+    +setStatus(status)
+    +canCancel(): Boolean
+    +canStartDelivery(): Boolean
+  }
+  class DeliverySlot <<entity>> {
+    -date: Date
+    -windowFrom: Time
+    -windowTo: Time
+    -zone: String
+  }
+  class Payment <<entity>> {
+    -id: UUID
+    -amount: Money
+    -status: PaymentStatus
+    +setStatus(status)
+  }
+  enum OrderStatus {
+    DRAFT
+    AWAITING_PAYMENT
+    PAID
+    ASSEMBLING
+    READY
+    ASSIGNED
+    IN_DELIVERY
+    DELIVERED
+    CANCELLED
+    PAYMENT_FAILED
+    FAILED_DELIVERY
+  }
+  enum PaymentStatus {
+    PENDING
+    SUCCEEDED
+    FAILED
+    REFUNDED
+  }
+}
+
+Client "1" -- "0..*" Order
+Catalog "1" *-- "0..*" Product
+Order "1" *-- "1..*" BouquetLine
+BouquetLine "*" --> "1" Product
+Order "1" --> "1" DeliverySlot
+Order "1" o-- "0..1" Payment
+Order "*" --> "0..1" Courier
+Order "*" --> "0..1" Florist
+Manager --> Catalog
+Order --> OrderStatus
+Payment --> PaymentStatus
+
+note bottom of Order
+  Связи с курьером и флористом:
+  «назначен» / «собирает».
+  Менеджер управляет каталогом.
+end note
+@enduml
