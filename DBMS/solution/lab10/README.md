@@ -20,7 +20,10 @@
 | `05_gin_index.sql` | GENERATED `search_vector` + GIN |
 | `06_ranking.sql` | ранжирование и headline |
 | `import_goodreads.py` | опциональный импорт полного NDJSON |
-| `run_check.sh` / команды ниже | проверка запуском |
+| `make_assets.py` | скриншоты SQL-файлов и результатов psql в `img/` |
+| `report.md` | исходник отчёта (md-to-docx) |
+| `report.docx` | сборка профилем скилла `fit-rgr-gost.json` |
+| `configs/fit-rgr-gost.json` | алиас профиля скилла `.claude/skills/md-to-docx/configs/fit-rgr-gost.json` |
 
 ## Проверка запуском
 
@@ -43,6 +46,14 @@ Get-Content solution/lab10/06_ranking.sql -Raw | docker exec -i dbms-pg psql -U 
 
 На срезе число совпадений «Harry Potter» меньше 2874 из статьи (там полный Goodreads) — это ожидаемо.
 
-## Отчёт
+## Сборка DOCX
 
-Студент: скриншоты в `img/`, ФИО на титуле. Структура: цель, кратко теория из задания, SQL, результаты COUNT/EXPLAIN/ранжирования, вывод.
+```powershell
+cd c:\Users\trape\OneDrive\Desktop\Studies_2026
+$py = "$env:USERPROFILE\.venvs\studies2026-progpractice\Scripts\python.exe"
+& $py DBMS\solution\lab10\make_assets.py
+$env:PYTHONPATH = ".claude\skills\md-to-docx"
+& $py -m md2docx DBMS\solution\lab10\report.md --config DBMS\solution\lab10\configs\fit-rgr-gost.json -o DBMS\solution\lab10\report.docx
+```
+
+Номера страниц в содержании: `Ctrl+A`, `F9`. При желании скриншоты в `img/` можно заменить снимками pgAdmin.
