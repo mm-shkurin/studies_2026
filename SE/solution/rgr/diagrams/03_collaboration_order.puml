@@ -1,0 +1,70 @@
+@startuml
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam objectBorderColor black
+skinparam objectBackgroundColor white
+skinparam ArrowColor black
+skinparam noteBackgroundColor #FFFFCC
+skinparam noteBorderColor black
+title Диаграмма коммуникации — C1 «Оформить заказ»
+left to right direction
+
+rectangle "Клиент" as Client
+rectangle "OrderUI\n«boundary»" as UI
+rectangle "CatalogUI\n«boundary»" as CatUI
+rectangle "Catalog\n«entity»" as Catalog
+rectangle "OrderController\n«control»" as Ctrl
+rectangle "Order\n«entity»" as Order
+rectangle "Payment\n«entity»" as Payment
+rectangle "Платёжный\nпровайдер" as Gateway
+rectangle "NotificationService\n«control»" as Notify
+
+Client -[#black]- UI
+UI -[#black]- CatUI
+CatUI -[#black]- Catalog
+UI -[#black]- Ctrl
+Ctrl -[#black]- Order
+Ctrl -[#black]- Payment
+Ctrl -[#black]- Catalog
+Ctrl -[#black]- Gateway
+Ctrl -[#black]- Notify
+
+Client --> UI : << 1,3,5 >>
+UI --> CatUI : << 2 >>
+CatUI --> Catalog : << 2.1 >>
+UI --> Ctrl : << 4,6 >>
+Ctrl --> Order : << 4.1, 4.3, 6.4 >>
+Ctrl --> Catalog : << 4.2, 6.6 >>
+Ctrl --> Payment : << 6.1, 6.3 >>
+Ctrl --> Gateway : << 6.2 >>
+Ctrl --> Notify : << 6.5 >>
+
+legend right
+  |= № |= Сообщение |
+  | 1 | открыть оформление |
+  | 2 | показать каталог() |
+  | 2.1 | getAvailableProducts() |
+  | 3 | выбрать позиции и слот |
+  | 4 | createOrder(...) |
+  | 4.1 | create / addLines / setSlot |
+  | 4.2 | reserveStock() |
+  | 4.3 | calculateTotal(); AWAITING_PAYMENT |
+  | 5 | подтвердить оплату |
+  | 6 | processPayment() |
+  | 6.1 | create Payment |
+  | 6.2 | charge() |
+  | 6.3 | setStatus(SUCCEEDED\|FAILED) |
+  | 6.4 | setStatus(PAID\|PAYMENT_FAILED) |
+  | 6.5 | notifyStaff() при успехе |
+  | 6.6 | releaseStock() при отказе |
+endlegend
+
+note bottom of Ctrl
+  Контроллер координирует резерв, расчёт,
+  оплату и уведомление.
+  DRAFT → AWAITING_PAYMENT → PAID
+  или PAYMENT_FAILED.
+end note
+@enduml

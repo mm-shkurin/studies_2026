@@ -1,0 +1,72 @@
+@startuml 08a_class_boundary_control
+skinparam style strictuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam classFontSize 16
+skinparam classAttributeFontSize 14
+skinparam packageFontSize 18
+skinparam dpi 220
+skinparam nodesep 70
+skinparam ranksep 70
+title Диаграмма классов (часть 1) — граница и управление
+
+package "Граница (boundary)" {
+  class CatalogUI <<boundary>> {
+    +showCatalog()
+    +filterByCategory(category)
+  }
+  class OrderUI <<boundary>> {
+    +startCheckout()
+    +confirmPayment()
+    +showTracking(orderId)
+    +requestCancel(orderId)
+  }
+  class FloristUI <<boundary>> {
+    +showAssemblyQueue()
+    +markAssembled(orderId)
+  }
+  class CourierUI <<boundary>> {
+    +showAssignedOrders()
+    +startDelivery(orderId)
+    +confirmDelivery(orderId)
+    +reportFailure(orderId)
+  }
+  class ManagerUI <<boundary>> {
+    +editCatalog()
+    +assignCourier(orderId, courierId)
+  }
+}
+
+package "Управление (control)" {
+  class OrderController <<control>> {
+    +createOrder(clientId, lines, slot)
+    +processPayment(orderId)
+    +cancelOrder(orderId)
+    +assignCourier(orderId, courierId)
+    +markAssembled(orderId)
+    +listAssigned(courierId)
+    +startDelivery(orderId)
+    +markDelivered(orderId)
+    +reportFailure(orderId, reason)
+  }
+  class NotificationService <<control>> {
+    +notifyClient(order, message)
+    +notifyStaff(order, message)
+  }
+}
+
+OrderUI --> OrderController
+FloristUI --> OrderController
+CourierUI --> OrderController
+ManagerUI --> OrderController
+CatalogUI --> OrderController
+OrderController --> NotificationService
+
+note bottom of CatalogUI
+  Каталог и товары —
+  на рисунке сущностей
+end note
+@enduml
+

@@ -1,0 +1,45 @@
+﻿DROP INDEX
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+=== EXPLAIN после GIN (на малом срезе планировщик может выбрать Seq Scan) ===
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=7.25..7.26 rows=1 width=8) (actual time=0.124..0.124 rows=1 loops=1)
+   Buffers: shared hit=6
+   ->  Seq Scan on books  (cost=0.00..7.25 rows=1 width=0) (actual time=0.014..0.111 rows=71 loops=1)
+         Filter: (search_vector @@ '''harri'' & ''potter'''::tsquery)
+         Rows Removed by Filter: 29
+         Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=37 read=1
+ Planning Time: 0.574 ms
+ Execution Time: 0.183 ms
+(10 rows)
+
+=== EXPLAIN с enable_seqscan=off — Bitmap Index Scan по search_vector_idx ===
+SET
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=16.02..16.03 rows=1 width=8) (actual time=0.071..0.072 rows=1 loops=1)
+   Buffers: shared hit=10
+   ->  Bitmap Heap Scan on books  (cost=12.00..16.01 rows=1 width=0) (actual time=0.040..0.061 rows=71 loops=1)
+         Recheck Cond: (search_vector @@ '''harri'' & ''potter'''::tsquery)
+         Heap Blocks: exact=5
+         Buffers: shared hit=10
+         ->  Bitmap Index Scan on search_vector_idx  (cost=0.00..12.00 rows=1 width=0) (actual time=0.033..0.033 rows=71 loops=1)
+               Index Cond: (search_vector @@ '''harri'' & ''potter'''::tsquery)
+               Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=1
+ Planning Time: 0.094 ms
+ Execution Time: 0.101 ms
+(13 rows)
+
+RESET
+=== COUNT с индексом ===
+ harry_potter_hits 
+-------------------
+                71
+(1 row)
+

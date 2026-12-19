@@ -1,18 +1,18 @@
 # Прогресс — Объектно-ориентированный анализ и проектирование
 
-Обновлено: 2026-12-11 23:01
+Обновлено: 2026-12-13 12:18
 
 ## Handoff (новая сессия)
 
 Читать первым после `README.md`. ЛР 4 **сдана** (PR #5, 11.12).
 
-1. **Сейчас:** ЛР 4 **сдана** — [issue #4](https://github.com/mm-shkurin/ooand_spaceship/issues/4), [PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5), ветка `lab4/collision`.
-2. **Сделать:** CI PR #5 **зелёный**; перед защитой — `/defense OOAD 4`. Опционально MED CODE_STYLE if/ForEach.
+1. **Сейчас:** чистые PR для преподавателя — ЛР 3 [PR #6](https://github.com/mm-shkurin/ooand_spaceship/pull/6) (57), ЛР 4 [PR #8](https://github.com/mm-shkurin/ooand_spaceship/pull/8) (32); сервер [PR #7](https://github.com/mm-shkurin/ooand_spaceship/pull/7). Старые толстые: [#3](https://github.com/mm-shkurin/ooand_spaceship/pull/3) / [#5](https://github.com/mm-shkurin/ooand_spaceship/pull/5).
+2. **Сделать:** merge #7 → retarget #6 на `main` (CI) → merge #6 → retarget #8 на `main` (CI). Перед защитой — `/defense OOAD 4`.
 3. **Канон:** «Карта ЛР 4» + ASK/MED + solution **сдавать**.
-4. **База:** ЛР 3 сдана (PR #3).
+4. **База:** стек веток `main` ← `lab2/server-stack` ← `lab3/auth-shoot-only` ← `lab4/collision-only`.
 5. **Не делать:** врезка в `MoveCommand`; подмена `Commands.Move`; обязательный `Ship`; планета из `point.txt`.
 
-Фраза студенту: «ЛР 4 сдана, CI зелёный — PR #5».
+Фраза студенту: «Преподавателю: ЛР 3 — PR #6 (57), ЛР 4 — PR #8 (32). Сервер — PR #7».
 
 ## Speakr digests
 
@@ -31,12 +31,14 @@
 | 2 | PR 1: инфраструктура (GameScope, Register/RegisterOwned, WorkerPool, gen из .txt) + Vector/Move | готова | | | `solution/lab2/` |
 | 2+ | PR 2: Game, Scheduler, квант, Endpoint, Soft/Hard, hashing | сдана | | | `solution/lab2/` (продолжение); студент: PR 2 сдан (06.12) |
 | 2++ | PR 3: Angle, Rotate, Start/Stop (долгая операция) | в работе | | | код в `solution/lab2/`; спека `ProductSpecification/stories/03-rotate-start-stop/`; нет `/check-lab … solution` |
-| 3 | Игра, авторизация, стрельба (+ login 04) | сдана | | | **`solution/lab2/`** + внешний [PR #3](https://github.com/mm-shkurin/ooand_spaceship/pull/3) (issue [#2](https://github.com/mm-shkurin/ooand_spaceship/issues/2)) |
-| 4 | Коллизии (ориентир) | сдана | | | `solution/lab2/` + [PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5) ([issue #4](https://github.com/mm-shkurin/ooand_spaceship/issues/4)) |
+| 3 | Игра, авторизация, стрельба (+ login 04) | сдана | | | **`solution/lab2/`** + чистый [PR #6](https://github.com/mm-shkurin/ooand_spaceship/pull/6) (57 файлов). Старый [PR #3](https://github.com/mm-shkurin/ooand_spaceship/pull/3) — 132 файла в `main` (issue [#2](https://github.com/mm-shkurin/ooand_spaceship/issues/2)) |
+| 4 | Коллизии (ориентир) | сдана | | | `solution/lab2/` + чистый [PR #8](https://github.com/mm-shkurin/ooand_spaceship/pull/8) (32 файла). Старый [PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5) — 155 в `main` ([issue #4](https://github.com/mm-shkurin/ooand_spaceship/issues/4)) |
 
 ## Текущий фокус
 
 ЛР 4 сдана; CI PR #5 зелёный. Дальше — защита / долги аудита.
+
+**EduCab 2026-12-13:** по ООАП в «Контактной работе» **0 заданий** — материалы/сдача идут вне EduCab (вики/GitHub PR), как в учёте.
 
 ## Следующий шаг
 
@@ -224,7 +226,7 @@ UI-мокап: `ProductSpecification/ui/mockups/index.html`.
 - [x] `dotnet test` OK; line coverage 96% > 90%
 
 Делает студент руками:
-- [x] issue → ветка → PR во **внешний** репо курса + CI coverage > 90% (как ЛР 2) — INDEX; TFM net10 оставлен (как PR1 CI 10.0.x); issue [#2](https://github.com/mm-shkurin/ooand_spaceship/issues/2), PR [#3](https://github.com/mm-shkurin/ooand_spaceship/pull/3), ветка `lab3/auth-shoot-login` — 07.12
+- [x] issue → ветка → PR во **внешний** репо курса + CI coverage > 90% (как ЛР 2) — INDEX; TFM net10 оставлен (как PR1 CI 10.0.x); issue [#2](https://github.com/mm-shkurin/ooand_spaceship/issues/2), PR [#3](https://github.com/mm-shkurin/ooand_spaceship/pull/3), ветка `lab3/auth-shoot-login` — 07.12. Чистый diff только ЛР 3: [PR #6](https://github.com/mm-shkurin/ooand_spaceship/pull/6), ветка `lab3/auth-shoot-only`, база `lab2/server-stack` — 12.12
 
 Отчёт: нет (сдача через GitHub issue → PR → CI, как ЛР 2).
 

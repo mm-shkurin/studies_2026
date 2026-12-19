@@ -1,0 +1,47 @@
+# Зависимости демоэкзамена «Практикум по программированию».
+# Только пакеты из списка экзамена: libraries_demo.csv.
+# umap-learn в список экзамена не входит — в этот файл не класть.
+# pandas 2.x: ноутбуки лекций написаны под 2.x; в pandas 3 строковые столбцы имеют тип str.
+#
+# Установка (PowerShell, после создания венва):
+#   python -m pip install -r requirements.txt
+# Источник фиксации версий: лекция 1, ноутбук check_lifelines, ячейки 16–18
+#   pip list --format=freeze
+
+# --- модуль А: загрузка, анализ, предобработка, графики ---
+pandas>=2.2,<3
+numpy
+scipy
+scikit-learn
+matplotlib
+seaborn
+missingno
+
+# --- модуль В: модели, подбор, интерпретация, сохранение ---
+joblib
+optuna
+shap
+catboost
+
+# --- модуль С: дашборд ---
+streamlit
+streamlit-option-menu
+plotly
+dash
+
+# --- запуск ноутбуков в VS Code (VS Code для ядра Jupyter достаточно ipykernel) ---
+ipykernel
+notebook
+
+# --- по желанию, тоже из списка экзамена; раскомментировать и поставить отдельно ---
+# xgboost
+# lightgbm
+# pyod
+# category_encoders
+# imbalanced-learn
+# statsmodels
+# openpyxl
+# pyarrow
+# interpret
+# tensorflow
+# torch

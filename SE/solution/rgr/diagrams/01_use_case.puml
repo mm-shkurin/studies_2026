@@ -1,0 +1,38 @@
+@startuml 01_use_case
+skinparam style strictuml
+skinparam shadowing false
+left to right direction
+title Диаграмма вариантов использования — служба доставки цветов
+
+actor "Клиент" as Client
+actor "Флорист" as Florist
+actor "Курьер" as Courier
+actor "Менеджер" as Manager
+actor "Платёжный\nпровайдер" as PaymentProvider
+
+rectangle "Приложение службы доставки цветов" {
+  usecase "C1 Оформить заказ" as C1
+  usecase "Выбрать позиции" as SelectItems
+  usecase "Рассчитать стоимость" as CalcCost
+  usecase "Оплатить" as Pay
+  usecase "C2 Отменить заказ" as C2
+  usecase "C3 Отследить заказ" as C3
+  usecase "F1 Собрать заказ" as F1
+  usecase "M1 Управлять каталогом" as M1
+  usecase "M2 Назначить курьера" as M2
+  usecase "K1 Доставить заказ" as K1
+}
+
+Client --> C1
+Client --> C2
+Client --> C3
+Florist --> F1
+Manager --> M1
+Manager --> M2
+Courier --> K1
+PaymentProvider --> Pay
+
+C1 ..> SelectItems : <<include>>
+C1 ..> CalcCost : <<include>>
+C1 ..> Pay : <<include>>
+@enduml

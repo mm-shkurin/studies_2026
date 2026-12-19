@@ -1,0 +1,221 @@
+﻿
+
+===== 01_create_database.sql (db=postgres) =====
+
+DROP DATABASE
+docker : NOTICE:  database "books_fts" does not exist, skipping
+C:\Users\trape\AppData\Local\Temp\ps-script-488fa2a8-6eda-4fef-91b9-1733107b5617.ps1:96 знак:22
++ ... lt = $sql | docker exec -i dbms-pg psql -U postgres -v ON_ERROR_STOP= ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (NOTICE:  databa...exist, skipping:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+CREATE DATABASE
+COMMENT
+
+
+===== 02_create_table.sql (db=books_fts) =====
+
+docker : NOTICE:  table "books" does not exist, skipping
+C:\Users\trape\AppData\Local\Temp\ps-script-488fa2a8-6eda-4fef-91b9-1733107b5617.ps1:98 знак:22
++ ... lt = $sql | docker exec -i dbms-pg psql -U postgres -d $db -v ON_ERRO ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (NOTICE:  table ...exist, skipping:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+DROP TABLE
+CREATE TABLE
+COMMENT
+
+
+===== 03_sample_data.sql (db=books_fts) =====
+
+TRUNCATE TABLE
+INSERT 0 40
+INSERT 0 60
+
+
+===== 04_fts_concepts.sql (db=books_fts) =====
+
+=== default_text_search_config ===
+ default_text_search_config 
+----------------------------
+ pg_catalog.english
+(1 row)
+
+=== to_tsvector english (документация FTS) ===
+                                                                                         to_tsvector                                                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 'capabl':10 'document':16 'full':1 'identifi':12 'languag':15 'natur':14 'natural-languag':13 'option':22 'provid':8 'queri':20,30 'relev':27 'satisfi':18 'search':3,7 'sort':24 'text':2,6
+(1 row)
+
+=== to_tsvector simple ===
+                             to_tsvector                              
+----------------------------------------------------------------------
+ 'and':3 'azkaban':7 'harry':1 'of':6 'potter':2 'prisoner':5 'the':4
+(1 row)
+
+=== to_tsquery без операторов — ожидаемая ошибка (ловится DO) ===
+DO
+=== to_tsquery с операторами ===
+                         to_tsquery                          
+-------------------------------------------------------------
+ 'full' & 'text' & 'search' & ( 'postgr' | 'pg' ) & !'mysql'
+(1 row)
+
+=== plainto / phraseto / websearch ===
+          plainto           
+----------------------------
+ 'full' & 'text' & 'search'
+(1 row)
+
+            phraseto            
+--------------------------------
+ 'full' <-> 'text' <-> 'search'
+(1 row)
+
+          websearch           
+------------------------------
+ 'full' <-> 'text' & !'mysql'
+(1 row)
+
+=== оператор @@ ===
+docker : NOTICE:  ожидаемая ошибка to_tsquery: syntax error in tsquery: "full text search"
+C:\Users\trape\AppData\Local\Temp\ps-script-488fa2a8-6eda-4fef-91b9-1733107b5617.ps1:98 знак:22
++ ... lt = $sql | docker exec -i dbms-pg psql -U postgres -d $db -v ON_ERRO ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (NOTICE:  ожидае...ll text search":String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ match_true 
+------------
+ t
+(1 row)
+
+ match_false 
+-------------
+ f
+(1 row)
+
+=== поиск Harry Potter без индекса (на срезе) ===
+ harry_potter_hits 
+-------------------
+                71
+(1 row)
+
+
+
+===== 05_gin_index.sql (db=books_fts) =====
+
+DROP INDEX
+docker : NOTICE:  index "search_vector_idx" does not exist, skipping
+C:\Users\trape\AppData\Local\Temp\ps-script-488fa2a8-6eda-4fef-91b9-1733107b5617.ps1:98 знак:22
++ ... lt = $sql | docker exec -i dbms-pg psql -U postgres -d $db -v ON_ERRO ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (NOTICE:  index ...exist, skipping:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+NOTICE:  column "search_vector" of relation "books" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+=== EXPLAIN после GIN (Bitmap Index Scan ожидается) ===
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=7.25..7.26 rows=1 width=8) (actual time=0.119..0.190 rows=1 loops=1)
+   Buffers: shared hit=6
+   ->  Seq Scan on books  (cost=0.00..7.25 rows=1 width=0) (actual time=0.018..0.107 rows=71 loops=1)
+         Filter: (search_vector @@ '''harri'' & ''potter'''::tsquery)
+         Rows Removed by Filter: 29
+         Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=37 read=1
+ Planning Time: 2.416 ms
+ Execution Time: 0.251 ms
+(10 rows)
+
+=== COUNT с индексом ===
+ harry_potter_hits 
+-------------------
+                71
+(1 row)
+
+
+
+===== 06_ranking.sql (db=books_fts) =====
+
+=== базовый ts_rank ===
+                                            title                                            |    rank    
+---------------------------------------------------------------------------------------------+------------
+ Harry Potter and the Chamber of Secrets - Harry Potter dan Kamar Rahasia (Harry Potter, #2) |  0.9307859
+ Harry Potter and the Sorcerer's Stone (Harry Potter, #1)                                    | 0.57834494
+ Harry Potter and the Deathly Hallows (Harry Potter, #7)                                     | 0.55033284
+ Harry Potter Boxset (Harry Potter, #1-7)                                                    | 0.55033284
+ Harry Potter and the Goblet of Fire (Harry Potter, #4)                                      |  0.5378916
+ Harry Potter and the Prisoner of Azkaban (Harry Potter, #3)                                 |  0.5304194
+ Harry Potter Boxed Set, Books 1-5 (Harry Potter, #1-5)                                      |  0.5180023
+ Harry Potter and the Order of the Phoenix (Harry Potter, #5)                                |  0.5092235
+ The Harry Potter Collection 1-4 (Harry Potter, #1-4)                                        | 0.45276922
+ Harry Potter and the Half-Blood Prince (Harry Potter, #6)                                   | 0.40103137
+(10 rows)
+
+=== ts_rank с нормализацией 2 (длина документа) ===
+                                            title                                            |    rank     
+---------------------------------------------------------------------------------------------+-------------
+ Harry Potter and the Chamber of Secrets - Harry Potter dan Kamar Rahasia (Harry Potter, #2) | 0.037231434
+ Harry Potter and the Deathly Hallows (Harry Potter, #7)                                     | 0.030574046
+ Harry Potter and the Goblet of Fire (Harry Potter, #4)                                      | 0.028310085
+ Harry Potter Boxset (Harry Potter, #1-7)                                                    | 0.027516643
+ Harry Potter and the Prisoner of Azkaban (Harry Potter, #3)                                 | 0.026520971
+ Harry Potter Boxed Set, Books 1-5 (Harry Potter, #1-5)                                      | 0.025900114
+ Harry Potter and the Order of the Phoenix (Harry Potter, #5)                                | 0.025461176
+ The Harry Potter Collection 1-4 (Harry Potter, #1-4)                                        |  0.02263846
+ Harry Potter and the Sorcerer's Stone (Harry Potter, #1)                                    | 0.021420183
+ Harry Potter and the Chamber of Secrets (Harry Potter, #2)                                  | 0.020885441
+(10 rows)
+
+=== setweight title=A, description=D ===
+                                            title                                            |    rank    
+---------------------------------------------------------------------------------------------+------------
+ Harry Potter and the Chamber of Secrets - Harry Potter dan Kamar Rahasia (Harry Potter, #2) |          1
+ Harry Potter Boxset (Harry Potter, #1-7)                                                    | 0.99999994
+ The Harry Potter Collection 1-4 (Harry Potter, #1-4)                                        | 0.99999964
+ Harry Potter and the Deathly Hallows (Harry Potter, #7)                                     |  0.9999995
+ Harry Potter and the Sorcerer's Stone (Harry Potter, #1)                                    | 0.99999875
+ Harry Potter and the Prisoner of Azkaban (Harry Potter, #3)                                 |  0.9999986
+ Harry Potter and the Goblet of Fire (Harry Potter, #4)                                      |  0.9999986
+ Harry Potter Boxed Set, Books 1-5 (Harry Potter, #1-5)                                      |  0.9999985
+ Harry Potter and the Order of the Phoenix (Harry Potter, #5)                                |  0.9999967
+ Harry Potter and the Chamber of Secrets (Harry Potter, #2)                                  |  0.9999966
+(10 rows)
+
+=== кастомный ранг: ts_rank * rating/5 * log(popularity) ===
+                            title                             | rating_count | rating |     total_rank     
+--------------------------------------------------------------+--------------+--------+--------------------
+ Harry Potter and the Sorcerer's Stone (Harry Potter, #1)     |      4765497 |   4.45 | 0.8807562634537223
+ Harry Potter and the Deathly Hallows (Harry Potter, #7)      |      1784684 |   4.62 |  0.855998684383557
+ Harry Potter and the Prisoner of Azkaban (Harry Potter, #3)  |      1876252 |   4.53 | 0.8422400395985791
+ Harry Potter and the Goblet of Fire (Harry Potter, #4)       |      1792561 |   4.53 | 0.8395794185618243
+ Harry Potter and the Half-Blood Prince (Harry Potter, #6)    |      1713866 |   4.54 | 0.8388048775812815
+ Harry Potter and the Order of the Phoenix (Harry Potter, #5) |      1766895 |   4.47 | 0.8276278353932538
+ Harry Potter and the Chamber of Secrets (Harry Potter, #2)   |      1821802 |   4.38 |  0.812689350141706
+ Harry Potter Boxset (Harry Potter, #1-7)                     |       193057 |   4.74 | 0.7425447632336419
+ The Harry Potter Collection 1-4 (Harry Potter, #1-4)         |        44587 |   4.66 | 0.6421086004426889
+ Harry Potter Boxed Set, Books 1-5 (Harry Potter, #1-5)       |        34349 |   4.77 | 0.6412488205874336
+(10 rows)
+
+=== ts_headline (разд. 6 задания) ===
+                            title                            |                    headline                     
+-------------------------------------------------------------+-------------------------------------------------
+ Harry Potter and the Sorcerer's Stone (Harry Potter, #1)    | <b>Harry</b> <b>Potter</b> has never even
+ Harry Potter and the Prisoner of Azkaban (Harry Potter, #3) | <b>Harry</b> <b>Potter</b> is lucky to be going
+ Harry Potter and the Chamber of Secrets (Harry Potter, #2)  | <b>Harry</b> <b>Potter</b> returned to Hogwarts
+ Harry Potter and the Goblet of Fire (Harry Potter, #4)      | <b>Harry</b> <b>Potter</b> is midway through
+ Harry Potter and the Deathly Hallows (Harry Potter, #7)     | <b>Harry</b> <b>Potter</b> has been burdened
+(5 rows)
+
+
+
+===== enable_seqscan=off (GIN proof) =====
+Bitmap Index Scan on search_vector_idx — OK (see 05 after rerun)
+count books = 100

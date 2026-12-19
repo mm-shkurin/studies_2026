@@ -1,0 +1,693 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<b:definitions xmlns:b="http://www.omg.org/spec/BPMN/20100524/MODEL"
+               xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI"
+               xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+               xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+               xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0"
+               xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               id="defs_flower_order_delivery"
+               targetNamespace="urn:omgtu:software-engineering:rgr-flower-delivery"
+               exporter="Studies2026 RGR flower delivery generator">
+  <b:message id="msg_order" name="Заказ" />
+  <b:message id="msg_pay_req" name="Запрос оплаты" />
+  <b:message id="msg_pay_data" name="Данные оплаты" />
+  <b:message id="msg_pay_res" name="Результат оплаты" />
+  <b:message id="msg_pay_ok" name="Оплата подтверждена" />
+  <b:message id="msg_pay_fail" name="Отказ оплаты" />
+  <b:message id="msg_del_ok" name="Заказ доставлен" />
+  <b:message id="msg_del_fail_cli" name="Срыв доставки" />
+  <b:message id="msg_assemble" name="Собрать заказ" />
+  <b:message id="msg_ready" name="Заказ собран" />
+  <b:message id="msg_deliver" name="Доставить заказ" />
+  <b:message id="msg_del_res" name="Результат доставки" />
+  <b:message id="msg_del_fail" name="Срыв доставки (курьер)" />
+  <b:process id="p_client" name="Клиент" isExecutable="false">
+    <b:startEvent id="c_start" name="Начало"><b:outgoing>c_f1</b:outgoing></b:startEvent>
+    <b:userTask id="c_select" name="Выбрать позиции и слот"><b:incoming>c_f1</b:incoming><b:outgoing>c_f2</b:outgoing></b:userTask>
+    <b:sendTask id="c_send_order" name="Отправить заказ" messageRef="msg_order"><b:incoming>c_f2</b:incoming><b:outgoing>c_f3</b:outgoing></b:sendTask>
+    <b:receiveTask id="c_recv_pay" name="Получить запрос оплаты" messageRef="msg_pay_req"><b:incoming>c_f3</b:incoming><b:outgoing>c_f4</b:outgoing></b:receiveTask>
+    <b:userTask id="c_pay" name="Оплатить"><b:incoming>c_f4</b:incoming><b:outgoing>c_f5</b:outgoing></b:userTask>
+    <b:sendTask id="c_send_pay" name="Передать оплату" messageRef="msg_pay_data"><b:incoming>c_f5</b:incoming><b:outgoing>c_f6</b:outgoing></b:sendTask>
+    <b:receiveTask id="c_recv_pay_out" name="Результат оплаты" messageRef="msg_pay_ok"><b:incoming>c_f6</b:incoming><b:outgoing>c_f7</b:outgoing></b:receiveTask>
+    <b:exclusiveGateway id="c_xor_pay" name="Оплата ОК?" gatewayDirection="Diverging" default="c_f9">
+      <b:incoming>c_f7</b:incoming><b:outgoing>c_f8</b:outgoing><b:outgoing>c_f9</b:outgoing>
+    </b:exclusiveGateway>
+    <b:receiveTask id="c_recv_del" name="Итог доставки" messageRef="msg_del_ok"><b:incoming>c_f8</b:incoming><b:outgoing>c_f10</b:outgoing></b:receiveTask>
+    <b:exclusiveGateway id="c_xor_del" name="Доставлен?" gatewayDirection="Diverging" default="c_f12">
+      <b:incoming>c_f10</b:incoming><b:outgoing>c_f11</b:outgoing><b:outgoing>c_f12</b:outgoing>
+    </b:exclusiveGateway>
+    <b:endEvent id="c_end_ok" name="Заказ получен"><b:incoming>c_f11</b:incoming></b:endEvent>
+    <b:endEvent id="c_end_pay_fail" name="Заказ не оформлен"><b:incoming>c_f9</b:incoming></b:endEvent>
+    <b:endEvent id="c_end_del_fail" name="Доставка не удалась"><b:incoming>c_f12</b:incoming></b:endEvent>
+    <b:sequenceFlow id="c_f1" sourceRef="c_start" targetRef="c_select" />
+    <b:sequenceFlow id="c_f2" sourceRef="c_select" targetRef="c_send_order" />
+    <b:sequenceFlow id="c_f3" sourceRef="c_send_order" targetRef="c_recv_pay" />
+    <b:sequenceFlow id="c_f4" sourceRef="c_recv_pay" targetRef="c_pay" />
+    <b:sequenceFlow id="c_f5" sourceRef="c_pay" targetRef="c_send_pay" />
+    <b:sequenceFlow id="c_f6" sourceRef="c_send_pay" targetRef="c_recv_pay_out" />
+    <b:sequenceFlow id="c_f7" sourceRef="c_recv_pay_out" targetRef="c_xor_pay" />
+    <b:sequenceFlow id="c_f8" sourceRef="c_xor_pay" targetRef="c_recv_del" name="Успех"><b:conditionExpression xsi:type="b:tFormalExpression">payment = success</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="c_f9" sourceRef="c_xor_pay" targetRef="c_end_pay_fail" name="Отказ" />
+    <b:sequenceFlow id="c_f10" sourceRef="c_recv_del" targetRef="c_xor_del" />
+    <b:sequenceFlow id="c_f11" sourceRef="c_xor_del" targetRef="c_end_ok" name="Доставлен"><b:conditionExpression xsi:type="b:tFormalExpression">delivered = true</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="c_f12" sourceRef="c_xor_del" targetRef="c_end_del_fail" name="Срыв" />
+  </b:process>
+  <b:process id="p_system" name="Система доставки" isExecutable="false">
+    <b:startEvent id="s_start" name="Заказ получен">
+      <b:outgoing>s_f1</b:outgoing>
+      <b:messageEventDefinition id="msgdef_s_start" messageRef="msg_order" />
+    </b:startEvent>
+    <b:serviceTask id="s_create" name="Создать заказ DRAFT"><b:incoming>s_f1</b:incoming><b:outgoing>s_f2</b:outgoing></b:serviceTask>
+    <b:serviceTask id="s_reserve" name="Резерв склада"><b:incoming>s_f2</b:incoming><b:outgoing>s_f3</b:outgoing></b:serviceTask>
+    <b:serviceTask id="s_calc" name="Рассчитать стоимость"><b:incoming>s_f3</b:incoming><b:outgoing>s_f4</b:outgoing></b:serviceTask>
+    <b:sendTask id="s_req_pay" name="Запросить оплату" messageRef="msg_pay_req"><b:incoming>s_f4</b:incoming><b:outgoing>s_f5</b:outgoing></b:sendTask>
+    <b:receiveTask id="s_recv_pay" name="Получить результат оплаты" messageRef="msg_pay_res"><b:incoming>s_f5</b:incoming><b:outgoing>s_f6</b:outgoing></b:receiveTask>
+    <b:exclusiveGateway id="s_xor_pay" name="Оплата ОК?" gatewayDirection="Diverging" default="s_f8">
+      <b:incoming>s_f6</b:incoming><b:outgoing>s_f7</b:outgoing><b:outgoing>s_f8</b:outgoing>
+    </b:exclusiveGateway>
+    <b:serviceTask id="s_paid" name="Статус PAID"><b:incoming>s_f7</b:incoming><b:outgoing>s_f11</b:outgoing></b:serviceTask>
+    <b:sendTask id="s_notify_paid" name="Подтвердить оплату клиенту" messageRef="msg_pay_ok"><b:incoming>s_f11</b:incoming><b:outgoing>s_f12</b:outgoing></b:sendTask>
+    <b:sendTask id="s_ask_assemble" name="Передать флористу" messageRef="msg_assemble"><b:incoming>s_f12</b:incoming><b:outgoing>s_f13</b:outgoing></b:sendTask>
+    <b:receiveTask id="s_recv_ready" name="Получить READY" messageRef="msg_ready"><b:incoming>s_f13</b:incoming><b:outgoing>s_f14</b:outgoing></b:receiveTask>
+    <b:serviceTask id="s_assign" name="Назначить курьера ASSIGNED"><b:incoming>s_f14</b:incoming><b:outgoing>s_f15</b:outgoing></b:serviceTask>
+    <b:sendTask id="s_ask_deliver" name="Передать курьеру" messageRef="msg_deliver"><b:incoming>s_f15</b:incoming><b:outgoing>s_f16</b:outgoing></b:sendTask>
+    <b:receiveTask id="s_recv_del" name="Получить итог доставки" messageRef="msg_del_res"><b:incoming>s_f16</b:incoming><b:outgoing>s_f17</b:outgoing></b:receiveTask>
+    <b:exclusiveGateway id="s_xor_del" name="Доставлен?" gatewayDirection="Diverging" default="s_f19">
+      <b:incoming>s_f17</b:incoming><b:outgoing>s_f18</b:outgoing><b:outgoing>s_f19</b:outgoing>
+    </b:exclusiveGateway>
+    <b:serviceTask id="s_delivered" name="Статус DELIVERED"><b:incoming>s_f18</b:incoming><b:outgoing>s_f20</b:outgoing></b:serviceTask>
+    <b:sendTask id="s_notify_ok" name="Уведомить о доставке" messageRef="msg_del_ok"><b:incoming>s_f20</b:incoming><b:outgoing>s_f21</b:outgoing></b:sendTask>
+    <b:endEvent id="s_end_ok" name="Успешная доставка"><b:incoming>s_f21</b:incoming></b:endEvent>
+    <b:serviceTask id="s_release" name="Снять резерв"><b:incoming>s_f8</b:incoming><b:outgoing>s_f9</b:outgoing></b:serviceTask>
+    <b:sendTask id="s_notify_fail" name="Уведомить об отказе оплаты" messageRef="msg_pay_fail"><b:incoming>s_f9</b:incoming><b:outgoing>s_f10</b:outgoing></b:sendTask>
+    <b:endEvent id="s_end_fail" name="PAYMENT_FAILED"><b:incoming>s_f10</b:incoming></b:endEvent>
+    <b:serviceTask id="s_fail_del" name="FAILED_DELIVERY"><b:incoming>s_f19</b:incoming><b:outgoing>s_f22</b:outgoing></b:serviceTask>
+    <b:sendTask id="s_notify_delfail" name="Уведомить о срыве" messageRef="msg_del_fail_cli"><b:incoming>s_f22</b:incoming><b:outgoing>s_f23</b:outgoing></b:sendTask>
+    <b:endEvent id="s_end_delfail" name="Срыв доставки"><b:incoming>s_f23</b:incoming></b:endEvent>
+    <b:sequenceFlow id="s_f1" sourceRef="s_start" targetRef="s_create" />
+    <b:sequenceFlow id="s_f2" sourceRef="s_create" targetRef="s_reserve" />
+    <b:sequenceFlow id="s_f3" sourceRef="s_reserve" targetRef="s_calc" />
+    <b:sequenceFlow id="s_f4" sourceRef="s_calc" targetRef="s_req_pay" />
+    <b:sequenceFlow id="s_f5" sourceRef="s_req_pay" targetRef="s_recv_pay" />
+    <b:sequenceFlow id="s_f6" sourceRef="s_recv_pay" targetRef="s_xor_pay" />
+    <b:sequenceFlow id="s_f7" sourceRef="s_xor_pay" targetRef="s_paid" name="Да"><b:conditionExpression xsi:type="b:tFormalExpression">payment = success</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="s_f8" sourceRef="s_xor_pay" targetRef="s_release" name="Нет" />
+    <b:sequenceFlow id="s_f9" sourceRef="s_release" targetRef="s_notify_fail" />
+    <b:sequenceFlow id="s_f10" sourceRef="s_notify_fail" targetRef="s_end_fail" />
+    <b:sequenceFlow id="s_f11" sourceRef="s_paid" targetRef="s_notify_paid" />
+    <b:sequenceFlow id="s_f12" sourceRef="s_notify_paid" targetRef="s_ask_assemble" />
+    <b:sequenceFlow id="s_f13" sourceRef="s_ask_assemble" targetRef="s_recv_ready" />
+    <b:sequenceFlow id="s_f14" sourceRef="s_recv_ready" targetRef="s_assign" />
+    <b:sequenceFlow id="s_f15" sourceRef="s_assign" targetRef="s_ask_deliver" />
+    <b:sequenceFlow id="s_f16" sourceRef="s_ask_deliver" targetRef="s_recv_del" />
+    <b:sequenceFlow id="s_f17" sourceRef="s_recv_del" targetRef="s_xor_del" />
+    <b:sequenceFlow id="s_f18" sourceRef="s_xor_del" targetRef="s_delivered" name="Да"><b:conditionExpression xsi:type="b:tFormalExpression">delivered = true</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="s_f19" sourceRef="s_xor_del" targetRef="s_fail_del" name="Нет" />
+    <b:sequenceFlow id="s_f20" sourceRef="s_delivered" targetRef="s_notify_ok" />
+    <b:sequenceFlow id="s_f21" sourceRef="s_notify_ok" targetRef="s_end_ok" />
+    <b:sequenceFlow id="s_f22" sourceRef="s_fail_del" targetRef="s_notify_delfail" />
+    <b:sequenceFlow id="s_f23" sourceRef="s_notify_delfail" targetRef="s_end_delfail" />
+  </b:process>
+  <b:process id="p_pay" name="Платёжный провайдер" isExecutable="false">
+    <b:startEvent id="p_start" name="Запрос списания">
+      <b:outgoing>p_f1</b:outgoing>
+      <b:messageEventDefinition id="msgdef_p_start" messageRef="msg_pay_data" />
+    </b:startEvent>
+    <b:serviceTask id="p_charge" name="Выполнить списание"><b:incoming>p_f1</b:incoming><b:outgoing>p_f2</b:outgoing></b:serviceTask>
+    <b:sendTask id="p_send" name="Вернуть результат" messageRef="msg_pay_res"><b:incoming>p_f2</b:incoming><b:outgoing>p_f3</b:outgoing></b:sendTask>
+    <b:endEvent id="p_end" name="Оплата обработана"><b:incoming>p_f3</b:incoming></b:endEvent>
+    <b:sequenceFlow id="p_f1" sourceRef="p_start" targetRef="p_charge" />
+    <b:sequenceFlow id="p_f2" sourceRef="p_charge" targetRef="p_send" />
+    <b:sequenceFlow id="p_f3" sourceRef="p_send" targetRef="p_end" />
+  </b:process>
+  <b:process id="p_florist" name="Флорист" isExecutable="false">
+    <b:startEvent id="f_start" name="Задание на сборку">
+      <b:outgoing>f_f1</b:outgoing>
+      <b:messageEventDefinition id="msgdef_f_start" messageRef="msg_assemble" />
+    </b:startEvent>
+    <b:userTask id="f_assemble" name="Собрать букет ASSEMBLING"><b:incoming>f_f1</b:incoming><b:outgoing>f_f2</b:outgoing></b:userTask>
+    <b:sendTask id="f_send" name="Сообщить READY" messageRef="msg_ready"><b:incoming>f_f2</b:incoming><b:outgoing>f_f3</b:outgoing></b:sendTask>
+    <b:endEvent id="f_end" name="Сборка завершена"><b:incoming>f_f3</b:incoming></b:endEvent>
+    <b:sequenceFlow id="f_f1" sourceRef="f_start" targetRef="f_assemble" />
+    <b:sequenceFlow id="f_f2" sourceRef="f_assemble" targetRef="f_send" />
+    <b:sequenceFlow id="f_f3" sourceRef="f_send" targetRef="f_end" />
+  </b:process>
+  <b:process id="p_courier" name="Курьер" isExecutable="false">
+    <b:startEvent id="k_start" name="Задание на доставку">
+      <b:outgoing>k_f1</b:outgoing>
+      <b:messageEventDefinition id="msgdef_k_start" messageRef="msg_deliver" />
+    </b:startEvent>
+    <b:userTask id="k_deliver" name="Доставить IN_DELIVERY"><b:incoming>k_f1</b:incoming><b:outgoing>k_f2</b:outgoing></b:userTask>
+    <b:exclusiveGateway id="k_xor" name="Получатель принял?" gatewayDirection="Diverging" default="k_f4">
+      <b:incoming>k_f2</b:incoming><b:outgoing>k_f3</b:outgoing><b:outgoing>k_f4</b:outgoing>
+    </b:exclusiveGateway>
+    <b:sendTask id="k_send_ok" name="Доставка выполнена" messageRef="msg_del_res"><b:incoming>k_f3</b:incoming><b:outgoing>k_f5</b:outgoing></b:sendTask>
+    <b:sendTask id="k_send_fail" name="Доставка не удалась" messageRef="msg_del_fail"><b:incoming>k_f4</b:incoming><b:outgoing>k_f6</b:outgoing></b:sendTask>
+    <b:endEvent id="k_end_ok" name="Курьер завершил"><b:incoming>k_f5</b:incoming></b:endEvent>
+    <b:endEvent id="k_end_fail" name="Курьер: срыв"><b:incoming>k_f6</b:incoming></b:endEvent>
+    <b:sequenceFlow id="k_f1" sourceRef="k_start" targetRef="k_deliver" />
+    <b:sequenceFlow id="k_f2" sourceRef="k_deliver" targetRef="k_xor" />
+    <b:sequenceFlow id="k_f3" sourceRef="k_xor" targetRef="k_send_ok" name="Да"><b:conditionExpression xsi:type="b:tFormalExpression">accepted = true</b:conditionExpression></b:sequenceFlow>
+    <b:sequenceFlow id="k_f4" sourceRef="k_xor" targetRef="k_send_fail" name="Нет" />
+    <b:sequenceFlow id="k_f5" sourceRef="k_send_ok" targetRef="k_end_ok" />
+    <b:sequenceFlow id="k_f6" sourceRef="k_send_fail" targetRef="k_end_fail" />
+  </b:process>
+  <b:collaboration id="collab_flower">
+    <b:participant id="participant_client" name="Клиент" processRef="p_client" />
+    <b:participant id="participant_system" name="Система доставки" processRef="p_system" />
+    <b:participant id="participant_pay" name="Платёжный провайдер" processRef="p_pay" />
+    <b:participant id="participant_florist" name="Флорист" processRef="p_florist" />
+    <b:participant id="participant_courier" name="Курьер" processRef="p_courier" />
+    <b:messageFlow id="m_order" name="Заказ" sourceRef="c_send_order" targetRef="s_start" />
+    <b:messageFlow id="m_pay_req" name="Запрос оплаты" sourceRef="s_req_pay" targetRef="c_recv_pay" />
+    <b:messageFlow id="m_pay_data" name="Данные оплаты" sourceRef="c_send_pay" targetRef="p_start" />
+    <b:messageFlow id="m_pay_res" name="Результат оплаты" sourceRef="p_send" targetRef="s_recv_pay" />
+    <b:messageFlow id="m_pay_ok" name="Оплата подтверждена" sourceRef="s_notify_paid" targetRef="c_recv_pay_out" />
+    <b:messageFlow id="m_pay_fail" name="Отказ оплаты" sourceRef="s_notify_fail" targetRef="c_recv_pay_out" />
+    <b:messageFlow id="m_del_ok" name="Заказ доставлен" sourceRef="s_notify_ok" targetRef="c_recv_del" />
+    <b:messageFlow id="m_del_fail_cli" name="Срыв доставки" sourceRef="s_notify_delfail" targetRef="c_recv_del" />
+    <b:messageFlow id="m_assemble" name="Собрать заказ" sourceRef="s_ask_assemble" targetRef="f_start" />
+    <b:messageFlow id="m_ready" name="Заказ собран" sourceRef="f_send" targetRef="s_recv_ready" />
+    <b:messageFlow id="m_deliver" name="Доставить заказ" sourceRef="s_ask_deliver" targetRef="k_start" />
+    <b:messageFlow id="m_del_res" name="Результат доставки" sourceRef="k_send_ok" targetRef="s_recv_del" />
+    <b:messageFlow id="m_del_fail" name="Срыв доставки" sourceRef="k_send_fail" targetRef="s_recv_del" />
+  </b:collaboration>
+  <d:BPMNDiagram id="diagram_flower">
+    <d:BPMNPlane id="plane_flower" bpmnElement="collab_flower">
+      <d:BPMNShape id="shape_participant_client" bpmnElement="participant_client" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="60" width="2200" height="280" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_participant_system" bpmnElement="participant_system" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="360" width="2200" height="480" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_participant_pay" bpmnElement="participant_pay" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="860" width="2200" height="160" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_participant_florist" bpmnElement="participant_florist" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="1050" width="2200" height="180" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_participant_courier" bpmnElement="participant_courier" isHorizontal="true" bioc:stroke="#546E7A" bioc:fill="#ECEFF1" color:background-color="#ECEFF1" color:border-color="#546E7A">
+        <dc:Bounds x="40" y="1260" width="2200" height="220" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_start" bpmnElement="c_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="100" y="150" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_select" bpmnElement="c_select" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="170" y="130" width="160" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_send_order" bpmnElement="c_send_order" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="360" y="130" width="160" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_recv_pay" bpmnElement="c_recv_pay" isMarkerVisible="true" bioc:stroke="#6A1B9A" bioc:fill="#CE93D8" color:background-color="#CE93D8" color:border-color="#6A1B9A">
+        <dc:Bounds x="550" y="130" width="160" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_pay" bpmnElement="c_pay" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="740" y="130" width="140" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_send_pay" bpmnElement="c_send_pay" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="910" y="130" width="160" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_recv_pay_out" bpmnElement="c_recv_pay_out" isMarkerVisible="true" bioc:stroke="#6A1B9A" bioc:fill="#CE93D8" color:background-color="#CE93D8" color:border-color="#6A1B9A">
+        <dc:Bounds x="1100" y="130" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_xor_pay" bpmnElement="c_xor_pay" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="1310" y="142" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_recv_del" bpmnElement="c_recv_del" isMarkerVisible="true" bioc:stroke="#6A1B9A" bioc:fill="#CE93D8" color:background-color="#CE93D8" color:border-color="#6A1B9A">
+        <dc:Bounds x="1420" y="130" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_xor_del" bpmnElement="c_xor_del" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="1630" y="142" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_end_ok" bpmnElement="c_end_ok" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1750" y="150" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_end_pay_fail" bpmnElement="c_end_pay_fail" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1310" y="240" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_c_end_del_fail" bpmnElement="c_end_del_fail" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1630" y="240" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_start" bpmnElement="s_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="120" y="520" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_create" bpmnElement="s_create" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="200" y="500" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_reserve" bpmnElement="s_reserve" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="400" y="500" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_calc" bpmnElement="s_calc" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="600" y="500" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_req_pay" bpmnElement="s_req_pay" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="800" y="500" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_recv_pay" bpmnElement="s_recv_pay" isMarkerVisible="true" bioc:stroke="#6A1B9A" bioc:fill="#CE93D8" color:background-color="#CE93D8" color:border-color="#6A1B9A">
+        <dc:Bounds x="1000" y="500" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_xor_pay" bpmnElement="s_xor_pay" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="1210" y="512" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_release" bpmnElement="s_release" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="1210" y="620" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_notify_fail" bpmnElement="s_notify_fail" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1420" y="620" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_end_fail" bpmnElement="s_end_fail" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1640" y="635" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_paid" bpmnElement="s_paid" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="1320" y="500" width="150" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_notify_paid" bpmnElement="s_notify_paid" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1500" y="500" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_ask_assemble" bpmnElement="s_ask_assemble" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1700" y="500" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_recv_ready" bpmnElement="s_recv_ready" isMarkerVisible="true" bioc:stroke="#6A1B9A" bioc:fill="#CE93D8" color:background-color="#CE93D8" color:border-color="#6A1B9A">
+        <dc:Bounds x="1900" y="500" width="160" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_assign" bpmnElement="s_assign" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="200" y="700" width="180" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_ask_deliver" bpmnElement="s_ask_deliver" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="420" y="700" width="180" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_recv_del" bpmnElement="s_recv_del" isMarkerVisible="true" bioc:stroke="#6A1B9A" bioc:fill="#CE93D8" color:background-color="#CE93D8" color:border-color="#6A1B9A">
+        <dc:Bounds x="640" y="700" width="180" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_xor_del" bpmnElement="s_xor_del" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="860" y="712" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_delivered" bpmnElement="s_delivered" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="980" y="700" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_notify_ok" bpmnElement="s_notify_ok" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1180" y="700" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_end_ok" bpmnElement="s_end_ok" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1400" y="715" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_fail_del" bpmnElement="s_fail_del" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="860" y="780" width="170" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_notify_delfail" bpmnElement="s_notify_delfail" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1060" y="780" width="180" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_s_end_delfail" bpmnElement="s_end_delfail" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1280" y="795" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p_start" bpmnElement="p_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="1080" y="910" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p_charge" bpmnElement="p_charge" isMarkerVisible="true" bioc:stroke="#006064" bioc:fill="#80DEEA" color:background-color="#80DEEA" color:border-color="#006064">
+        <dc:Bounds x="1180" y="890" width="180" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p_send" bpmnElement="p_send" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="1400" y="890" width="180" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_p_end" bpmnElement="p_end" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1620" y="910" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_f_start" bpmnElement="f_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="1700" y="1100" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_f_assemble" bpmnElement="f_assemble" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="1800" y="1080" width="180" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_f_send" bpmnElement="f_send" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="2010" y="1080" width="160" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_f_end" bpmnElement="f_end" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="2200" y="1100" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_k_start" bpmnElement="k_start" isMarkerVisible="true" bioc:stroke="#2E7D32" bioc:fill="#A5D6A7" color:background-color="#A5D6A7" color:border-color="#2E7D32">
+        <dc:Bounds x="420" y="1340" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_k_deliver" bpmnElement="k_deliver" isMarkerVisible="true" bioc:stroke="#283593" bioc:fill="#C5CAE9" color:background-color="#C5CAE9" color:border-color="#283593">
+        <dc:Bounds x="520" y="1320" width="180" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_k_xor" bpmnElement="k_xor" isMarkerVisible="true" bioc:stroke="#F9A825" bioc:fill="#FFF59D" color:background-color="#FFF59D" color:border-color="#F9A825">
+        <dc:Bounds x="740" y="1332" width="50" height="50" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_k_send_ok" bpmnElement="k_send_ok" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="840" y="1320" width="180" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_k_end_ok" bpmnElement="k_end_ok" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="1060" y="1335" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_k_send_fail" bpmnElement="k_send_fail" isMarkerVisible="true" bioc:stroke="#E65100" bioc:fill="#FFCC80" color:background-color="#FFCC80" color:border-color="#E65100">
+        <dc:Bounds x="740" y="1420" width="180" height="70" />
+      </d:BPMNShape>
+      <d:BPMNShape id="shape_k_end_fail" bpmnElement="k_end_fail" isMarkerVisible="true" bioc:stroke="#C62828" bioc:fill="#EF9A9A" color:background-color="#EF9A9A" color:border-color="#C62828">
+        <dc:Bounds x="960" y="1435" width="40" height="40" />
+      </d:BPMNShape>
+      <d:BPMNEdge id="edge_c_f1" bpmnElement="c_f1">
+        <di:waypoint x="140" y="170" />
+        <di:waypoint x="170" y="165" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_c_f2" bpmnElement="c_f2">
+        <di:waypoint x="330" y="165" />
+        <di:waypoint x="360" y="165" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_c_f3" bpmnElement="c_f3">
+        <di:waypoint x="520" y="165" />
+        <di:waypoint x="550" y="165" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_c_f4" bpmnElement="c_f4">
+        <di:waypoint x="710" y="165" />
+        <di:waypoint x="740" y="165" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_c_f5" bpmnElement="c_f5">
+        <di:waypoint x="880" y="165" />
+        <di:waypoint x="910" y="165" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_c_f6" bpmnElement="c_f6">
+        <di:waypoint x="1070" y="165" />
+        <di:waypoint x="1100" y="165" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_c_f7" bpmnElement="c_f7">
+        <di:waypoint x="1270" y="165" />
+        <di:waypoint x="1310" y="167" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_c_f8" bpmnElement="c_f8">
+        <di:waypoint x="1360" y="167" />
+        <di:waypoint x="1420" y="165" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1361" y="152" width="58" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_c_f9" bpmnElement="c_f9">
+        <di:waypoint x="1335" y="192" />
+        <di:waypoint x="1335" y="260" />
+        <di:waypoint x="1310" y="260" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1306" y="212" width="58" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_c_f10" bpmnElement="c_f10">
+        <di:waypoint x="1590" y="165" />
+        <di:waypoint x="1630" y="167" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_c_f11" bpmnElement="c_f11">
+        <di:waypoint x="1680" y="167" />
+        <di:waypoint x="1750" y="170" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1671" y="154" width="88" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_c_f12" bpmnElement="c_f12">
+        <di:waypoint x="1655" y="192" />
+        <di:waypoint x="1655" y="260" />
+        <di:waypoint x="1630" y="260" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1627" y="212" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f1" bpmnElement="s_f1">
+        <di:waypoint x="160" y="540" />
+        <di:waypoint x="200" y="535" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f2" bpmnElement="s_f2">
+        <di:waypoint x="370" y="535" />
+        <di:waypoint x="400" y="535" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f3" bpmnElement="s_f3">
+        <di:waypoint x="570" y="535" />
+        <di:waypoint x="600" y="535" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f4" bpmnElement="s_f4">
+        <di:waypoint x="770" y="535" />
+        <di:waypoint x="800" y="535" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f5" bpmnElement="s_f5">
+        <di:waypoint x="970" y="535" />
+        <di:waypoint x="1000" y="535" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f6" bpmnElement="s_f6">
+        <di:waypoint x="1170" y="535" />
+        <di:waypoint x="1210" y="537" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f7" bpmnElement="s_f7">
+        <di:waypoint x="1260" y="537" />
+        <di:waypoint x="1320" y="535" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1262" y="522" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f8" bpmnElement="s_f8">
+        <di:waypoint x="1235" y="562" />
+        <di:waypoint x="1235" y="655" />
+        <di:waypoint x="1210" y="655" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1207" y="594" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f9" bpmnElement="s_f9">
+        <di:waypoint x="1380" y="655" />
+        <di:waypoint x="1420" y="655" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f10" bpmnElement="s_f10">
+        <di:waypoint x="1590" y="655" />
+        <di:waypoint x="1640" y="655" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f11" bpmnElement="s_f11">
+        <di:waypoint x="1470" y="535" />
+        <di:waypoint x="1500" y="535" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f12" bpmnElement="s_f12">
+        <di:waypoint x="1670" y="535" />
+        <di:waypoint x="1700" y="535" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f13" bpmnElement="s_f13">
+        <di:waypoint x="1870" y="535" />
+        <di:waypoint x="1900" y="535" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f14" bpmnElement="s_f14">
+        <di:waypoint x="1980" y="570" />
+        <di:waypoint x="1980" y="660" />
+        <di:waypoint x="290" y="660" />
+        <di:waypoint x="290" y="700" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f15" bpmnElement="s_f15">
+        <di:waypoint x="380" y="735" />
+        <di:waypoint x="420" y="735" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f16" bpmnElement="s_f16">
+        <di:waypoint x="600" y="735" />
+        <di:waypoint x="640" y="735" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f17" bpmnElement="s_f17">
+        <di:waypoint x="820" y="735" />
+        <di:waypoint x="860" y="737" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f18" bpmnElement="s_f18">
+        <di:waypoint x="910" y="737" />
+        <di:waypoint x="980" y="735" />
+        <d:BPMNLabel>
+          <dc:Bounds x="917" y="722" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f19" bpmnElement="s_f19">
+        <di:waypoint x="885" y="762" />
+        <di:waypoint x="885" y="815" />
+        <di:waypoint x="860" y="815" />
+        <d:BPMNLabel>
+          <dc:Bounds x="857" y="774" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f20" bpmnElement="s_f20">
+        <di:waypoint x="1150" y="735" />
+        <di:waypoint x="1180" y="735" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f21" bpmnElement="s_f21">
+        <di:waypoint x="1350" y="735" />
+        <di:waypoint x="1400" y="735" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f22" bpmnElement="s_f22">
+        <di:waypoint x="1030" y="815" />
+        <di:waypoint x="1060" y="815" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_s_f23" bpmnElement="s_f23">
+        <di:waypoint x="1240" y="815" />
+        <di:waypoint x="1280" y="815" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_p_f1" bpmnElement="p_f1">
+        <di:waypoint x="1120" y="930" />
+        <di:waypoint x="1180" y="925" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_p_f2" bpmnElement="p_f2">
+        <di:waypoint x="1360" y="925" />
+        <di:waypoint x="1400" y="925" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_p_f3" bpmnElement="p_f3">
+        <di:waypoint x="1580" y="925" />
+        <di:waypoint x="1620" y="930" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_f_f1" bpmnElement="f_f1">
+        <di:waypoint x="1740" y="1120" />
+        <di:waypoint x="1800" y="1115" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_f_f2" bpmnElement="f_f2">
+        <di:waypoint x="1980" y="1115" />
+        <di:waypoint x="2010" y="1115" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_f_f3" bpmnElement="f_f3">
+        <di:waypoint x="2170" y="1115" />
+        <di:waypoint x="2200" y="1120" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_k_f1" bpmnElement="k_f1">
+        <di:waypoint x="460" y="1360" />
+        <di:waypoint x="520" y="1355" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_k_f2" bpmnElement="k_f2">
+        <di:waypoint x="700" y="1355" />
+        <di:waypoint x="740" y="1357" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_k_f3" bpmnElement="k_f3">
+        <di:waypoint x="790" y="1357" />
+        <di:waypoint x="840" y="1355" />
+        <d:BPMNLabel>
+          <dc:Bounds x="787" y="1342" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_k_f4" bpmnElement="k_f4">
+        <di:waypoint x="765" y="1382" />
+        <di:waypoint x="765" y="1455" />
+        <di:waypoint x="740" y="1455" />
+        <d:BPMNLabel>
+          <dc:Bounds x="737" y="1404" width="56" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_k_f5" bpmnElement="k_f5">
+        <di:waypoint x="1020" y="1355" />
+        <di:waypoint x="1060" y="1355" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_k_f6" bpmnElement="k_f6">
+        <di:waypoint x="920" y="1455" />
+        <di:waypoint x="960" y="1455" />
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_order" bpmnElement="m_order">
+        <di:waypoint x="440" y="200" />
+        <di:waypoint x="440" y="400" />
+        <di:waypoint x="140" y="400" />
+        <di:waypoint x="140" y="520" />
+        <d:BPMNLabel>
+          <dc:Bounds x="261" y="386" width="58" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_pay_req" bpmnElement="m_pay_req">
+        <di:waypoint x="885" y="500" />
+        <di:waypoint x="885" y="380" />
+        <di:waypoint x="630" y="380" />
+        <di:waypoint x="630" y="200" />
+        <d:BPMNLabel>
+          <dc:Bounds x="699" y="366" width="118" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_pay_data" bpmnElement="m_pay_data">
+        <di:waypoint x="990" y="200" />
+        <di:waypoint x="990" y="850" />
+        <di:waypoint x="1100" y="850" />
+        <di:waypoint x="1100" y="910" />
+        <d:BPMNLabel>
+          <dc:Bounds x="931" y="511" width="118" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_pay_res" bpmnElement="m_pay_res">
+        <di:waypoint x="1490" y="890" />
+        <di:waypoint x="1490" y="850" />
+        <di:waypoint x="1085" y="850" />
+        <di:waypoint x="1085" y="570" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1218" y="836" width="140" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_pay_ok" bpmnElement="m_pay_ok">
+        <di:waypoint x="1585" y="500" />
+        <di:waypoint x="1585" y="320" />
+        <di:waypoint x="1185" y="320" />
+        <di:waypoint x="1185" y="200" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1304" y="306" width="162" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_pay_fail" bpmnElement="m_pay_fail">
+        <di:waypoint x="1505" y="620" />
+        <di:waypoint x="1505" y="350" />
+        <di:waypoint x="1185" y="350" />
+        <di:waypoint x="1185" y="200" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1290" y="336" width="110" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_del_ok" bpmnElement="m_del_ok">
+        <di:waypoint x="1265" y="700" />
+        <di:waypoint x="1265" y="300" />
+        <di:waypoint x="1505" y="300" />
+        <di:waypoint x="1505" y="200" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1199" y="486" width="132" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_del_fail_cli" bpmnElement="m_del_fail_cli">
+        <di:waypoint x="1150" y="780" />
+        <di:waypoint x="1150" y="340" />
+        <di:waypoint x="1505" y="340" />
+        <di:waypoint x="1505" y="200" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1091" y="546" width="118" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_assemble" bpmnElement="m_assemble">
+        <di:waypoint x="1785" y="570" />
+        <di:waypoint x="1785" y="1040" />
+        <di:waypoint x="1720" y="1040" />
+        <di:waypoint x="1720" y="1100" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1726" y="791" width="118" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_ready" bpmnElement="m_ready">
+        <di:waypoint x="2090" y="1080" />
+        <di:waypoint x="2090" y="1000" />
+        <di:waypoint x="1980" y="1000" />
+        <di:waypoint x="1980" y="570" />
+        <d:BPMNLabel>
+          <dc:Bounds x="1925" y="771" width="110" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_deliver" bpmnElement="m_deliver">
+        <di:waypoint x="510" y="770" />
+        <di:waypoint x="510" y="1250" />
+        <di:waypoint x="440" y="1250" />
+        <di:waypoint x="440" y="1340" />
+        <d:BPMNLabel>
+          <dc:Bounds x="444" y="996" width="132" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_del_res" bpmnElement="m_del_res">
+        <di:waypoint x="930" y="1320" />
+        <di:waypoint x="930" y="1240" />
+        <di:waypoint x="730" y="1240" />
+        <di:waypoint x="730" y="770" />
+        <d:BPMNLabel>
+          <dc:Bounds x="652" y="991" width="155" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+      <d:BPMNEdge id="edge_m_del_fail" bpmnElement="m_del_fail">
+        <di:waypoint x="830" y="1420" />
+        <di:waypoint x="830" y="1240" />
+        <di:waypoint x="730" y="1240" />
+        <di:waypoint x="730" y="770" />
+        <d:BPMNLabel>
+          <dc:Bounds x="671" y="991" width="118" height="20" />
+        </d:BPMNLabel>
+      </d:BPMNEdge>
+    </d:BPMNPlane>
+  </d:BPMNDiagram>
+</b:definitions>

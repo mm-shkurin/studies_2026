@@ -1,0 +1,39 @@
+@startuml 00_actors
+skinparam style strictuml
+skinparam shadowing false
+title Акторы системы службы доставки цветов
+
+actor "Клиент" as Client
+actor "Флорист" as Florist
+actor "Курьер" as Courier
+actor "Менеджер" as Manager
+actor "Платёжный\nпровайдер" as PaymentProvider
+
+note right of Client
+  Физическое лицо,
+  оформляющее заказ
+  букета с доставкой
+end note
+
+note right of Florist
+  Сотрудник мастерской,
+  собирающий букет
+end note
+
+note right of Courier
+  Исполнитель доставки
+  по адресу получателя
+end note
+
+note right of Manager
+  Сотрудник службы:
+  каталог и назначение
+  курьера
+end note
+
+note right of PaymentProvider
+  Внешняя система
+  приёма оплаты
+  (вторичный актор)
+end note
+@enduml

@@ -110,3 +110,8 @@
 - Консультации Бугаенко на странице 2026: «скоро».
 - Варианты ЛР 1 в `lab1-variants.csv`. Уже используемые `neo_task.csv` / wine quality совпадают с К2 и Р5.
 - В `Petitions.csv` целевой признак для ЛР 2 / ЛР 5 — столбец `reason_category`.
+
+## EduCab (2026-12-13)
+
+В контактной работе: методика рейтинга PDF; вики https://wiki.pmifi.ru/disciplines/nlp ; таблица рейтинга https://docs.google.com/spreadsheets/d/1RDv2rfL3d2Cqw76HGVT7shMQTFFDnmvJj7z8pZsPpUc/edit?usp=sharing . Тексты ЛР/ПЗ/ДЗ — на вики, не в EduCab.
+

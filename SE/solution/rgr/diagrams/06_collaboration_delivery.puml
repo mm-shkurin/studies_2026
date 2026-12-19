@@ -1,0 +1,32 @@
+@startuml 06_collaboration_delivery
+skinparam style strictuml
+skinparam shadowing false
+title Диаграмма коммуникации — K1 «Доставить заказ»
+
+object "Курьер" as Courier
+object "CourierUI\n<<boundary>>" as ui
+object "OrderController\n<<control>>" as ctrl
+object "Order\n<<entity>>" as order
+object "NotificationService\n<<control>>" as notify
+object "Клиент" as Client
+
+Courier - ui : 1: открыть назначенные заказы
+ui - ctrl : 2: listAssigned(courierId)
+ctrl - order : 2.1: findByCourierAndStatus(ASSIGNED)
+Courier - ui : 3: начать доставку
+ui - ctrl : 4: startDelivery(orderId)
+ctrl - order : 4.1: setStatus(IN_DELIVERY)
+Courier - ui : 5a: подтвердить вручение\n/ 5b: зафиксировать срыв
+ui - ctrl : 6a: markDelivered()\n/ 6b: reportFailure()
+ctrl - order : 6.1: setStatus(DELIVERED\n| FAILED_DELIVERY)
+ctrl - notify : 6.2: notifyClient(...)
+notify - Client : 6.3: уведомление
+
+note bottom of ctrl
+  Курьер взаимодействует только
+  через CourierUI. Смена статуса
+  и уведомление клиента —
+  ответственность контроллера.
+  Предусловие: заказ ASSIGNED.
+end note
+@enduml

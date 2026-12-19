@@ -27,13 +27,13 @@
 
 | Предмет | Ближайший срок | Следующий шаг |
 |---|---|---|
-| ProgPractice | демоэкзамен 20.12.26 10:00; ДЗ ФИТ-242 — 30.12 | ЛР 1–4 сданы; ЛР 5 в работе |
-| SE | 01.09–30.12.26 (методика старая) | ЛР 1–5 сданы; сдать ЛР 6; далее РГР |
-| DBMS | ЛР 10 — неделя 17 | ЛР 1–9 сданы; ЛР 10 — текст EduCab |
-| WebDev | — | ЛР 1–5 сданы (курс ЛР закрыт в учёте) |
-| OOAD | — | ЛР 4 сдана ([PR #5](https://github.com/mm-shkurin/ooand_spaceship/pull/5), CI green) |
+| ProgPractice | демоэкзамен 20.12.26 10:00; ДЗ ФИТ-242 — 30.12 | `/exam-kit`: каркас А, В и С собран; в VS Code пройти `A/SETUP.md`; ДЗ и ЛР 5 — после экзамена |
+| SE | РГР на emorar@mail.ru до 25.12 | РГР: `report_v8.docx` (скилл md-to-docx, заголовки капсом) → F9 → отправить |
+| DBMS | РГР — 30.12; ЛР 10 — неделя 17 | ЛР 10: `report.docx` → F9 + check-lab; РГР 22: F9 + check-lab |
+| WebDev | — | ЛР 1–5 сданы; методика 5×20 в materials |
+| OOAD | — | Чистые PR: ЛР 3 [#6](https://github.com/mm-shkurin/ooand_spaceship/pull/6) (57), ЛР 4 [#8](https://github.com/mm-shkurin/ooand_spaceship/pull/8) (32); сервер [#7](https://github.com/mm-shkurin/ooand_spaceship/pull/7) |
 | NLP | — | Сдать ЛР 4; ДЗ dz2: подписать отчёт → EduCab; ПЗ 3 |
-| DiffEq | — | получить задания |
+| DiffEq | ТР1 — 1-я КТ; КР2 — 21–26.12 | ТР/РГР 1 на листочках (PDF в materials) |
 | MathSec | — | ЛР 4–6 готовы (вар. 22) — сдать |
 
 ## Скиллы Claude (`.claude/skills/`)
@@ -42,6 +42,7 @@
 
 | Скилл | Для чего | Где пригодится |
 |---|---|---|
+| `exam-kit` | комплект шаблонов демоэкзамена: README по глаголам пункта, `recipes.ipynb`, пустой `Report` | ProgPractice, до экзамена 20.12 |
 | `start-lab` | «Карта ЛР N» по материалам → `/check-lab plan` | все, в начале каждой ЛР |
 | `check-lab` | скептик: атака на карту ЛР (`plan`) и проверка решения перед сдачей (`solution`) | все, обязательно перед `готова` |
 | `debug` | поиск причины ошибки в решении | все |

@@ -1,0 +1,56 @@
+@startuml 09_packages
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam packageFontSize 18
+skinparam classFontSize 15
+skinparam dpi 200
+skinparam nodesep 40
+skinparam ranksep 50
+title Диаграмма пакетов — служба доставки цветов
+
+package "presentation" as ui {
+  class CatalogUI
+  class OrderUI
+  class FloristUI
+  class CourierUI
+  class ManagerUI
+}
+
+package "application" as app {
+  class OrderController
+  class NotificationService
+}
+
+package "domain" as domain {
+  class Client
+  class Order
+  class Catalog
+  class Product
+  class BouquetLine
+  class DeliverySlot
+  class Payment
+  class Courier
+  class Florist
+  class Manager
+}
+
+ui ..> app : depends
+app ..> domain : depends
+
+note right of ui
+  Граничные классы (boundary):
+  рабочие места ролей
+end note
+
+note right of app
+  Управляющие классы (control):
+  сценарии C1, K1 и др.
+end note
+
+note right of domain
+  Сущности (entity):
+  предметная модель
+end note
+@enduml

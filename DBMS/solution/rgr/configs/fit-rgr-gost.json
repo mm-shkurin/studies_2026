@@ -1,0 +1,4 @@
+{
+  "extends": "../../../../.claude/skills/md-to-docx/configs/fit-rgr-gost.json",
+  "name": "FIT RGR — локальный алиас профиля скилла md-to-docx"
+}

@@ -1,0 +1,93 @@
+@startuml idef1x_autoservice
+' Черновик IDEF1X для переноса в draw.io (студент). Тема 22 — автомастерская.
+' Нотация упрощённая: сущности, PK/FK, связи идентифицирующие/неидентифицирующие.
+
+entity clients {
+  * client_id : integer <<PK>>
+  --
+  full_name : varchar(120)
+  phone : varchar(20) <<UQ>>
+  email : varchar(100)
+  city : varchar(80)
+  registered : date
+}
+
+entity cars {
+  * car_id : integer <<PK>>
+  --
+  * client_id : integer <<FK>>
+  vin : varchar(17) <<UQ>>
+  make : varchar(40)
+  model : varchar(40)
+  year : integer
+  license_plate : varchar(15) <<UQ>>
+  mileage_km : integer
+}
+
+entity employees {
+  * employee_id : integer <<PK>>
+  --
+  full_name : varchar(120)
+  position : varchar(60)
+  hire_date : date
+  hourly_rate : numeric(8,2)
+  is_active : boolean
+}
+
+entity services {
+  * service_id : integer <<PK>>
+  --
+  name : varchar(100) <<UQ>>
+  category : varchar(50)
+  base_price : numeric(10,2)
+  norm_hours : numeric(5,2)
+}
+
+entity parts {
+  * part_id : integer <<PK>>
+  --
+  sku : varchar(30) <<UQ>>
+  name : varchar(100)
+  unit_price : numeric(10,2)
+  stock_qty : integer
+}
+
+entity work_orders {
+  * order_id : integer <<PK>>
+  --
+  * car_id : integer <<FK>>
+  * employee_id : integer <<FK>>
+  opened_at : timestamp
+  closed_at : timestamp
+  status : varchar(20)
+  complaint : text
+  labor_cost : numeric(12,2)
+  parts_cost : numeric(12,2)
+  discount_pct : numeric(5,2)
+}
+
+entity order_services {
+  * order_id : integer <<PK,FK>>
+  * service_id : integer <<PK,FK>>
+  --
+  hours_fact : numeric(5,2)
+  price : numeric(10,2)
+}
+
+entity order_parts {
+  * order_id : integer <<PK,FK>>
+  * part_id : integer <<PK,FK>>
+  --
+  quantity : integer
+  price : numeric(10,2)
+}
+
+clients ||--o{ cars
+cars ||--o{ work_orders
+employees ||--o{ work_orders
+work_orders ||--o{ order_services
+services ||--o{ order_services
+work_orders ||--o{ order_parts
+parts ||--o{ order_parts
+
+@enduml
