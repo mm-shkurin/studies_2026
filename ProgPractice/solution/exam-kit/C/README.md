@@ -7,7 +7,7 @@
 Рецепт: `recipes.ipynb`. Каркас сдачи: `Report_C.ipynb`.
 Каркас приложения: `app_template.py`. Учебный файл для загрузки: `sample_input.csv`. Каркас презентации: `slides_template.pptx`.
 
-Окружение то же, что собрали перед модулем А: `../A/SETUP.md`, пакеты `../requirements.txt`. Дашборд запускать из этого венва: `python -m streamlit run app_template.py`.
+Окружение то же, что собрали перед модулем А: `../A/SETUP.md`, пакеты `../requirements.txt`. Дашборд запускать из этого венва: `python -m streamlit run app_template.py`. Загрузка сохранённой модели: `joblib.load` в `../snippets.md`.
 
 В лекциях курса Streamlit и дашборды не разбирались. Библиотека `streamlit` есть в списке экзамена. Вызовы ниже — по документации Streamlit, не по слайдам курса.
 

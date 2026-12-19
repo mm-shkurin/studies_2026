@@ -1,6 +1,6 @@
 # Прогресс — Практикум по программированию (5 сем, ML)
 
-Обновлено: 2026-12-19 20:19
+Обновлено: 2026-12-19 20:57
 
 ## Работы
 
@@ -12,11 +12,11 @@
 | ЛР 4 | Генерация признаков и скалирование | сдана | последнее ПЗ | 0/10 | solution/lab4/lab4.ipynb |
 | ЛР 5 | Обучение и интерпретация моделей | готова | последнее ПЗ | 0/10 | solution/lab5/lab5.ipynb |
 | ДЗ | Выступление с презентацией (5–7 мин) | в работе | 30.12.2026 (защита ФИТ-242) | 0/10 | solution/presentation/dz_avatar_fit242.pptx (+ .pdf) |
-| Экз | Демоэкзамен WorldSkills | в работе | 20.12.2026, 10:00, Школа 21 | 0/30 | solution/exam-kit/ (каркас А, В и С; окружение `A/SETUP.md` и `requirements.txt`; примеры `A/Example_A.ipynb` и `B/Example_B.ipynb`; решения модулей пишет студент) |
+| Экз | Демоэкзамен WorldSkills | в работе | 20.12.2026, 10:00, Школа 21 | 0/30 | solution/exam-kit/ (каркас А, В и С; окружение `A/SETUP.md` и `requirements.txt`; синтаксис `snippets.md`; примеры `A/Example_A.ipynb` и `B/Example_B.ipynb`; решения модулей пишет студент) |
 
 ## Текущий фокус
 
-**Демоэкзамен завтра, 20.12.2026, 10:00, Школа 21.** Задания лежат в `materials/exam/`. Комплект шаблонов — `solution/exam-kit/`: каркас модуля А закрыт (пункты **1.1–1.6**), каркас модуля В закрыт (пункты **2.1–2.7**), каркас модуля С закрыт (пункты **3.1–3.3**). Перед модулем А пройти `A/SETUP.md` в VS Code: открыть папку `exam-kit`, создать `.venv`, поставить пакеты из `requirements.txt`, выбрать ядро `.venv` у ноутбука. На этой машине венв уже собран (Python 3.12.10, pandas 2.3.3, sklearn 1.10.0). Наглядный прогон модуля А: `A/Example_A.ipynb` и `A/example_out/` (`train.csv` 2725×21, `test.csv` 774×21, `data.zip`). Наглядный прогон модуля В: `B/Example_B.ipynb` и `B/example_out/` (лучшая модель примера — случайный лес, test F1 weighted 0.9211, `best_model.joblib`). Модуль С: `C/README.md`, `C/recipes.ipynb`, пустой `C/Report_C.ipynb`, каркас `C/app_template.py`, учебный `C/sample_input.csv`, каркас `C/slides_template.pptx` (4 слайда без скриншотов). `Report_A.ipynb`, `Report_B.ipynb` и `Report_C.ipynb` остаются пустыми каркасами сдачи. Решения модулей на экзамене студент пишет сам.
+**Демоэкзамен завтра, 20.12.2026, 10:00, Школа 21.** Задания лежат в `materials/exam/`. Комплект шаблонов — `solution/exam-kit/`: каркас модуля А закрыт (пункты **1.1–1.6**), каркас модуля В закрыт (пункты **2.1–2.7**), каркас модуля С закрыт (пункты **3.1–3.3**). Перед модулем А пройти `A/SETUP.md` в VS Code: открыть папку `exam-kit`, создать `.venv`, поставить пакеты из `requirements.txt`, выбрать ядро `.venv` у ноутбука. На этой машине венв уже собран (Python 3.12.10, pandas 2.3.3, sklearn 1.10.0). Наглядный прогон модуля А: `A/Example_A.ipynb` и `A/example_out/` (`train.csv` 2725×21, `test.csv` 774×21, `data.zip`). Наглядный прогон модуля В: `B/Example_B.ipynb` и `B/example_out/` (лучшая модель примера — случайный лес, test F1 weighted 0.9211, `best_model.joblib`). Модуль С: `C/README.md`, `C/recipes.ipynb`, пустой `C/Report_C.ipynb`, каркас `C/app_template.py`, учебный `C/sample_input.csv`, каркас `C/slides_template.pptx` (4 слайда без скриншотов). Короткие вызовы `Pipeline`, `GridSearchCV` и `joblib.dump` собраны в `snippets.md` — это напоминание синтаксиса, не решение. `Report_A.ipynb`, `Report_B.ipynb` и `Report_C.ipynb` остаются пустыми каркасами сдачи. Решения модулей на экзамене студент пишет сам.
 
 ЛР 1–4 сданы. ЛР 5 **готова**. ДЗ: основной pptx без изменений; draft `dz_avatar_fit242_draft_tables` — таблицы/бары на слайдах 3–8 (6A corr, 7A лидерборд, 8B RMSE-бары). ДЗ (защита 30.12) и сдача ЛР 5 — после экзамена.
 

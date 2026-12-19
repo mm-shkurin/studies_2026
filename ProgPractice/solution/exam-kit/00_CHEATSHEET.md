@@ -33,7 +33,7 @@ python -m pip install -r requirements.txt
 
 ## Куда смотреть
 
-`A/README.md`, `B/README.md` или `C/README.md` → пункт → глагол. Там же `recipes.ipynb` (запускаемый пример) и пустой `Report_*.ipynb` (каркас сдачи). Наглядный прогон модуля А: `A/Example_A.ipynb` и `A/example_out/`. Наглядный прогон модуля В: `B/Example_B.ipynb` и `B/example_out/`. Каркас модуля А (пункты 1.1–1.6), модуля В (пункты 2.1–2.7) и модуля С (пункты 3.1–3.3) собран. Модуль С: `C/app_template.py`, `C/sample_input.csv`, `C/slides_template.pptx`. Список библиотек — `libraries_demo.csv`. Окружение: `A/SETUP.md` и `requirements.txt`.
+`A/README.md`, `B/README.md` или `C/README.md` → пункт → глагол. Там же `recipes.ipynb` (запускаемый пример) и пустой `Report_*.ipynb` (каркас сдачи). Наглядный прогон модуля А: `A/Example_A.ipynb` и `A/example_out/`. Наглядный прогон модуля В: `B/Example_B.ipynb` и `B/example_out/`. Каркас модуля А (пункты 1.1–1.6), модуля В (пункты 2.1–2.7) и модуля С (пункты 3.1–3.3) собран. Модуль С: `C/app_template.py`, `C/sample_input.csv`, `C/slides_template.pptx`. Список библиотек — `libraries_demo.csv`. Окружение: `A/SETUP.md` и `requirements.txt`. Короткие вызовы `Pipeline`, `GridSearchCV` и `joblib.dump`: `snippets.md`.
 
 ## Запасные входы
 
